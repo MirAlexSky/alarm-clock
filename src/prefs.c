@@ -76,15 +76,19 @@ gboolean prefs_autostart_set_state(gboolean enabled)
 
     g_autofree gchar *target = autostart_path(g_get_user_config_dir());
     g_autofree gchar *current = current_autostart_path();
+    const gchar *source = current;
+    if(!source && g_file_test(ALARM_CLOCK_DESKTOP_FILE, G_FILE_TEST_EXISTS))
+        source = ALARM_CLOCK_DESKTOP_FILE;
+
     g_autoptr(GKeyFile) entry = g_key_file_new();
     g_autoptr(GError) error = NULL;
-    if(current) {
-        if(!g_key_file_load_from_file(entry, current, G_KEY_FILE_KEEP_COMMENTS | G_KEY_FILE_KEEP_TRANSLATIONS, &error)) {
+    if(source) {
+        if(!g_key_file_load_from_file(entry, source, G_KEY_FILE_KEEP_COMMENTS | G_KEY_FILE_KEEP_TRANSLATIONS, &error)) {
             g_warning("%s", error->message);
             return FALSE;
         }
     } else {
-        g_key_file_set_string(entry, DESKTOP_GROUP, "Name", _("Alarm Clock"));
+        g_key_file_set_string(entry, DESKTOP_GROUP, "Name", "Alarm Clock");
         g_key_file_set_string(entry, DESKTOP_GROUP, "Type", "Application");
         g_key_file_set_string(entry, DESKTOP_GROUP, "Icon", APP_ICON);
         g_key_file_set_boolean(entry, DESKTOP_GROUP, "Terminal", FALSE);

@@ -4,11 +4,11 @@
 
 #include <gio/gdesktopappinfo.h>
 #include <glib/gi18n.h>
-#include <langinfo.h>
 
 #include "alarm-enums.h"
 #include "list-entry.h"
 #include "time-style.h"
+#include "util.h"
 
 typedef struct _TimeForm TimeForm;
 
@@ -336,21 +336,6 @@ static void build_time_panel(TimeForm *form, GtkBox *column, gint64 seconds)
     field_label(column, title, form->time_fields[0]);
     gtk_box_pack_start(column, form->time_panel, FALSE, FALSE, 0);
     gtk_box_pack_start(column, form_label(_("Type a number or scroll over a field."), "time-caption"), FALSE, FALSE, 0);
-}
-
-static guint local_first_weekday(void)
-{
-#ifdef __GLIBC__
-    /* glibc хранит первую дату недели как целое число YYYYMMDD. */
-    const gchar *month_day = nl_langinfo(_NL_TIME_WEEK_1STDAY);
-    const gchar *first = nl_langinfo(_NL_TIME_FIRST_WEEKDAY);
-    guint32 reference = (guintptr) month_day;
-    if(reference == 19971130 && first[0] >= 1 && first[0] <= 7)
-        return (guint) first[0] - 1;
-    if(reference == 19971201 && first[0] >= 1 && first[0] <= 7)
-        return (guint) first[0] % 7;
-#endif
-    return 1;
 }
 
 static void select_days(GtkButton *button, TimeForm *form)

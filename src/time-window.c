@@ -1231,11 +1231,13 @@ static gchar *schedule(guint days)
     if (days == 127)
         return g_strdup(_("Every day"));
     GString *text = g_string_new(NULL);
-    /* Первая неделя января 2024 начинается с понедельника. */
+    guint first_day = local_first_weekday();
+    /* 1 января 2023 года было воскресеньем, как нулевой день в маске повтора. */
     for (guint i = 0; i < 7; i++) {
-        if (!(days & (1u << ((i + 1) % 7))))
+        guint day = (first_day + i) % 7;
+        if (!(days & (1u << day)))
             continue;
-        g_autoptr(GDateTime) date = g_date_time_new_utc(2024, 1, i + 1, 12, 0, 0);
+        g_autoptr(GDateTime) date = g_date_time_new_utc(2023, 1, day + 1, 12, 0, 0);
         g_autofree gchar *name = g_date_time_format(date, "%a");
         if (text->len)
             g_string_append(text, ", ");

@@ -19,8 +19,18 @@ msgstr ""
 "Plural-Forms: nplurals=INTEGER; plural=EXPRESSION;\n"
 
 #: data/alarm-clock-applet.desktop.in:3 src/alarm-applet.c:310
-#: src/alarm-applet.c:372 src/alarm-applet.c:506 src/prefs.c:87
+#: src/alarm-applet.c:372 src/alarm-applet.c:506
 msgid "Alarm Clock"
+msgstr ""
+
+#: src/time-style.c:166
+#, c-format
+msgid "Could not apply the Alarm Clock theme: %s"
+msgstr ""
+
+#: src/time-style.c:190
+#, c-format
+msgid "Could not load the Alarm Clock theme: %s"
 msgstr ""
 
 #: data/alarm-clock-applet.desktop.in:4

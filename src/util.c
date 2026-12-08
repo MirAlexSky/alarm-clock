@@ -6,11 +6,27 @@
  * Copyright (C) 2022 Tasos Sahanidis <code@tasossah.com>
  */
 
+#include <langinfo.h>
 #include <string.h>
 #include <time.h>
 #include <glib.h>
 #include <glib-object.h>
 #include "util.h"
+
+guint local_first_weekday(void)
+{
+#ifdef __GLIBC__
+    /* glibc хранит первую дату недели как целое число YYYYMMDD. */
+    const gchar *month_day = nl_langinfo(_NL_TIME_WEEK_1STDAY);
+    const gchar *first = nl_langinfo(_NL_TIME_FIRST_WEEKDAY);
+    guint32 reference = (guintptr) month_day;
+    if(reference == 19971130 && first[0] >= 1 && first[0] <= 7)
+        return (guint) first[0] - 1;
+    if(reference == 19971201 && first[0] >= 1 && first[0] <= 7)
+        return (guint) first[0] % 7;
+#endif
+    return 1;
+}
 
 /**
  * Calculates the alarm timestamp given hour, min and secs.

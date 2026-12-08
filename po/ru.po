@@ -54,7 +54,6 @@ msgid "About Alarm Clock"
 msgstr "О программе"
 
 #: src/alarm-applet.c:250 src/alarm-applet.c:297 src/alarm-applet.c:348
-#: src/prefs.c:87
 msgid "Alarm Clock"
 msgstr "Будильник"
 
@@ -90,6 +89,16 @@ msgstr "Невозможно воспроизвести"
 #, c-format
 msgid "Could not play '%s': %s"
 msgstr "Невозможно воспроизвести '%s': %s"
+
+#: src/time-style.c:166
+#, c-format
+msgid "Could not apply the Alarm Clock theme: %s"
+msgstr "Не удалось применить оформление приложения: %s"
+
+#: src/time-style.c:190
+#, c-format
+msgid "Could not load the Alarm Clock theme: %s"
+msgstr "Не удалось загрузить оформление приложения: %s"
 
 #: src/alarm-settings.c:310
 msgid "Custom command..."

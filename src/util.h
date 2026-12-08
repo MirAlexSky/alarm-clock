@@ -21,6 +21,7 @@ time_t get_alarm_timestamp(guint hour, guint minute, guint second);
 
 gchar *format_duration(gint64 seconds, gboolean hours);
 gchar *format_overdue(gint64 seconds);
+guint local_first_weekday(void);
 
 /**
  * Construct a Uppercased name of filename without the extension.

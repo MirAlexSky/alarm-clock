@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 #include <string.h>
+#include <glib/gi18n.h>
 
 #include "time-style.h"
 #include "util.h"
@@ -162,7 +163,7 @@ static void apply_palette(void)
     if(gtk_css_provider_load_from_data(provider, css->str, css->len, &error))
         applied_palette = palette;
     else
-        g_warning("Не удалось применить оформление «Время»: %s", error->message);
+        g_warning(_("Could not apply the Alarm Clock theme: %s"), error->message);
     g_string_free(css, TRUE);
 }
 
@@ -186,7 +187,7 @@ void time_style_init(void)
     g_autofree gchar *path = alarm_applet_get_data_path("time-style.css");
     g_autoptr(GError) error = NULL;
     if(!path || !g_file_get_contents(path, &component_css, NULL, &error)) {
-        g_warning("Не удалось загрузить оформление «Время»: %s",
+        g_warning(_("Could not load the Alarm Clock theme: %s"),
                   error ? error->message : "time-style.css");
         return;
     }
