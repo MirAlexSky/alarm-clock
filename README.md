@@ -1,23 +1,42 @@
-# Alarm Clock
+<p align="center">
+  <img src="data/icons/icons/hicolor/192x192/apps/io.github.alarm-clock-applet.png" width="72" height="72" alt="">
+</p>
 
-Timers, stopwatches, and alarms for Linux. Alarm Clock runs in the background, sends desktop notifications, and is available from the system tray through AppIndicator.
+<h1 align="center">Alarm Clock</h1>
 
-- Run multiple timers at once, pause them, and resume them.
-- Set alarms for a specific time and repeat them on selected weekdays.
-- Choose an alert sound and a separate sound for acknowledging a completed timer.
-- Read the status of active countdowns through the local D-Bus API.
+<p align="center"><strong>Timers, stopwatches, and alarms for your Linux desktop.</strong></p>
+
+<p align="center">Time a focus session, keep track of a tea break, or set a reminder for the days you choose.</p>
+
+<p align="center">
+  <a href="#build-and-install"><strong>Build &amp; install</strong></a>
+  ·
+  <a href="#timers-in-the-gnome-shell-42-panel">GNOME&nbsp;tray</a>
+  ·
+  <a href="#local-status-api-d-bus">D&#8209;Bus&nbsp;API</a>
+</p>
+
+![The Timers tab in Alarm Clock with a focus session counting down, a paused tea timer, a finished stretch break, and saved timers below.](docs/screenshots/timers.png)
+
+## Features
+
+- **Save timers you use often.** Run several countdowns at once and pause or resume each one independently. A finished timer shows how long ago it ended.
+- **Keep track of elapsed time.** Name your stopwatches, then start, pause, resume, or reset them as needed.
+- **Make reminders part of your routine.** Set a one-time alarm or repeat it on selected days of the week.
+- **Make alerts your own.** Choose a sound for the alert and a separate sound for confirming a finished timer.
+- **Let it run in the background.** Get desktop notifications and reopen the window from a compatible AppIndicator tray.
 
 ## Build and install
 
-On Debian and Ubuntu, install the build and audio playback dependencies.
+**1. Install the dependencies** on Debian or Ubuntu.
 
 ```sh
-sudo apt install build-essential cmake pkg-config gettext libglib2.0-dev \
+sudo apt install git build-essential cmake pkg-config gettext libglib2.0-dev \
   libgtk-3-dev libgstreamer1.0-dev libnotify-dev libayatana-appindicator3-dev \
   gstreamer1.0-plugins-base gstreamer1.0-plugins-good gnome-icon-theme perl gzip
 ```
 
-Clone this fork, build the application, run the tests, and install it.
+**2. Build and install** from this fork.
 
 ```sh
 git clone https://github.com/MirAlexSky/alarm-clock.git
@@ -30,7 +49,12 @@ ctest --output-on-failure
 sudo cmake --build . --target install
 ```
 
-To migrate alarms from releases before 0.4.0, install the GConf development tools and `gconftool-2`, then configure the build with `-DENABLE_GCONF_MIGRATION=ON`.
+<details>
+<summary>Migrate alarms from a release before 0.4.0</summary>
+
+Install the GConf development tools and `gconftool-2`, then configure the build with `-DENABLE_GCONF_MIGRATION=ON`.
+
+</details>
 
 ### Update a per-user installation
 
@@ -44,7 +68,9 @@ The script builds the application, runs the tests, backs up the previous build, 
 
 ## Run Alarm Clock
 
-Open Alarm Clock from the application menu or run it from a terminal.
+Open **Alarm Clock** from your application menu. For your first countdown, select **Add timer**, enter a name and duration, then choose **Create timer**. Select **Start timer** next to the new entry under **My timers**.
+
+You can also control Alarm Clock from a terminal.
 
 | Command | Action |
 | --- | --- |
@@ -61,7 +87,7 @@ English is the source and fallback language. Alarm Clock follows the desktop ses
 
 ### Timers in the GNOME Shell 42 panel
 
-The optional extension shows running timers in the Ubuntu AppIndicators menu. Select a timer to open its card. After a timer ends, the indicator shows how much time has passed, for example `+00:05`. The tray menu uses the application's language, and GNOME lists the extension under its English name.
+The optional extension shows running timers in the Ubuntu AppIndicators menu on GNOME Shell 42. Select a timer to open its card. After a timer ends, the indicator shows how much time has passed, for example `+00:05`. The tray menu uses the application's language, and GNOME lists the extension under its English name.
 
 Enable Ubuntu AppIndicators and **Alarm Clock — Timers in the Tray** in the GNOME Extensions app. If the Alarm Clock extension is missing, run these commands from the repository root.
 
@@ -78,7 +104,7 @@ gnome-extensions enable alarm-clock-tray@alarm-clock-applet.github.io
 
 ## Local status API (D-Bus)
 
-Run this command in the same user session as Alarm Clock.
+Use the local D-Bus API to read active countdowns from your own scripts. Run this command in the same user session as Alarm Clock.
 
 ```sh
 gdbus call --session \
@@ -100,6 +126,10 @@ The method returns an array of D-Bus dictionaries (`aa{sv}`) for running timers 
 | `started_at` | `x` | Countdown start time as a Unix timestamp in seconds |
 
 A timer uses the name and duration captured when the run began. Resuming a paused timer preserves its ID and start time. `elapsed_seconds` counts only time spent running. For an older saved alarm whose start time is unknown, `started_at`, `elapsed_seconds`, and `total_seconds` become available after the alarm is next started or its schedule is recalculated.
+
+## Get involved
+
+If Alarm Clock fits into your day, give it a star on GitHub to help others discover it. Fixes, translations, and other improvements are welcome as [pull requests](https://github.com/MirAlexSky/alarm-clock/pulls).
 
 ## License
 
