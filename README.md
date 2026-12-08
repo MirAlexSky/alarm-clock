@@ -127,6 +127,14 @@ The method returns an array of D-Bus dictionaries (`aa{sv}`) for running timers 
 
 A timer uses the name and duration captured when the run began. Resuming a paused timer preserves its ID and start time. `elapsed_seconds` counts only time spent running. For an older saved alarm whose start time is unknown, `started_at`, `elapsed_seconds`, and `total_seconds` become available after the alarm is next started or its schedule is recalculated.
 
+## Project website
+
+The GitHub Pages site lives in `docs/`. The English entry point is `docs/index.html` and the Russian entry point is `docs/ru/index.html`. Both use the same stylesheet and application screenshot.
+
+To preview the site from the repository root, run `python3 -m http.server 8000 --directory docs` and open `http://localhost:8000/`.
+
+To publish this fork's site, select **Deploy from a branch**, **`master`**, and **`/docs`** in GitHub Pages settings. See the [GitHub Pages publishing guide](https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site).
+
 ## Get involved
 
 If Alarm Clock fits into your day, give it a star on GitHub to help others discover it. Fixes, translations, and other improvements are welcome as [pull requests](https://github.com/MirAlexSky/alarm-clock/pulls).

@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Alarm Clock — приложение с открытым исходным кодом для Linux: таймеры, секундомеры и повторяющиеся будильники.">
+  <title>Alarm Clock для Linux</title>
+  <link rel="icon" href="../site/alarm-clock.png" type="image/png">
+  <link rel="alternate" href="../" hreflang="en">
+  <link rel="alternate" href="./" hreflang="ru">
+  <link rel="stylesheet" href="../site/style.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">К содержанию</a>
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="brand" href="./">
+        <img src="../site/alarm-clock.png" width="36" height="36" alt="">
+        Alarm Clock
+      </a>
+      <nav aria-label="Основная навигация">
+        <a href="#features">Возможности</a>
+        <a href="#install">Установка</a>
+        <a class="language" href="../" hreflang="en" lang="en">English</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="wrap hero-inner">
+        <div class="hero-copy">
+          <p class="platform">Приложение для Linux</p>
+          <h1 id="hero-title">Таймеры на<br><span>каждый день.</span></h1>
+          <p>Засеките время на задачу или перерыв, запустите секундомер или заведите будильник на нужные дни.</p>
+          <div class="actions">
+            <a class="button primary" href="#install">Установить Alarm Clock</a>
+            <a class="button secondary" href="https://github.com/MirAlexSky/alarm-clock">Открыть на GitHub</a>
+          </div>
+        </div>
+        <figure class="preview">
+          <a href="../screenshots/timers.png" aria-label="Открыть скриншот в полном размере">
+            <img src="../screenshots/timers.png" width="2068" height="1390" alt="Окно Alarm Clock с тремя таймерами: идёт отсчёт, на паузе и время вышло. Ниже — список сохранённых таймеров.">
+          </a>
+          <figcaption>Раздел «Таймеры» в Alarm Clock</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section class="wrap section" id="features" aria-labelledby="features-title">
+      <div class="section-heading">
+        <h2 id="features-title">Три способа следить за временем</h2>
+      </div>
+      <div class="feature-grid">
+        <article class="feature">
+          <div class="sample countdown" aria-hidden="true">
+            <span>Фокус-сессия</span>
+            <span class="digits">25:00</span>
+            <span class="progress"></span>
+          </div>
+          <h3>Таймеры</h3>
+          <p>Сохраняйте таймеры, которыми часто пользуетесь. Запускайте несколько сразу, ставьте каждый на паузу и смотрите, сколько времени прошло после завершения.</p>
+        </article>
+        <article class="feature">
+          <div class="sample stopwatch" aria-hidden="true">
+            <span>Прошло времени</span>
+            <span class="digits">08:42</span>
+            <span class="ticks"></span>
+          </div>
+          <h3>Секундомеры</h3>
+          <p>Давайте секундомерам имена, запускайте, приостанавливайте, продолжайте или сбрасывайте каждый по мере необходимости.</p>
+        </article>
+        <article class="feature">
+          <div class="sample alarm" aria-hidden="true">
+            <span>Будильник на будни</span>
+            <span class="digits">07:30</span>
+            <span class="week"><span>Пн</span><span>Вт</span><span>Ср</span><span>Чт</span><span>Пт</span><span>Сб</span><span>Вс</span></span>
+          </div>
+          <h3>Будильники</h3>
+          <p>Настройте разовый будильник или повтор по выбранным дням недели. Выберите звук и отложите сигнал, если нужно ещё немного времени.</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="wrap integration" aria-labelledby="integration-title">
+      <h2 id="integration-title">Интеграция с рабочим столом</h2>
+      <div class="integration-grid">
+        <div>
+          <h3>Таймеры в панели GNOME</h3>
+          <p>Смотрите текущие отсчёты в Ubuntu AppIndicators на GNOME Shell 42 и открывайте таймеры прямо из панели.</p>
+          <a href="https://github.com/MirAlexSky/alarm-clock#timers-in-the-gnome-shell-42-panel">Настроить расширение GNOME</a>
+        </div>
+        <div>
+          <h3>Локальный API D-Bus</h3>
+          <p>Получайте текущие отсчёты и ближайшие будильники из своих скриптов в сеансе Linux.</p>
+          <a href="https://github.com/MirAlexSky/alarm-clock#local-status-api-d-bus">Документация API</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="wrap section" id="install" aria-labelledby="install-title">
+      <div class="install-card">
+        <div>
+          <h2 id="install-title">Установить Alarm Clock</h2>
+          <p>Инструкции по сборке и установке на Debian и Ubuntu есть в репозитории.</p>
+          <div class="actions">
+            <a class="button primary" href="https://github.com/MirAlexSky/alarm-clock#build-and-install">Сборка и установка</a>
+            <a class="button secondary" href="https://github.com/MirAlexSky/alarm-clock/archive/refs/heads/master.zip">Скачать исходники (.zip)</a>
+          </div>
+        </div>
+        <div class="clone">
+          <p>Клонировать репозиторий</p>
+          <pre><code>git clone https://github.com/MirAlexSky/alarm-clock.git</code></pre>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap footer-inner">
+      <p>На основе <a href="https://github.com/alarm-clock-applet/alarm-clock">Alarm Clock Applet</a> · <a href="https://github.com/MirAlexSky/alarm-clock/blob/master/COPYING">GPL-2.0-or-later</a></p>
+      <a href="https://github.com/MirAlexSky/alarm-clock/pulls">Помочь проекту на GitHub</a>
+    </div>
+  </footer>
+</body>
+</html>

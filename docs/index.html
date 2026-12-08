@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Alarm Clock is an open-source Linux desktop app for countdown timers, stopwatches, and recurring alarms.">
+  <title>Alarm Clock for Linux</title>
+  <link rel="icon" href="site/alarm-clock.png" type="image/png">
+  <link rel="alternate" href="./" hreflang="en">
+  <link rel="alternate" href="ru/" hreflang="ru">
+  <link rel="stylesheet" href="site/style.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="brand" href="./">
+        <img src="site/alarm-clock.png" width="36" height="36" alt="">
+        Alarm Clock
+      </a>
+      <nav aria-label="Main navigation">
+        <a href="#features">Features</a>
+        <a href="#install">Installation</a>
+        <a class="language" href="ru/" hreflang="ru" lang="ru">Русский</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="wrap hero-inner">
+        <div class="hero-copy">
+          <p class="platform">Linux desktop app</p>
+          <h1 id="hero-title">Timers for<br><span>your day.</span></h1>
+          <p>Count down a focus session, track elapsed time, or set an alarm for the days you choose.</p>
+          <div class="actions">
+            <a class="button primary" href="#install">Install Alarm Clock</a>
+            <a class="button secondary" href="https://github.com/MirAlexSky/alarm-clock">View on GitHub</a>
+          </div>
+        </div>
+        <figure class="preview">
+          <a href="screenshots/timers.png" aria-label="Open full-size screenshot">
+            <img src="screenshots/timers.png" width="2068" height="1390" alt="The Alarm Clock window with three timers counting down, paused, and finished, and a list of saved timers.">
+          </a>
+          <figcaption>The Timers view in Alarm Clock</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section class="wrap section" id="features" aria-labelledby="features-title">
+      <div class="section-heading">
+        <h2 id="features-title">Three ways to keep time</h2>
+      </div>
+      <div class="feature-grid">
+        <article class="feature">
+          <div class="sample countdown" aria-hidden="true">
+            <span>Focus session</span>
+            <span class="digits">25:00</span>
+            <span class="progress"></span>
+          </div>
+          <h3>Timers</h3>
+          <p>Save countdowns you use often. Run several at once, pause each independently, and see how long ago a timer finished.</p>
+        </article>
+        <article class="feature">
+          <div class="sample stopwatch" aria-hidden="true">
+            <span>Elapsed time</span>
+            <span class="digits">08:42</span>
+            <span class="ticks"></span>
+          </div>
+          <h3>Stopwatches</h3>
+          <p>Name your stopwatches and start, pause, resume, or reset each one whenever you need.</p>
+        </article>
+        <article class="feature">
+          <div class="sample alarm" aria-hidden="true">
+            <span>Weekday alarm</span>
+            <span class="digits">07:30</span>
+            <span class="week"><span>M</span><span>T</span><span>W</span><span>T</span><span>F</span><span>S</span><span>S</span></span>
+          </div>
+          <h3>Alarms</h3>
+          <p>Set a one-time reminder or repeat it on selected days. Pick an alert sound and snooze alarms when you need more time.</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="wrap integration" aria-labelledby="integration-title">
+      <h2 id="integration-title">Works with your desktop</h2>
+      <div class="integration-grid">
+        <div>
+          <h3>Timers in the GNOME panel</h3>
+          <p>See running countdowns in Ubuntu AppIndicators on GNOME Shell 42 and open a timer directly from the panel.</p>
+          <a href="https://github.com/MirAlexSky/alarm-clock#timers-in-the-gnome-shell-42-panel">Set up the GNOME extension</a>
+        </div>
+        <div>
+          <h3>Local D-Bus API</h3>
+          <p>Read running countdowns and upcoming alarms from scripts in your Linux session.</p>
+          <a href="https://github.com/MirAlexSky/alarm-clock#local-status-api-d-bus">Read the API documentation</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="wrap section" id="install" aria-labelledby="install-title">
+      <div class="install-card">
+        <div>
+          <h2 id="install-title">Install Alarm Clock</h2>
+          <p>The repository has build and installation instructions for Debian and Ubuntu.</p>
+          <div class="actions">
+            <a class="button primary" href="https://github.com/MirAlexSky/alarm-clock#build-and-install">Build &amp; install</a>
+            <a class="button secondary" href="https://github.com/MirAlexSky/alarm-clock/archive/refs/heads/master.zip">Download source (.zip)</a>
+          </div>
+        </div>
+        <div class="clone">
+          <p>Clone the repository</p>
+          <pre><code>git clone https://github.com/MirAlexSky/alarm-clock.git</code></pre>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap footer-inner">
+      <p>Based on <a href="https://github.com/alarm-clock-applet/alarm-clock">Alarm Clock Applet</a> · <a href="https://github.com/MirAlexSky/alarm-clock/blob/master/COPYING">GPL-2.0-or-later</a></p>
+      <a href="https://github.com/MirAlexSky/alarm-clock/pulls">Contribute on GitHub</a>
+    </div>
+  </footer>
+</body>
+</html>
