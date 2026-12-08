@@ -1,8 +1,6 @@
 data/alarm-clock-applet.desktop.in
-#data/alarm-clock.schemas.in
-data/alarm-clock.ui
 src/alarm-applet.c
-src/alarm-settings.c
-src/alarm.c
-src/ui.c
 src/prefs.c
+src/time-form.c
+src/time-model.c
+src/time-window.c

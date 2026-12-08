@@ -52,6 +52,20 @@ time_t get_alarm_timestamp(guint hour, guint minute, guint second)
     return mktime(&tm);
 }
 
+gchar *format_duration(gint64 seconds, gboolean hours)
+{
+    if(hours)
+        return g_strdup_printf("%02" G_GINT64_FORMAT ":%02d:%02d", seconds / 3600,
+            (gint)(seconds / 60 % 60), (gint)(seconds % 60));
+    return g_strdup_printf("%02" G_GINT64_FORMAT ":%02d", seconds / 60, (gint)(seconds % 60));
+}
+
+gchar *format_overdue(gint64 seconds)
+{
+    g_autofree gchar *duration = format_duration(seconds, seconds >= 3600);
+    return g_strconcat("+", duration, NULL);
+}
+
 /**
  * Construct a Uppercased name of filename without the extension.
  */

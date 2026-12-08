@@ -44,6 +44,7 @@ endif()
 
 include_directories("${CMAKE_BINARY_DIR}")
 include(GNUInstallDirs)
+include(CTest)
 
 find_package(PkgConfig REQUIRED)
 find_package(Gettext REQUIRED)

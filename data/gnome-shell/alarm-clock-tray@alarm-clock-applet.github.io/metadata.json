@@ -1,0 +1,6 @@
+{
+  "uuid": "alarm-clock-tray@alarm-clock-applet.github.io",
+  "name": "Alarm Clock — таймеры в трее",
+  "description": "Список запущенных таймеров и плавное мигание времени после завершения в Ubuntu AppIndicators.",
+  "shell-version": ["42"]
+}

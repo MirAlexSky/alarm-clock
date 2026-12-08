@@ -15,6 +15,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<12 || n%100>14) ? 1 : 2);\n"
 "X-Launchpad-Export-Date: 2012-06-03 17:12+0000\n"
 "X-Generator: Launchpad (build 15342)\n"
 
@@ -52,7 +53,8 @@ msgstr "О программе %s"
 msgid "About Alarm Clock"
 msgstr "О программе"
 
-#: data/alarm-clock-applet.desktop.in:3 data/alarm-clock.ui:164 src/ui.c:308
+#: src/alarm-applet.c:250 src/alarm-applet.c:297 src/alarm-applet.c:348
+#: src/prefs.c:87
 msgid "Alarm Clock"
 msgstr "Будильник"
 
@@ -60,7 +62,7 @@ msgstr "Будильник"
 msgid "Alarm Clock Preferences"
 msgstr "Настройки Alarm Clock"
 
-#: data/alarm-clock.ui:987
+#: src/time-window.c:55
 msgid "Alarms"
 msgstr "Будильники"
 
@@ -105,11 +107,11 @@ msgstr "Удалить"
 msgid "Delete the selected alarm"
 msgstr "Удалить выбранный будильник"
 
-#: src/alarm-applet.c:653
+#: src/alarm-applet.c:432
 msgid "Display version information"
-msgstr ""
+msgstr "Показать версию"
 
-#: data/alarm-clock.ui:82
+#: src/time-form.c:791
 msgid "Edit alarm"
 msgstr "Редактировать будильник"
 
@@ -129,11 +131,11 @@ msgstr "Включить"
 msgid "Enable/disable the selected alarm"
 msgstr "Включить/выключить выбранный будильник"
 
-#: data/alarm-clock.ui:522 src/alarm.c:1364
+#: src/time-form.c:298 src/time-window.c:758
 msgid "Every day"
-msgstr "Ежедневно"
+msgstr "Каждый день"
 
-#: data/alarm-clock.ui:452
+#: src/time-form.c:290
 msgid "Fri"
 msgstr "Пт"
 
@@ -149,11 +151,11 @@ msgstr "Утренний подъем!"
 msgid "Manage your alarms"
 msgstr "Управление будильниками"
 
-#: data/alarm-clock.ui:388
+#: src/time-form.c:290
 msgid "Mon"
 msgstr "Пн"
 
-#: data/alarm-clock.ui:1008
+#: src/time-form.c:791
 msgid "New alarm"
 msgstr "Новый будильник"
 
@@ -161,9 +163,9 @@ msgstr "Новый будильник"
 msgid "New..."
 msgstr "Новый..."
 
-#: data/alarm-clock.ui:564 src/alarm.c:1355
+#: src/time-form.c:301 src/time-window.c:752
 msgid "Once"
-msgstr "Однократно"
+msgstr "Один раз"
 
 #: data/alarm-clock.ui:631
 msgid "Play _sound"
@@ -173,7 +175,7 @@ msgstr "Проиграть_звук"
 msgid "Repea_t sound"
 msgstr "Повтор_звука"
 
-#: data/alarm-clock.ui:468
+#: src/time-form.c:290
 msgid "Sat"
 msgstr "Сб"
 
@@ -197,9 +199,9 @@ msgstr "Отложить"
 msgid "Snooze alarm"
 msgstr "Отложить будильник"
 
-#: data/alarm-clock.ui:1423 src/alarm-applet.c:652
+#: src/alarm-applet.c:286 src/alarm-applet.c:431
 msgid "Snooze all alarms"
-msgstr "Отложить все будильники"
+msgstr "Отложить все сигналы"
 
 #: data/alarm-clock.ui:1426
 msgid "Snooze all beeping alarms"
@@ -221,17 +223,17 @@ msgstr "Запуск _приложения"
 msgid "Start automatically at login"
 msgstr "Запускать при входе в систему"
 
-#: src/alarm-applet.c:650
+#: src/alarm-applet.c:429
 msgid "Start hidden"
-msgstr ""
+msgstr "Запустить в фоне"
 
 #: data/alarm-clock.ui:1081
 msgid "Stop"
 msgstr "Остановить"
 
-#: data/alarm-clock.ui:1434 src/alarm-applet.c:651
+#: src/alarm-applet.c:287 src/alarm-applet.c:430
 msgid "Stop all alarms"
-msgstr "Выключить все будильники"
+msgstr "Выключить все сигналы"
 
 #: data/alarm-clock.ui:1437
 msgid "Stop all beeping alarms"
@@ -241,19 +243,19 @@ msgstr "Выключить все звуковые будильники"
 msgid "Stop the selected alarm"
 msgstr "Выключить выбранный будильник"
 
-#: data/alarm-clock.ui:484
+#: src/time-form.c:290
 msgid "Sun"
 msgstr "Вс"
 
-#: data/alarm-clock.ui:436
+#: src/time-form.c:290
 msgid "Thu"
 msgstr "Чт"
 
-#: data/alarm-clock.ui:215
+#: src/time-window.c:59
 msgid "Timer"
 msgstr "Таймер"
 
-#: data/alarm-clock.ui:404
+#: src/time-form.c:290
 msgid "Tue"
 msgstr "Вт"
 
@@ -265,15 +267,15 @@ msgstr "Вставайте по утрам"
 msgid "Wake up sleepy head!"
 msgstr "Подъем, Соня!"
 
-#: data/alarm-clock.ui:420
+#: src/time-form.c:290
 msgid "Wed"
 msgstr "Ср"
 
-#: data/alarm-clock.ui:536 src/alarm.c:1358
+#: src/time-form.c:296 src/time-window.c:754
 msgid "Weekdays"
 msgstr "Будни"
 
-#: data/alarm-clock.ui:550 src/alarm.c:1361
+#: src/time-form.c:297 src/time-window.c:756
 msgid "Weekends"
 msgstr "Выходные"
 
@@ -315,9 +317,9 @@ msgstr "Время:"
 msgid "alarm-clock"
 msgstr "Будильник"
 
-#: data/alarm-clock.ui:937
+#: src/time-form.c:49
 msgid "minutes"
-msgstr "минут(ы)"
+msgstr "минуты"
 
 #~ msgid "%s is already running, exiting...\n"
 #~ msgstr "%s уже включён, выходим...\n"
@@ -355,9 +357,6 @@ msgstr "минут(ы)"
 
 #~ msgid "Command"
 #~ msgstr "Команда"
-
-#~ msgid "Delete alarm"
-#~ msgstr "Удалить будильник"
 
 #~ msgid "Enable/disable"
 #~ msgstr "Включить/выключить"
@@ -455,3 +454,690 @@ msgstr "минут(ы)"
 
 #~ msgid "_Quit"
 #~ msgstr "В_ыход"
+
+#: src/time-model.c:147
+msgid "today"
+msgstr "сегодня"
+
+#: src/time-model.c:150
+msgid "tomorrow"
+msgstr "завтра"
+
+#: src/time-model.c:152
+msgid "%a, %d %b"
+msgstr "%a, %d %b"
+
+#: src/time-model.c:153
+#, c-format
+msgid "%s, %s"
+msgstr "%s, %s"
+
+#: src/time-model.c:727
+msgid "Could not play the signal."
+msgstr "Не удалось воспроизвести сигнал."
+
+#: src/time-model.c:756
+msgid "The selected sound is unavailable."
+msgstr "Выбранный звук недоступен."
+
+#: src/time-model.c:770
+msgid "Could not launch the application."
+msgstr "Не удалось запустить приложение."
+
+#: src/time-form.c:49
+msgid "hours"
+msgstr "часы"
+
+#: src/time-form.c:49
+msgid "seconds"
+msgstr "секунды"
+
+#: src/time-form.c:169 src/time-form.c:178
+msgid "Enter a valid time."
+msgstr "Укажите корректное время."
+
+#: src/time-form.c:171
+msgid "Choose at least one day."
+msgstr "Выберите хотя бы один день."
+
+#: src/time-form.c:176
+#, c-format
+msgid "Next alarm if enabled: %s"
+msgstr "Следующий сигнал при включении: %s"
+
+#: src/time-form.c:176
+#, c-format
+msgid "Next alarm: %s"
+msgstr "Следующий сигнал: %s"
+
+#: src/time-form.c:217 src/time-form.c:734
+msgid "Duration"
+msgstr "Длительность"
+
+#: src/time-form.c:217 src/time-form.c:734
+msgid "Alarm time"
+msgstr "Время срабатывания"
+
+#: src/time-form.c:228
+#, c-format
+msgid "%1$s, %2$s"
+msgstr "%1$s, %2$s"
+
+#: src/time-form.c:262
+msgid "Type a number or scroll over a field."
+msgstr "Введите число или прокрутите колесо над полем."
+
+#: src/time-form.c:293
+msgid "Sunday"
+msgstr "Воскресенье"
+
+#: src/time-form.c:293
+msgid "Monday"
+msgstr "Понедельник"
+
+#: src/time-form.c:293
+msgid "Tuesday"
+msgstr "Вторник"
+
+#: src/time-form.c:293
+msgid "Wednesday"
+msgstr "Среда"
+
+#: src/time-form.c:293
+msgid "Thursday"
+msgstr "Четверг"
+
+#: src/time-form.c:293
+msgid "Friday"
+msgstr "Пятница"
+
+#: src/time-form.c:293
+msgid "Saturday"
+msgstr "Суббота"
+
+#: src/time-form.c:302
+msgid "On days of the week"
+msgstr "По дням недели"
+
+#: src/time-form.c:313
+msgid "Repeat"
+msgstr "Повтор"
+
+#: src/time-form.c:395 src/time-form.c:405 src/time-form.c:571
+msgid "Preview"
+msgstr "Прослушать"
+
+#: src/time-form.c:413 src/time-form.c:434
+msgid "Could not play this sound."
+msgstr "Не удалось воспроизвести этот звук."
+
+#: src/time-form.c:425 src/time-form.c:487 src/time-form.c:758
+msgid "Choose a readable sound file."
+msgstr "Выберите доступный звуковой файл."
+
+#: src/time-form.c:437
+msgid "Stop preview"
+msgstr "Остановить прослушивание"
+
+#: src/time-form.c:474
+msgid "Choose sound file"
+msgstr "Выбрать звуковой файл"
+
+#: src/time-form.c:475 src/alarm-applet.c:206
+msgid "Open"
+msgstr "Открыть"
+
+#: src/time-form.c:475 src/time-form.c:812 src/time-window.c:331
+msgid "Cancel"
+msgstr "Отмена"
+
+#: src/time-form.c:477
+msgid "Audio files"
+msgstr "Аудиофайлы"
+
+#: src/time-form.c:501 src/time-form.c:615
+msgid "Launch command"
+msgstr "Команда запуска"
+
+#: src/time-form.c:510
+msgid "Choose application…"
+msgstr "Выбрать приложение…"
+
+#: src/time-form.c:519
+msgid "Choose application"
+msgstr "Выбрать приложение"
+
+#: src/time-form.c:520
+msgid "Choose what to launch."
+msgstr "Выберите, что запустить."
+
+#: src/time-form.c:531
+msgid "Choose an installed application."
+msgstr "Выберите установленное приложение."
+
+#: src/time-form.c:551
+msgid "When the timer ends"
+msgstr "По окончании"
+
+#: src/time-form.c:551
+msgid "When the alarm goes off"
+msgstr "При срабатывании"
+
+#: src/time-form.c:552
+msgid "Play a sound"
+msgstr "Воспроизвести звук"
+
+#: src/time-form.c
+msgid "Sound when you press Done"
+msgstr "Звук при нажатии «Готово»"
+
+#: src/time-form.c:559 src/time-window.c:720
+msgid "Sound"
+msgstr "Звук"
+
+#: src/time-form.c:576
+msgid "Choose your own file…"
+msgstr "Выбрать свой файл…"
+
+#: src/time-form.c:578
+msgid "Repeat until dismissed"
+msgstr "Повторять до выключения"
+
+#: src/time-form.c:587
+msgid "Launch an application"
+msgstr "Запустить приложение"
+
+#: src/time-form.c:595
+msgid "Installed application"
+msgstr "Установленное приложение"
+
+#: src/time-form.c:596
+msgid "Custom command…"
+msgstr "Своя команда…"
+
+#: src/time-form.c:597 src/time-window.c:720
+msgid "Application"
+msgstr "Приложение"
+
+#: src/time-form.c:618
+msgid "The application opens once per event."
+msgstr "Откроется один раз при срабатывании."
+
+#: src/time-form.c:621
+msgid "Choose either option or both. The event always appears on screen."
+msgstr "Можно включить обе опции. Без них останется визуальный сигнал."
+
+#: src/time-form.c:726
+msgid "Name: enter a name."
+msgstr "Название: введите название."
+
+#: src/time-form.c:735
+#, c-format
+msgid "%1$s, %2$s: enter a number from 0 to %3$u."
+msgstr "%1$s, %2$s: введите число от 0 до %3$u."
+
+#: src/time-form.c:741
+msgid "Duration: enter at least one second."
+msgstr "Длительность должна быть больше нуля."
+
+#: src/time-form.c:747
+msgid "Repeat: choose at least one day."
+msgstr "Повтор: выберите хотя бы один день."
+
+#: src/time-form.c:757
+msgid "Sound: choose a readable sound file."
+msgstr "Звук: выберите доступный звуковой файл."
+
+#: src/time-form.c
+msgid "Done sound: choose a readable sound file."
+msgstr "Звук кнопки «Готово»: выберите доступный звуковой файл."
+
+#: src/time-form.c:771
+msgid "Application: choose an installed application."
+msgstr "Приложение: выберите установленное приложение."
+
+#: src/time-form.c:778
+msgid "Launch command: enter a valid program and arguments."
+msgstr "Команда запуска: укажите существующую программу и её аргументы."
+
+#: src/time-form.c:789
+msgid "New timer"
+msgstr "Новый таймер"
+
+#: src/time-form.c:789
+msgid "Edit timer"
+msgstr "Редактировать таймер"
+
+#: src/time-form.c:790
+msgid "New stopwatch"
+msgstr "Новый секундомер"
+
+#: src/time-form.c:790
+msgid "Rename stopwatch"
+msgstr "Переименовать секундомер"
+
+#: src/time-form.c:793
+msgid "Create timer"
+msgstr "Создать таймер"
+
+#: src/time-form.c:793
+msgid "Create stopwatch"
+msgstr "Создать секундомер"
+
+#: src/time-form.c:793
+msgid "Create alarm"
+msgstr "Создать будильник"
+
+#: src/time-form.c:801
+msgid "For example, reading"
+msgstr "Например, чтение"
+
+#: src/time-form.c:813
+msgid "Save"
+msgstr "Сохранить"
+
+#: src/time-form.c:839
+msgid "Changes will apply on the next start."
+msgstr "Изменения применятся при следующем запуске."
+
+#: src/time-form.c:841
+msgid "Measures elapsed time. No duration needed."
+msgstr "Измеряет прошедшее время. Длительность не нужна."
+
+#: src/time-form.c:843
+msgid "Sounds at the chosen local time."
+msgstr "Сигнал в выбранное время по местным часам."
+
+#: src/time-form.c:863
+msgid "Name"
+msgstr "Название"
+
+#: src/time-form.c:949
+msgid "Could not save changes. Try again."
+msgstr "Сохранить изменения не удалось. Повторите попытку."
+
+#: src/time-window.c:55
+msgid "Timers"
+msgstr "Таймеры"
+
+#: src/time-window.c:55
+msgid "Stopwatches"
+msgstr "Секундомеры"
+
+#: src/time-window.c:1101
+msgid "New measurement"
+msgstr "Новое измерение"
+
+#: src/time-window.c:59
+msgid "Stopwatch"
+msgstr "Секундомер"
+
+#: src/time-window.c:59
+msgid "Alarm"
+msgstr "Будильник"
+
+#: src/time-window.c:140 src/alarm-applet.c:196
+msgid "Untitled"
+msgstr "Без названия"
+
+#: src/time-window.c:152
+#, c-format
+msgid "%u hour"
+msgid_plural "%u hours"
+msgstr[0] "%u час"
+msgstr[1] "%u часа"
+msgstr[2] "%u часов"
+
+#: src/time-window.c:153
+#, c-format
+msgid "%d minute"
+msgid_plural "%d minutes"
+msgstr[0] "%d минута"
+msgstr[1] "%d минуты"
+msgstr[2] "%d минут"
+
+#: src/time-window.c:155
+#, c-format
+msgid "%d second"
+msgid_plural "%d seconds"
+msgstr[0] "%d секунда"
+msgstr[1] "%d секунды"
+msgstr[2] "%d секунд"
+
+#: src/time-window.c:162
+#, c-format
+msgid "%u h"
+msgstr "%u ч"
+
+#: src/time-window.c:163
+#, c-format
+msgid "%d min"
+msgstr "%d мин"
+
+#: src/time-window.c:164
+#, c-format
+msgid "%d sec"
+msgstr "%d с"
+
+#: src/time-window.c:190
+msgid "Counting down"
+msgstr "Идёт отсчёт"
+
+#: src/time-window.c:191 src/time-window.c:737
+msgid "Paused"
+msgstr "На паузе"
+
+#: src/time-window.c:192 src/time-window.c:683
+msgid "Time is up"
+msgstr "Время вышло"
+
+#: src/time-window.c:318 src/time-window.c:460
+msgid "Delete timer"
+msgstr "Удалить таймер"
+
+#: src/time-window.c:319 src/time-window.c:460
+msgid "Delete alarm"
+msgstr "Удалить будильник"
+
+#: src/time-window.c:319 src/time-window.c:457
+msgid "Delete stopwatch"
+msgstr "Удалить секундомер"
+
+#: src/time-window.c:324
+#, c-format
+msgid "Delete “%s”?"
+msgstr "Удалить «%s»?"
+
+#: src/time-window.c:327
+msgid "Current countdowns will continue."
+msgstr "Запущенные отсчёты продолжатся."
+
+#: src/time-window.c:329
+msgid "The current signal will stop."
+msgstr "Текущий сигнал выключится."
+
+#: src/time-window.c:410
+msgid "The change could not be saved."
+msgstr "Сохранить изменение не удалось."
+
+#: src/time-window.c:453
+msgid "Stop countdown"
+msgstr "Остановить отсчёт"
+
+#: src/time-window.c:455
+msgid "Reset"
+msgstr "Сбросить"
+
+#: src/time-window.c:456
+msgid "Rename"
+msgstr "Переименовать"
+
+#: src/time-window.c:459
+msgid "Edit"
+msgstr "Редактировать"
+
+#: src/time-window.c:491
+msgid "The alarm schedule could not be saved."
+msgstr "Сохранить расписание будильника не удалось."
+
+#: src/time-window.c:544 src/time-window.c:727
+msgid "Start timer"
+msgstr "Запустить"
+
+#: src/time-window.c:566 src/time-window.c:703 src/time-window.c:808
+#: src/time-window.c:1132
+msgid "Done"
+msgstr "Готово"
+
+#: src/time-window.c
+msgid "Completed"
+msgstr "Завершено"
+
+#: src/time-window.c:604
+msgid "Countdown progress"
+msgstr "Ход отсчёта"
+
+#: src/time-window.c:658
+#, c-format
+msgid "Actions: %s"
+msgstr "Действия: %s"
+
+#: src/time-window.c:841
+msgid "Time since completion"
+msgstr "После завершения"
+
+#: src/time-window.c:684
+#, c-format
+msgid "Remaining out of %s"
+msgstr "Осталось из %s"
+
+#: src/time-window.c:684
+#, c-format
+msgid "Out of %s"
+msgstr "из %s"
+
+#: src/time-window.c:692
+msgid "Signal repeats until silenced"
+msgstr "Сигнал повторяется до выключения"
+
+#: src/time-window.c:693
+msgid "Signal is playing"
+msgstr "Звучит сигнал"
+
+#: src/time-window.c:693
+msgid "Waiting for confirmation"
+msgstr "Завершение ждёт подтверждения"
+
+#: src/time-window.c:695
+msgid "Resumes with the remaining time"
+msgstr "Продолжится с оставшегося времени"
+
+#: src/time-window.c:699
+#, c-format
+msgid "Ends at %s"
+msgstr "Завершится в %s"
+
+#: src/time-window.c:703 src/time-window.c:808
+msgid "Silence signal"
+msgstr "Выключить сигнал"
+
+#: src/time-window.c:704 src/time-window.c:742
+msgid "Resume"
+msgstr "Продолжить"
+
+#: src/time-window.c:704 src/time-window.c:742
+msgid "Pause"
+msgstr "Пауза"
+
+#: src/time-window.c:719
+msgid "Sound and application"
+msgstr "Звук и приложение"
+
+#: src/time-window.c:720
+msgid "Visual signal only"
+msgstr "Только визуальный сигнал"
+
+#: src/time-window.c:875
+#, c-format
+msgid "%u countdown"
+msgid_plural "%u countdowns"
+msgstr[0] "%u отсчёт"
+msgstr[1] "%u отсчёта"
+msgstr[2] "%u отсчётов"
+
+#: src/time-window.c:737
+msgid "Measuring"
+msgstr "Идёт измерение"
+
+#: src/time-window.c:737
+msgid "Ready to start"
+msgstr "Готов к старту"
+
+#: src/time-window.c:740
+msgid "Time since starting"
+msgstr "Время с момента запуска"
+
+#: src/time-window.c:741
+msgid "Measured time is saved"
+msgstr "Измеренное время сохранено"
+
+#: src/time-window.c:741
+msgid "Start when ready"
+msgstr "Начните измерение"
+
+#: src/time-window.c:742
+msgid "Start"
+msgstr "Старт"
+
+#: src/time-window.c:788
+#, c-format
+msgid "Next: %s"
+msgstr "Следующий: %s"
+
+#: src/time-window.c:790
+msgid "Disabled"
+msgstr "Выключен"
+
+#: src/time-window.c:798
+msgid "On"
+msgstr "Вкл."
+
+#: src/time-window.c:798
+msgid "Off"
+msgstr "Выкл."
+
+#: src/time-window.c:799
+#, c-format
+msgid "Schedule: %s"
+msgstr "Расписание: %s"
+
+#: src/time-window.c:806
+msgid "Alarm went off"
+msgstr "Будильник сработал"
+
+#: src/time-window.c:854 src/time-window.c:1230
+msgid "Running"
+msgstr "Запущенные"
+
+#: src/alarm-applet.c
+msgid "Running timers"
+msgstr "Запущенные таймеры"
+
+#: src/alarm-applet.c
+msgid "No running timers"
+msgstr "Нет запущенных таймеров"
+
+#: src/alarm-applet.c
+msgid "Open timers"
+msgstr "Открыть таймеры"
+
+#: src/time-window.c:854 src/time-window.c:1231
+msgid "My timers"
+msgstr "Мои таймеры"
+
+#: src/time-window.c:1121
+msgid "Add alarm"
+msgstr "Добавить будильник"
+
+#: src/time-window.c:1121
+msgid "Add timer"
+msgstr "Добавить таймер"
+
+#: src/time-window.c:1086 src/time-window.c:1104
+msgid "The setting could not be saved."
+msgstr "Сохранить настройку не удалось."
+
+#: src/time-window.c:1114 src/time-window.c:1118 src/time-window.c:1187
+#: src/alarm-applet.c:290
+msgid "Settings"
+msgstr "Настройки"
+
+#: src/time-window.c:1119
+msgid "General application preferences"
+msgstr "Общие параметры приложения"
+
+#: src/time-window.c:1122
+msgid "Start at login"
+msgstr "Запускать при входе в систему"
+
+#: src/time-window.c:1123
+msgid "Timers and alarms will be available after you log in."
+msgstr "Таймеры и будильники будут доступны после входа."
+
+#: src/time-window.c:1125
+msgid "Show countdown in the indicator"
+msgstr "Показывать обратный отсчёт в индикаторе"
+
+#: src/time-window.c:1126
+msgid ""
+"Show the time until the next timer or alarm beside the icon in the system "
+"panel."
+msgstr "Оставшееся время до ближайшего таймера или будильника рядом со значком в системной панели."
+
+#: src/time-window.c:1128
+msgid "This system panel does not support an indicator label."
+msgstr "Эта системная панель не поддерживает подпись."
+
+#: src/time-window.c:1165 src/time-window.c:1177
+msgid "Time"
+msgstr "Время"
+
+#: src/time-window.c:1568
+msgid "No active countdowns"
+msgstr "Нет текущих отсчётов"
+
+#: src/time-window.c:1244
+msgid "Finished timers stay here until you confirm them."
+msgstr "Завершённый таймер остаётся здесь до подтверждения."
+
+#: src/time-window.c:1570
+msgid "No saved timers. Use the Add timer button to create one."
+msgstr "Нет сохранённых таймеров. Создайте таймер кнопкой «Добавить таймер»."
+
+#: src/time-window.c:1248
+msgid "Use the menu on each stopwatch to reset, rename or delete it."
+msgstr "Сброс, переименование и удаление доступны в меню секундомера."
+
+#: src/time-window.c:1573
+msgid "No alarms. Use the Add alarm button to create one."
+msgstr "Нет будильников. Создайте будильник кнопкой «Добавить будильник»."
+
+#: src/time-window.c:1250
+msgid ""
+"The switch controls the schedule. A one-time alarm turns off after it fires."
+msgstr "Переключатель включает расписание. Разовый будильник выключается после срабатывания."
+
+#: src/alarm-applet.c:69
+msgid "Soft chime"
+msgstr "Мягкий сигнал"
+
+#: src/alarm-applet.c:195
+#, c-format
+msgid "Time is up · %s"
+msgstr "Время вышло · %s"
+
+#: src/alarm-applet.c:195
+#, c-format
+msgid "Alarm rang · %s"
+msgstr "Будильник сработал · %s"
+
+#: src/alarm-applet.c:349
+msgctxt "tray menu"
+msgid "Open"
+msgstr "открыть"
+
+#: src/time-window.c
+msgid "About"
+msgstr "О программе"
+
+#: src/alarm-applet.c:312
+msgid "Timers, stopwatches, and alarms for Linux."
+msgstr "Таймеры, секундомеры и будильники для Linux."
+
+#: src/alarm-applet.c:314
+msgid "Source code on GitHub"
+msgstr "Исходный код на GitHub"
+
+#: src/alarm-applet.c:293
+msgid "Quit"
+msgstr "Выйти"

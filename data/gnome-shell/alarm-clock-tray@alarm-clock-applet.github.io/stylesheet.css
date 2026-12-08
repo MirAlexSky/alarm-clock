@@ -1,0 +1,58 @@
+.alarm-clock-tray-section {
+    width: 320px;
+    max-width: 320px;
+    padding-bottom: 4px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.16);
+    margin-bottom: 4px;
+}
+
+.alarm-clock-tray-heading,
+.alarm-clock-tray-row.popup-menu-item {
+    padding: 6px 12px;
+}
+
+.alarm-clock-tray-heading,
+.alarm-clock-tray-name,
+.alarm-clock-tray-time {
+    font-weight: bold;
+}
+
+.alarm-clock-tray-count {
+    padding: 0 6px;
+    border-radius: 5px;
+    background-color: rgba(255, 255, 255, 0.12);
+}
+
+.alarm-clock-tray-list {
+    max-height: 210px;
+}
+
+.alarm-clock-tray-row.popup-menu-item {
+    min-height: 36px;
+    border: 1px solid transparent;
+    spacing: 12px;
+}
+
+.alarm-clock-tray-status {
+    font-size: 0.88em;
+}
+
+.alarm-clock-tray-time {
+    font-family: monospace;
+}
+
+.alarm-clock-tray-ringing.popup-menu-item {
+    background-color: #382a22;
+    border-color: #a16f53;
+    color: #f1f3f6;
+}
+
+.alarm-clock-tray-ringing.popup-menu-item:focus,
+.alarm-clock-tray-ringing.popup-menu-item:selected {
+    border-color: #ffba88;
+}
+
+.alarm-clock-tray-ringing .alarm-clock-tray-status,
+.alarm-clock-tray-ringing .alarm-clock-tray-time {
+    color: #ffba88;
+}

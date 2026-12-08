@@ -21,6 +21,15 @@ void alarm_list_entry_free(AlarmListEntry* e)
     g_free(e);
 }
 
+gchar *alarm_list_entry_filename_label(const gchar *basename)
+{
+    gchar *label = g_filename_display_name(basename);
+    gchar *extension = strrchr(label, '.');
+    if(extension && extension != label && extension[1] != '\0')
+        *extension = '\0';
+    return label;
+}
+
 AlarmListEntry* alarm_list_entry_new_file(const gchar* uri, gchar** mime_ret, GError** error)
 {
     AlarmListEntry* entry;
@@ -112,9 +121,10 @@ GList* alarm_list_entry_list_new(GList* flist, const gchar* dir_uri, const gchar
             }
 
             if(valid) {
+                const gchar *filename = g_file_info_get_name(info);
                 entry = g_new(AlarmListEntry, 1);
-                entry->name = g_strdup(g_file_info_get_name(info));
-                entry->data = g_strdup_printf("%s/%s", dir_uri, entry->name);
+                entry->name = alarm_list_entry_filename_label(filename);
+                entry->data = g_strdup_printf("%s/%s", dir_uri, filename);
                 entry->icon = g_icon_to_string(g_file_info_get_icon(info));
 
                 // g_debug ("Icon found: %s", entry->icon);

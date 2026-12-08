@@ -24,6 +24,8 @@ typedef struct {
 
 void alarm_list_entry_free(AlarmListEntry* e);
 
+gchar *alarm_list_entry_filename_label(const gchar *basename);
+
 AlarmListEntry* alarm_list_entry_new_file(const gchar* uri, gchar** mime_ret, GError** error);
 
 GList* alarm_list_entry_list_new(GList* flist, const gchar* dir_uri, const gchar* supported_types[], const gchar* const ignore[]);

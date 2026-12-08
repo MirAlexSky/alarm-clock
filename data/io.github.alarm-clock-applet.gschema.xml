@@ -11,6 +11,14 @@
         <summary>List of alarm IDs that exist</summary>
         <description>Contains a list of all the alarms that are currently stored in GSettings</description>
     </key>
+    <key name="timer-runs" type="aa{sv}">
+      <default>[]</default>
+      <summary>Снимки текущих запусков таймеров</summary>
+    </key>
+    <key name="stopwatches" type="aa{sv}">
+      <default>[]</default>
+      <summary>Секундомеры и их состояние</summary>
+    </key>
     <key name="gconf-migrated" type="b">
       <default>false</default>
       <summary>Migrated from GConf</summary>
@@ -29,6 +37,10 @@
       <default>0</default>
       <summary>Alarm Timestamp</summary>
       <description>The UNIX timestamp for the alarm. Must be set before the alarm is activated.</description>
+    </key>
+    <key name="started-at" type="x">
+      <default>0</default>
+      <summary>Время начала текущего отсчёта в секундах Unix</summary>
     </key>
     <key name="time" type="x">
       <default>0</default>
@@ -49,6 +61,26 @@
       <default>[]</default>
       <summary>Alarm Repeat</summary>
       <description>A list of days when the alarm should be repeated. This setting is only applicable for "clock" alarms.</description>
+    </key>
+    <key name="completion-actions" type="(bbs)">
+      <default>(false, false, '')</default>
+      <summary>Флаги звука и запуска, идентификатор приложения</summary>
+    </key>
+    <key name="done-sound" type="(bs)">
+      <default>(false, '')</default>
+      <summary>Флаг отключения звука кнопки «Готово» и URI выбранного файла</summary>
+    </key>
+    <key name="clock-zone" type="s">
+      <default>''</default>
+      <summary>Часовой пояс, по которому рассчитан текущий срок</summary>
+    </key>
+    <key name="clock-deliveries" type="at">
+      <default>[]</default>
+      <summary>Доставленные сочетания календарной даты и времени расписания</summary>
+    </key>
+    <key name="clock-state" type="(xxb)">
+      <default>(0, 0, false)</default>
+      <summary>Последний срок, открытое событие и признак отложенного сигнала</summary>
     </key>
     <key name="notify-type" enum="io.github.alarm-clock-applet.AlarmNotifyType">
       <default>'sound'</default>

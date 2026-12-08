@@ -1,7 +1,7 @@
 [Desktop Entry]
 Name=Alarm Clock
 Comment=Wake up in the morning
-Icon=io.github.alarm-clock-applet.clock
+Icon=io.github.alarm-clock-applet
 Exec=alarm-clock-applet --hidden
 Terminal=false
 Type=Application
