@@ -11,6 +11,10 @@
 #include "time-style.h"
 #include "util.h"
 
+#ifdef GDK_WINDOWING_WAYLAND
+#include <gdk/gdkwayland.h>
+#endif
+
 #define APP_ID "io.github.alarm-clock-applet"
 #define STATUS_INTERFACE "io.github.alarm_clock_applet.TimerStatus"
 #define TRAY_TIMER_ARRAY "a(uxsssb)"
@@ -289,15 +293,19 @@ static void action_clear(GSimpleAction *action, GVariant *parameter, gpointer da
     tick(applet);
 }
 
-static void action_toggle_window(GSimpleAction *action, GVariant *parameter, gpointer data)
+static void action_show_window(GSimpleAction *action, GVariant *parameter, gpointer data)
 {
     AlarmApplet *applet = data;
-    GtkWidget *window = GTK_WIDGET(time_window_widget(applet->window));
-    GdkWindow *surface = gtk_widget_get_window(window);
-    if(gtk_widget_get_mapped(window) && surface && !(gdk_window_get_state(surface) & GDK_WINDOW_STATE_ICONIFIED))
-        gtk_widget_hide(window);
-    else
-        time_window_show(applet->window);
+    GtkWindow *window = time_window_widget(applet->window);
+    guint32 timestamp = gtk_get_current_event_time();
+#ifdef GDK_WINDOWING_WAYLAND
+    /* AppIndicators can omit the click timestamp. Mutter uses monotonic milliseconds. */
+    if(timestamp == GDK_CURRENT_TIME && GDK_IS_WAYLAND_DISPLAY(gtk_widget_get_display(GTK_WIDGET(window))))
+        timestamp = (guint32)(g_get_monotonic_time() / G_TIME_SPAN_MILLISECOND);
+#endif
+    time_window_refresh(applet->window);
+    gtk_widget_show(GTK_WIDGET(window));
+    gtk_window_present_with_time(window, timestamp);
 }
 
 static void action_settings(GSimpleAction *action, GVariant *parameter, gpointer data)
@@ -381,7 +389,7 @@ static void init_indicator(AlarmApplet *applet)
     const GActionEntry actions[] = {
         { "stop_all", action_clear },
         { "snooze_all", action_clear },
-        { "show_alarms_list", action_toggle_window },
+        { "show_alarms_list", action_show_window },
         { "settings", action_settings },
         { "about", action_about },
         { "quit", action_quit },

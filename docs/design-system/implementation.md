@@ -108,6 +108,12 @@ expiry is available independently of that setting. The non-StatusNotifier
 fallback icon and standard Plasma panel do not expose the Ayatana label
 extension.
 
+The indicator's Open action presents the main window. In GNOME Wayland,
+AppIndicators can send the menu click without an event timestamp. In that
+case, use the time when the app receives the click for GTK's focus request.
+Show a hidden window before requesting focus so the request also applies
+when reopening it.
+
 The build compiles translations from their PO files. To update the
 translation template, run `cmake --build build --target pot`.
 

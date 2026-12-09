@@ -41,7 +41,7 @@ The timer form contains Name, Duration, and When time is up, followed by Cancel 
 
 Click the app icon to open the indicator menu. When runs exist, a Running timers section appears above the commands and shows the run count. List the ringing timer first, then expiries awaiting acknowledgment, ticking timers by nearest deadline, and paused timers. Each row shows the name, status, and time in the card's format. Use the timer runs in the model, including paused states and expired runs awaiting acknowledgment. The existing `GetActiveTimers` returns future deadlines only.
 
-Selecting a row closes the menu and opens that run's card. The button on the card handles the signal. The Open command also works with an empty list or without the extension. When the last focused row disappears, move focus to an available menu command. Another click on the icon, Escape, or a click outside closes the menu. A keyboard dismissal returns focus to the icon. Account for screen edges and available height when positioning the menu. [Tray mockup](preview.html#tray)
+Selecting a row closes the menu and opens that run's card. The button on the card handles the signal. The Open command shows the main window on the first selection, including when it is minimized or behind another window. Repeating Open keeps the window visible. Open also works with an empty list or without the extension. When the last focused row disappears, move focus to an available menu command. Another click on the icon, Escape, or a click outside closes the menu. A keyboard dismissal returns focus to the icon. Account for screen edges and available height when positioning the menu. [Tray mockup](preview.html#tray)
 
 ## Stopwatches
 
