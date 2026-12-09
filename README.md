@@ -22,11 +22,11 @@
 
 ## Features
 
-- **Save timers you use often.** Run several countdowns at once and pause or resume each one independently. A finished timer shows how long ago it ended.
-- **Keep track of elapsed time.** Name your stopwatches, then start, pause, resume, or reset them as needed.
-- **Make reminders part of your routine.** Set a one-time alarm or repeat it on selected days of the week.
-- **Make alerts your own.** Timers play Blip by default when time runs out and play Standard once when you select **Done**. Choose either sound separately or turn it off.
-- **Let it run in the background.** Get desktop notifications and reopen the window from a compatible AppIndicator tray.
+- ⏳ **Save timers you use often.** Run several countdowns at once and pause or resume each one independently. A finished timer shows how long ago it ended.
+- ⏱️ **Keep track of elapsed time.** Name your stopwatches, then start, pause, resume, or reset them as needed.
+- ⏰ **Make reminders part of your routine.** Set a one-time alarm or repeat it on selected days of the week.
+- 🔔 **Make alerts your own.** Timers play Blip by default when time runs out and play Standard once when you select **Done**. Choose either sound separately or turn it off.
+- 🖥️ **Let it run in the background.** Get desktop notifications and reopen the window from a compatible AppIndicator tray.
 
 ## Build and install
 
