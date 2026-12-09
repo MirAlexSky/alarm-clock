@@ -130,9 +130,21 @@ static TimePalette system_palette(void)
     return prefer_dark || native_theme_is_dark() ? TIME_PALETTE_DARK : TIME_PALETTE_LIGHT;
 }
 
-static void apply_palette(void)
+static TimePalette preferred_palette(GSettings *settings)
 {
-    TimePalette palette = system_palette();
+    g_autofree gchar *theme = g_settings_get_string(settings, "theme");
+    if(g_str_equal(theme, "light"))
+        return TIME_PALETTE_LIGHT;
+    if(g_str_equal(theme, "dark"))
+        return TIME_PALETTE_DARK;
+    if(g_str_equal(theme, "contrast"))
+        return TIME_PALETTE_CONTRAST;
+    return system_palette();
+}
+
+static void apply_palette(GSettings *settings)
+{
+    TimePalette palette = preferred_palette(settings);
     if(applied_palette == (gint)palette)
         return;
 
@@ -155,6 +167,7 @@ static void apply_palette(void)
     if(palette == TIME_PALETTE_CONTRAST) {
         g_string_append(css,
             ".time-ui button:not(.titlebutton):focus, .time-ui entry:focus, "
+            ".time-ui .time-header button.titlebutton:focus, "
             ".time-ui .time-switch-focus, .time-ui checkbutton:focus, .time-ui radiobutton:focus "
             "{ outline-width: 3px; }\n");
     }
@@ -167,19 +180,19 @@ static void apply_palette(void)
     g_string_free(css, TRUE);
 }
 
-static void gtk_theme_changed(GtkSettings *settings G_GNUC_UNUSED, GParamSpec *property G_GNUC_UNUSED,
-                              gpointer data G_GNUC_UNUSED)
+static void gtk_theme_changed(GtkSettings *source G_GNUC_UNUSED, GParamSpec *property G_GNUC_UNUSED,
+                              GSettings *settings)
 {
-    apply_palette();
+    apply_palette(settings);
 }
 
-static void desktop_theme_changed(GSettings *settings G_GNUC_UNUSED, gchar *key G_GNUC_UNUSED,
-                                  gpointer data G_GNUC_UNUSED)
+static void settings_theme_changed(GSettings *source G_GNUC_UNUSED, gchar *key G_GNUC_UNUSED,
+                                   GSettings *settings)
 {
-    apply_palette();
+    apply_palette(settings);
 }
 
-void time_style_init(void)
+void time_style_init(GSettings *settings)
 {
     if(provider)
         return;
@@ -196,16 +209,20 @@ void time_style_init(void)
     interface_settings = desktop_setting("org.gnome.desktop.interface", "color-scheme");
     accessibility_settings = desktop_setting("org.gnome.desktop.a11y.interface", "high-contrast");
     provider = gtk_css_provider_new();
-    apply_palette();
+    apply_palette(settings);
     gtk_style_context_add_provider_for_screen(gdk_screen_get_default(), GTK_STYLE_PROVIDER(provider),
                                               GTK_STYLE_PROVIDER_PRIORITY_APPLICATION);
 
-    g_signal_connect(gtk_settings, "notify::gtk-theme-name", G_CALLBACK(gtk_theme_changed), NULL);
-    g_signal_connect(gtk_settings, "notify::gtk-application-prefer-dark-theme", G_CALLBACK(gtk_theme_changed), NULL);
+    g_signal_connect(settings, "changed::theme", G_CALLBACK(settings_theme_changed), settings);
+    g_signal_connect_object(gtk_settings, "notify::gtk-theme-name", G_CALLBACK(gtk_theme_changed), settings, 0);
+    g_signal_connect_object(gtk_settings, "notify::gtk-application-prefer-dark-theme",
+                            G_CALLBACK(gtk_theme_changed), settings, 0);
     if(interface_settings)
-        g_signal_connect(interface_settings, "changed::color-scheme", G_CALLBACK(desktop_theme_changed), NULL);
+        g_signal_connect_object(interface_settings, "changed::color-scheme",
+                                G_CALLBACK(settings_theme_changed), settings, 0);
     if(accessibility_settings)
-        g_signal_connect(accessibility_settings, "changed::high-contrast", G_CALLBACK(desktop_theme_changed), NULL);
+        g_signal_connect_object(accessibility_settings, "changed::high-contrast",
+                                G_CALLBACK(settings_theme_changed), settings, 0);
 }
 
 void time_style_set(GtkWidget *widget, const gchar *css_class, gboolean enabled)

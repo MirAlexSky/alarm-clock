@@ -1,6 +1,16 @@
 <schemalist gettext-domain="alarm-clock-applet">
   <!--  Global preferences -->
   <schema id="io.github.alarm-clock-applet" path="/io/github/alarm-clock-applet/">
+    <key name="theme" type="s">
+      <choices>
+        <choice value="system"/>
+        <choice value="light"/>
+        <choice value="dark"/>
+        <choice value="contrast"/>
+      </choices>
+      <default>'system'</default>
+      <summary>Тема приложения</summary>
+    </key>
     <key name="show-label" type="b">
       <default>false</default>
       <summary>Show countdown label</summary>

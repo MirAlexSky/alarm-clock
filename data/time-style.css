@@ -13,6 +13,11 @@
     border-bottom-right-radius: 14px;
 }
 .time-dialog { background-color: @time_surface; border-radius: 12px; }
+.time-dialog > .titlebar {
+    background: @time_surface;
+    border-color: @time_line;
+    box-shadow: none;
+}
 
 .time-window decoration, .time-dialog decoration { border-radius: 14px; }
 
@@ -101,13 +106,38 @@
     color: @time_muted;
 }
 
+.time-ui .time-header button.titlebutton {
+    background: @time_subtle;
+    border-color: transparent;
+    color: @time_text;
+    box-shadow: none;
+    -gtk-icon-shadow: none;
+}
+
+.time-ui .time-header button.titlebutton:hover { background: @time_hover; }
+.time-ui .time-header button.titlebutton:active { background: @time_pressed; }
+.time-ui .time-header button.titlebutton:focus { outline: 2px solid @time_focus; }
+
 .time-ui button.time-quiet { background: transparent; }
-.time-ui button.time-outline {
+.time-ui button.time-outline,
+.time-ui .time-theme-choice button {
     background: @time_surface;
     border-color: @time_control;
 }
-.time-ui button.time-outline:hover { background: @time_hover; }
-.time-ui button.time-outline:active { background: @time_pressed; }
+.time-ui button.time-outline:hover,
+.time-ui .time-theme-choice button:hover { background: @time_hover; }
+.time-ui button.time-outline:active,
+.time-ui .time-theme-choice button:active { background: @time_pressed; }
+
+.time-theme-choice menu {
+    background: @time_surface;
+    border-color: @time_control;
+    color: @time_text;
+}
+
+.time-theme-choice menuitem { color: @time_text; }
+.time-theme-choice menuitem:hover,
+.time-theme-choice menuitem:selected { background: @time_hover; }
 
 .time-ui button.time-quiet:hover { background: @time_hover; }
 .time-ui button.time-quiet:active { background: @time_pressed; }

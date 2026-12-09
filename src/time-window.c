@@ -1916,6 +1916,45 @@ static void preference(GtkWidget *parent, SettingsControls *controls, gboolean i
     g_signal_connect(check, "toggled", G_CALLBACK(setting_changed), controls);
 }
 
+static void theme_changed(GtkComboBox *choice, GSettings *settings)
+{
+    const gchar *selected = gtk_combo_box_get_active_id(choice);
+    g_autofree gchar *current = g_settings_get_string(settings, "theme");
+    if (!selected || g_str_equal(selected, current))
+        return;
+
+    GtkWidget *error = g_object_get_data(G_OBJECT(choice), "time-theme-error");
+    gboolean saved = g_settings_set_string(settings, "theme", selected);
+    if (!saved)
+        gtk_combo_box_set_active_id(choice, current);
+    gtk_widget_set_visible(error, !saved);
+    set_description(GTK_WIDGET(choice), saved ? NULL : _("The setting could not be saved."));
+}
+
+static void theme_preference(GtkWidget *body, GSettings *settings)
+{
+    const gchar *title = _("Theme");
+    GtkWidget *caption = label(title, "time-field-label", TRUE);
+    GtkWidget *choice = gtk_combo_box_text_new();
+    gtk_widget_set_halign(choice, GTK_ALIGN_START);
+    gtk_label_set_mnemonic_widget(GTK_LABEL(caption), choice);
+    set_name(choice, title);
+    gtk_combo_box_text_append(GTK_COMBO_BOX_TEXT(choice), "system", _("System"));
+    gtk_combo_box_text_append(GTK_COMBO_BOX_TEXT(choice), "light", _("Light"));
+    gtk_combo_box_text_append(GTK_COMBO_BOX_TEXT(choice), "dark", _("Dark"));
+    gtk_combo_box_text_append(GTK_COMBO_BOX_TEXT(choice), "contrast", _("High contrast"));
+    time_style_add(choice, "time-theme-choice");
+    pack(body, caption, FALSE);
+    pack(body, choice, FALSE);
+
+    GtkWidget *error = label(_("The setting could not be saved."), "time-error", TRUE);
+    conditional(error);
+    pack(body, error, FALSE);
+    g_object_set_data(G_OBJECT(choice), "time-theme-error", error);
+    g_settings_bind(settings, "theme", choice, "active-id", G_SETTINGS_BIND_GET);
+    g_signal_connect(choice, "changed", G_CALLBACK(theme_changed), settings);
+}
+
 void time_window_show_settings(TimeWindow *window)
 {
     if (window->settings_dialog) {
@@ -1930,6 +1969,8 @@ void time_window_show_settings(TimeWindow *window)
     GtkWidget *body = dialog_body(dialog, window);
     pack(body, label(_("Settings"), "time-dialog-title", TRUE), FALSE);
     pack(body, label(_("General application preferences"), "time-muted", TRUE), FALSE);
+    pack(body, gtk_separator_new(GTK_ORIENTATION_HORIZONTAL), FALSE);
+    theme_preference(body, window->applet->settings_global);
     pack(body, gtk_separator_new(GTK_ORIENTATION_HORIZONTAL), FALSE);
     SettingsControls controls = {.window = window};
     preference(body, &controls, FALSE, _("Start at login"),

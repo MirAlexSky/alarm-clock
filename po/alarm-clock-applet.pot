@@ -738,6 +738,26 @@ msgstr ""
 msgid "General application preferences"
 msgstr ""
 
+#: src/time-window.c:1936
+msgid "Theme"
+msgstr ""
+
+#: src/time-window.c:1942
+msgid "System"
+msgstr ""
+
+#: src/time-window.c:1943
+msgid "Light"
+msgstr ""
+
+#: src/time-window.c:1944
+msgid "Dark"
+msgstr ""
+
+#: src/time-window.c:1945
+msgid "High contrast"
+msgstr ""
+
 #: src/time-window.c:1807
 msgid "Start at login"
 msgstr ""

@@ -520,7 +520,7 @@ static void startup(GApplication *application, gpointer data)
     applet->settings_global = g_settings_new(APP_ID);
     applet->model = time_model_new(applet->settings_global, show_event, applet);
     init_sounds(applet);
-    time_style_init();
+    time_style_init(applet->settings_global);
     init_indicator(applet);
     applet->window = time_window_new(applet, applet->model);
 

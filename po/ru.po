@@ -1077,6 +1077,26 @@ msgstr "Настройки"
 msgid "General application preferences"
 msgstr "Общие параметры приложения"
 
+#: src/time-window.c
+msgid "Theme"
+msgstr "Тема"
+
+#: src/time-window.c
+msgid "System"
+msgstr "Системная"
+
+#: src/time-window.c
+msgid "Light"
+msgstr "Светлая"
+
+#: src/time-window.c
+msgid "Dark"
+msgstr "Тёмная"
+
+#: src/time-window.c
+msgid "High contrast"
+msgstr "Контрастная"
+
 #: src/time-window.c:1122
 msgid "Start at login"
 msgstr "Запускать при входе в систему"
