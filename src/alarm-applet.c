@@ -310,7 +310,13 @@ static void action_settings(GSimpleAction *action, GVariant *parameter, gpointer
 static void action_about(GSimpleAction *action, GVariant *parameter, gpointer data)
 {
     AlarmApplet *applet = data;
+    if(applet->about_dialog) {
+        gtk_window_present(GTK_WINDOW(applet->about_dialog));
+        return;
+    }
+
     static const gchar *const authors[] = {
+        "Alexander Sinyagin",
         "Johannes H. Jensen",
         "Tasos Sahanidis",
         "Arnaud Soyez",
@@ -318,16 +324,29 @@ static void action_about(GSimpleAction *action, GVariant *parameter, gpointer da
         "Kamal Mostafa",
         NULL,
     };
-    static const gchar *const artists[] = { "Lasse Gullvåg Sætre", NULL };
+    GtkWidget *dialog = g_object_new(GTK_TYPE_ABOUT_DIALOG,
+                                     "transient-for", time_window_widget(applet->window),
+                                     "modal", TRUE, "destroy-with-parent", TRUE,
+                                     "program-name", _("Alarm Clock"),
+                                     "version", VERSION, "logo-icon-name", APP_ICON,
+                                     "comments", _("Timers, stopwatches, and alarms for Linux."),
+                                     "website", "https://miralexsky.github.io/alarm-clock/",
+                                     "website-label", _("Project website"),
+                                     "copyright", "© Alexander Sinyagin\n"
+                                                  "© 2007–2015 Johannes H. Jensen\n"
+                                                  "© 2022–2023 Tasos Sahanidis",
+                                     "authors", authors, "license-type", GTK_LICENSE_GPL_2_0, NULL);
+    applet->about_dialog = dialog;
+    g_signal_connect(dialog, "destroy", G_CALLBACK(gtk_widget_destroyed), &applet->about_dialog);
+    g_signal_connect(dialog, "response", G_CALLBACK(gtk_widget_destroy), NULL);
 
-    gtk_show_about_dialog(time_window_widget(applet->window), "program-name", _("Alarm Clock"),
-                          "version", VERSION, "logo-icon-name", APP_ICON,
-                          "comments", _("Timers, stopwatches, and alarms for Linux."),
-                          "website", "https://github.com/MirAlexSky/alarm-clock",
-                          "website-label", _("Source code on GitHub"),
-                          "copyright", "© 2007–2015 Johannes H. Jensen\n© 2022–2023 Tasos Sahanidis",
-                          "authors", authors, "artists", artists,
-                          "license-type", GTK_LICENSE_GPL_2_0, NULL);
+    GtkWidget *source_link = gtk_link_button_new_with_label("https://github.com/MirAlexSky/alarm-clock",
+                                                           _("Source code on GitHub"));
+    gtk_widget_set_halign(source_link, GTK_ALIGN_CENTER);
+    GtkWidget *content = gtk_dialog_get_content_area(GTK_DIALOG(dialog));
+    gtk_box_pack_end(GTK_BOX(content), source_link, FALSE, FALSE, 0);
+    gtk_widget_show(source_link);
+    gtk_window_present(GTK_WINDOW(dialog));
 }
 
 static void action_quit(GSimpleAction *action, GVariant *parameter, gpointer data)

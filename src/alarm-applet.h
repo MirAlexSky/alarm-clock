@@ -24,6 +24,7 @@ typedef struct _AlarmApplet {
     GSettings *settings_global;
     TimeModel *model;
     TimeWindow *window;
+    GtkWidget *about_dialog;
     AppIndicator *app_indicator;
     GtkWidget *status_menu;
     GList *sounds;

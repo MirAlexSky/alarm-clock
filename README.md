@@ -9,6 +9,8 @@
 <p align="center">Time a focus session, keep track of a tea break, or set a reminder for the days you choose.</p>
 
 <p align="center">
+  <a href="https://miralexsky.github.io/alarm-clock/">Website</a>
+  ·
   <a href="#build-and-install"><strong>Build &amp; install</strong></a>
   ·
   <a href="#timers-in-the-gnome-shell-42-panel">GNOME&nbsp;tray</a>
@@ -85,7 +87,7 @@ You can also control Alarm Clock from a terminal.
 | `alarm-clock-applet --stop-all` | Stop ringing alerts |
 | `alarm-clock-applet --snooze-all` | Snooze ringing alarms |
 
-The **About** button next to **Settings** shows the version, license, credits, and a link to this fork's source code.
+The **About** button next to **Settings** shows the version, copyright, license, credits, and links to the project website and source code.
 
 ### Timers in the GNOME Shell 42 panel
 

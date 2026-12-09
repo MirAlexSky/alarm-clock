@@ -59,11 +59,15 @@ msgstr ""
 msgid "Open"
 msgstr ""
 
-#: src/alarm-applet.c:312
+#: src/alarm-applet.c:332
 msgid "Timers, stopwatches, and alarms for Linux."
 msgstr ""
 
-#: src/alarm-applet.c:314
+#: src/alarm-applet.c:334
+msgid "Project website"
+msgstr ""
+
+#: src/alarm-applet.c:344
 msgid "Source code on GitHub"
 msgstr ""
 
