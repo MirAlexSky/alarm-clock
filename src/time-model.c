@@ -20,8 +20,10 @@ struct _TimeModel {
     GList *runs;
     TimeEventFunc event;
     gpointer data;
-    gchar *default_sound;
+    gchar *default_timer_sound;
+    gchar *default_alarm_sound;
     gchar *default_done_sound;
+    gchar *legacy_signal;
     TimeEvent done_sound;
     gchar *boot_id;
     gchar *zone;
@@ -58,14 +60,21 @@ static GSettings *entry_settings(guint id)
     return g_settings_new_with_path(ENTRY_SCHEMA, path);
 }
 
-static void event_clear(TimeEvent *event)
+static void event_stop_sound(TimeEvent *event)
 {
-    if (event->sound_timeout)
+    if (event->sound_timeout) {
         g_source_remove(event->sound_timeout);
+        event->sound_timeout = 0;
+    }
     if (event->player) {
         media_player_stop(event->player);
-        media_player_free(event->player);
+        g_clear_pointer(&event->player, media_player_free);
     }
+}
+
+static void event_clear(TimeEvent *event)
+{
+    event_stop_sound(event);
     g_free(event->error);
     *event = (TimeEvent) {0};
 }
@@ -277,11 +286,30 @@ gint64 time_run_overdue(const TimeRun *run)
 {
     if (run->snapshot.phase != TIME_FINISHED)
         return -1;
-    if (run->due_us > 0)
+    if (run->due_us)
         return MAX(0, boot_now() - run->due_us) / SECOND;
 
     const time_t at = run->snapshot.event.at;
     return at > 0 ? MAX(0, time(NULL) - at) : 0;
+}
+
+gint time_run_compare(gconstpointer first, gconstpointer second)
+{
+    const TimeRun *a = first, *b = second;
+    const TimePhase a_phase = a->snapshot.phase, b_phase = b->snapshot.phase;
+    if (a_phase != b_phase) {
+        if (a_phase == TIME_FINISHED || b_phase == TIME_FINISHED)
+            return a_phase == TIME_FINISHED ? -1 : 1;
+        return a_phase == TIME_RUNNING ? -1 : 1;
+    }
+    if (a_phase == TIME_PAUSED)
+        return 0;
+    gint64 a_due = a->due_us, b_due = b->due_us;
+    if (a_phase == TIME_FINISHED && !a_due && !b_due) {
+        a_due = a->snapshot.event.at;
+        b_due = b->snapshot.event.at;
+    }
+    return (a_due > b_due) - (a_due < b_due);
 }
 
 gint64 time_stopwatch_elapsed(const TimeEntry *entry)
@@ -339,6 +367,7 @@ static gboolean write_runs(TimeModel *model)
 static void read_runs(TimeModel *model)
 {
     g_autoptr(GVariant) list = g_settings_get_value(model->settings, "timer-runs");
+    const gint64 boot = boot_now(), wall = g_get_real_time();
     for (gsize i = 0; i < g_variant_n_children(list); i++) {
         g_autoptr(GVariant) row = g_variant_get_child_value(list, i);
         guint id, phase;
@@ -368,10 +397,12 @@ static void read_runs(TimeModel *model)
         entry->event.at = event_at;
         run->remaining_us = left;
         if (phase == TIME_RUNNING || phase == TIME_FINISHED) {
-            if (model->boot_id && g_str_equal(model->boot_id, get_string(row, "boot-id")))
+            if (due && model->boot_id && g_str_equal(model->boot_id, get_string(row, "boot-id")))
                 run->due_us = due;
             else if (phase == TIME_RUNNING)
-                run->due_us = boot_now() + MAX(0, left - MAX(0, g_get_real_time() - saved));
+                run->due_us = boot + left - MAX(0, wall - saved);
+            else if (event_at > 0)
+                run->due_us = boot + event_at * SECOND - wall;
         }
         model->runs = g_list_prepend(model->runs, run);
     }
@@ -600,16 +631,24 @@ TimeModel *time_model_new(GSettings *settings, TimeEventFunc event, gpointer dat
     return model;
 }
 
-void time_model_set_default_sound(TimeModel *model, const gchar *uri)
+void time_model_set_sound_defaults(TimeModel *model, const gchar *timer, const gchar *alarm,
+                                   const gchar *done, const gchar *legacy_signal)
 {
-    g_free(model->default_sound);
-    model->default_sound = g_strdup(uri);
+    g_free(model->default_timer_sound);
+    g_free(model->default_alarm_sound);
+    g_free(model->default_done_sound);
+    g_free(model->legacy_signal);
+    model->default_timer_sound = g_strdup(timer);
+    model->default_alarm_sound = g_strdup(alarm);
+    model->default_done_sound = g_strdup(done);
+    model->legacy_signal = g_strdup(legacy_signal);
 }
 
-void time_model_set_default_done_sound(TimeModel *model, const gchar *uri)
+const gchar *time_model_signal_uri(const TimeModel *model, TimeKind kind, const gchar *uri)
 {
-    g_free(model->default_done_sound);
-    model->default_done_sound = g_strdup(uri);
+    if (uri && *uri && g_strcmp0(uri, model->legacy_signal) != 0)
+        return uri;
+    return kind == TIME_TIMER ? model->default_timer_sound : model->default_alarm_sound;
 }
 
 const gchar *time_model_default_done_sound(const TimeModel *model)
@@ -627,8 +666,10 @@ void time_model_free(TimeModel *model)
     g_list_free_full(model->runs, run_free);
     g_list_free_full(model->entries, entry_free);
     g_object_unref(model->settings);
-    g_free(model->default_sound);
+    g_free(model->default_timer_sound);
+    g_free(model->default_alarm_sound);
     g_free(model->default_done_sound);
+    g_free(model->legacy_signal);
     event_clear(&model->done_sound);
     g_free(model->boot_id);
     g_free(model->zone);
@@ -761,6 +802,33 @@ gboolean time_model_delete(TimeModel *model, TimeKind kind, guint id)
     }
     entry_free(entry);
     return TRUE;
+}
+
+gboolean time_model_move_timer(TimeModel *model, guint id, guint target_id, gboolean after)
+{
+    TimeEntry *entry = time_model_find(model, TIME_TIMER, id);
+    TimeEntry *target = time_model_find(model, TIME_TIMER, target_id);
+    if (!entry || !target)
+        return FALSE;
+    if (entry == target)
+        return TRUE;
+
+    GList *source = g_list_find(model->entries, entry);
+    GList *before = g_list_find(model->entries, target);
+    if (after)
+        before = before->next;
+    if (source == before || source->next == before)
+        return TRUE;
+
+    gint position = g_list_position(model->entries, source);
+    model->entries = g_list_delete_link(model->entries, source);
+    model->entries = g_list_insert_before(model->entries, before, entry);
+    if (write_definitions(model, NULL, NULL))
+        return TRUE;
+
+    model->entries = g_list_remove(model->entries, entry);
+    model->entries = g_list_insert(model->entries, entry, position);
+    return FALSE;
 }
 
 gboolean time_model_enable(TimeModel *model, guint id, gboolean enabled)
@@ -939,13 +1007,11 @@ gboolean time_model_confirm_timer(TimeModel *model, guint id)
     return TRUE;
 }
 
-static void start_actions(TimeModel *model, TimeEntry *entry)
+static void start_actions(TimeModel *model, TimeEntry *entry, gboolean play_sound)
 {
     const TimeActions *actions = &entry->actions;
-    if (actions->sound) {
-        const gchar *uri = actions->sound_uri;
-        start_sound(&entry->event, uri && *uri ? uri : model->default_sound, actions->loop);
-    }
+    if (play_sound && actions->sound)
+        start_sound(&entry->event, time_model_signal_uri(model, entry->kind, actions->sound_uri), actions->loop);
     if (actions->launch) {
         g_autoptr(GError) error = NULL;
         gboolean success = FALSE;
@@ -1073,15 +1139,30 @@ void time_model_tick(TimeModel *model)
         write_runs(model);
         write_stopwatches(model);
     }
+    GQueue expired = G_QUEUE_INIT;
+    TimeRun *latest = NULL;
     for (GList *item = model->runs; item; item = item->next) {
         TimeRun *run = item->data;
         if (run->snapshot.phase == TIME_RUNNING && run->due_us <= boot) {
             run->remaining_us = 0;
             run->snapshot.phase = TIME_FINISHED;
             run->snapshot.event.at = MAX(1, now - (boot - run->due_us) / SECOND);
-            write_runs(model);
-            g_settings_sync();
-            start_actions(model, &run->snapshot);
+            g_queue_push_tail(&expired, run);
+            if (!latest || run->due_us > latest->due_us)
+                latest = run;
+        }
+    }
+    if (latest) {
+        write_runs(model);
+        g_settings_sync();
+        /* Замена сигнала сохраняет время истечения и ожидание подтверждения. */
+        for (GList *item = model->runs; item; item = item->next) {
+            TimeRun *run = item->data;
+            event_stop_sound(&run->snapshot.event);
+        }
+        while (!g_queue_is_empty(&expired)) {
+            TimeRun *run = g_queue_pop_head(&expired);
+            start_actions(model, &run->snapshot, run == latest);
         }
     }
 
@@ -1120,7 +1201,7 @@ void time_model_tick(TimeModel *model)
         save_clock_state(model, entry);
         g_settings_sync();
         if (deliver)
-            start_actions(model, entry);
+            start_actions(model, entry, TRUE);
     }
 }
 

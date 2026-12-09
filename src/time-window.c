@@ -3,6 +3,7 @@
 
 #include <glib/gi18n.h>
 #include <math.h>
+#include <string.h>
 
 #include "alarm-applet.h"
 #include "alarm-enums.h"
@@ -12,7 +13,7 @@
 #include "util.h"
 
 typedef enum { RUNS, SAVED, WATCHES, ALARMS, PAGE_COUNT } Page;
-typedef enum { START, TOGGLE, STOP, EDIT, DELETE, RESET, CONFIRM, CONFIRM_TIMER } Operation;
+typedef enum { START, TOGGLE, STOP, EDIT, DELETE, RESET, CONFIRM, CONFIRM_TIMER, MOVE_UP, MOVE_DOWN } Operation;
 
 enum {
     HALO_RISE_MS = 480,
@@ -56,6 +57,7 @@ typedef struct {
     TimeWindow *window;
     Page page;
     guint id;
+    guint position;
     guint highlight_source;
     guint motion_tick, done_source;
     gint64 motion_start, last_frame, done_start;
@@ -66,6 +68,7 @@ typedef struct {
     GtkWidget *name, *digits, *phase, *dot, *detail, *hint, *progress, *error;
     GtkWidget *toggle, *toggle_state, *event_title, *event_button;
     GtkWidget *main_text, *main_mark;
+    GtkWidget *move_up, *move_down;
 } TimeView;
 
 typedef struct {
@@ -485,6 +488,27 @@ static void focus_after_remove(TimeWindow *window, Page page, guint id)
     g_list_free(widgets);
 }
 
+static gboolean move_saved_row(TimeView *target, guint id, gboolean after)
+{
+    TimeWindow *window = target->window;
+    if (!time_model_move_timer(window->model, id, target->id, after)) {
+        message(window, _("The change could not be saved."));
+        return FALSE;
+    }
+    time_window_refresh(window);
+    return TRUE;
+}
+
+static void move_saved_neighbor(TimeView *view, gboolean down)
+{
+    g_autoptr(GList) rows = gtk_container_get_children(
+        GTK_CONTAINER(view->window->pages[SAVED].items));
+    GList *row = g_list_find(rows, view->widget);
+    GList *neighbor = down ? g_list_next(row) : g_list_previous(row);
+    if (neighbor)
+        move_saved_row(g_object_get_data(G_OBJECT(neighbor->data), "time-view"), view->id, down);
+}
+
 static void perform(TimeView *view, Operation operation)
 {
     TimeWindow *window = view->window;
@@ -533,6 +557,10 @@ static void perform(TimeView *view, Operation operation)
         if (result)
             gtk_widget_grab_focus(view->toggle);
         break;
+    case MOVE_UP:
+    case MOVE_DOWN:
+        move_saved_neighbor(view, operation == MOVE_DOWN);
+        return;
     }
     time_window_refresh(window);
     if (!result)
@@ -588,6 +616,10 @@ static GtkWidget *more_menu(TimeView *view)
         menu_item(view, items, _("Delete stopwatch"), DELETE, TRUE);
     } else {
         menu_item(view, items, _("Edit"), EDIT, FALSE);
+        if (view->page == SAVED) {
+            view->move_up = menu_item(view, items, _("Move up"), MOVE_UP, FALSE);
+            view->move_down = menu_item(view, items, _("Move down"), MOVE_DOWN, FALSE);
+        }
         menu_item(view, items, view->page == SAVED ? _("Delete timer") : _("Delete alarm"), DELETE, TRUE);
     }
     gtk_widget_show_all(items);
@@ -681,6 +713,62 @@ static GtkWidget *digit_label(const gchar *style)
     return widget;
 }
 
+static GtkTargetEntry timer_row_target = {"application/x-alarm-clock-timer", GTK_TARGET_SAME_APP, 0};
+
+static void saved_drag_data(GtkWidget *widget G_GNUC_UNUSED, GdkDragContext *context G_GNUC_UNUSED,
+                            GtkSelectionData *selection, guint info G_GNUC_UNUSED,
+                            guint time G_GNUC_UNUSED, gpointer data)
+{
+    const guint id = GPOINTER_TO_UINT(data);
+    gtk_selection_data_set(selection, gtk_selection_data_get_target(selection), 8,
+        (const guchar *)&id, sizeof(id));
+}
+
+static gboolean saved_drag_drop(GtkWidget *widget, GdkDragContext *context,
+                                gint x G_GNUC_UNUSED, gint y G_GNUC_UNUSED, guint time,
+                                gpointer data G_GNUC_UNUSED)
+{
+    GdkAtom target = gtk_drag_dest_find_target(widget, context, NULL);
+    if (target == GDK_NONE)
+        return FALSE;
+    gtk_drag_get_data(widget, context, target, time);
+    return TRUE;
+}
+
+static void saved_drag_received(GtkWidget *widget, GdkDragContext *context, gint x G_GNUC_UNUSED,
+                                gint y, GtkSelectionData *selection, guint info G_GNUC_UNUSED,
+                                guint time, gpointer data)
+{
+    guint id;
+    gboolean moved = FALSE;
+    if (gtk_selection_data_get_length(selection) == sizeof(id)) {
+        memcpy(&id, gtk_selection_data_get_data(selection), sizeof(id));
+        moved = move_saved_row(data, id, y >= gtk_widget_get_allocated_height(widget) / 2);
+    }
+    gtk_drag_finish(context, moved, FALSE, time);
+}
+
+static void add_drag_handle(TimeView *view, GtkWidget *identity)
+{
+    GtkWidget *handle = gtk_event_box_new();
+    gtk_event_box_set_visible_window(GTK_EVENT_BOX(handle), FALSE);
+    gtk_widget_set_size_request(handle, 24, 36);
+    gtk_widget_set_valign(handle, GTK_ALIGN_CENTER);
+    GtkWidget *grip = gtk_image_new_from_icon_name("list-drag-handle-symbolic", GTK_ICON_SIZE_MENU);
+    gtk_container_add(GTK_CONTAINER(handle), grip);
+    gtk_widget_set_tooltip_text(handle, _("Drag to reorder timer"));
+    set_name(handle, _("Drag to reorder timer"));
+    pack(identity, handle, FALSE);
+
+    gtk_drag_source_set(handle, GDK_BUTTON1_MASK, &timer_row_target, 1, GDK_ACTION_MOVE);
+    gtk_drag_source_set_icon_name(handle, "list-drag-handle-symbolic");
+    g_signal_connect(handle, "drag-data-get", G_CALLBACK(saved_drag_data), GUINT_TO_POINTER(view->id));
+    gtk_drag_dest_set(view->widget, GTK_DEST_DEFAULT_MOTION | GTK_DEST_DEFAULT_HIGHLIGHT,
+        &timer_row_target, 1, GDK_ACTION_MOVE);
+    g_signal_connect(view->widget, "drag-drop", G_CALLBACK(saved_drag_drop), NULL);
+    g_signal_connect(view->widget, "drag-data-received", G_CALLBACK(saved_drag_received), view);
+}
+
 static void build_row(TimeView *view)
 {
     view->widget = box(GTK_ORIENTATION_VERTICAL, 0);
@@ -693,6 +781,8 @@ static void build_row(TimeView *view)
     pack(view->widget, view->row, FALSE);
     GtkWidget *identity = box(GTK_ORIENTATION_HORIZONTAL, 12);
     pack(view->row, identity, TRUE);
+    if (view->page == SAVED)
+        add_drag_handle(view, identity);
     view->digits = digit_label("time-row-number");
     gtk_widget_set_size_request(view->digits, 106, -1);
     gtk_widget_set_valign(view->digits, GTK_ALIGN_CENTER);
@@ -1056,6 +1146,16 @@ static void build_card(TimeView *view)
     pack(view->widget, view->main, FALSE);
 }
 
+static gint compare_run_cards(GtkFlowBoxChild *first, GtkFlowBoxChild *second,
+                             gpointer data G_GNUC_UNUSED)
+{
+    const TimeView *a = g_object_get_data(G_OBJECT(gtk_bin_get_child(GTK_BIN(first))), "time-view");
+    const TimeView *b = g_object_get_data(G_OBJECT(gtk_bin_get_child(GTK_BIN(second))), "time-view");
+    if (a->position != b->position)
+        return a->position < b->position ? -1 : 1;
+    return !!b->done_source - !!a->done_source;
+}
+
 static TimeView *ensure_view(TimeWindow *window, Page page, guint id, guint index)
 {
     TimePage *details = &window->pages[page];
@@ -1071,18 +1171,21 @@ static TimeView *ensure_view(TimeWindow *window, Page page, guint id, guint inde
         view->window = window;
         view->page = page;
         view->id = id;
-        if (details->cards) {
+        view->position = index;
+        if (details->cards)
             build_card(view);
+        else
+            build_row(view);
+        g_object_set_data(G_OBJECT(view->widget), "time-view", view);
+        if (details->cards) {
             gtk_flow_box_insert(GTK_FLOW_BOX(details->items), view->widget, index);
             GtkWidget *child = gtk_widget_get_parent(view->widget);
             gtk_widget_set_can_focus(child, FALSE);
             gtk_widget_show(child);
         } else {
-            build_row(view);
             pack(details->items, view->widget, FALSE);
             gtk_box_reorder_child(GTK_BOX(details->items), view->widget, index);
         }
-        g_object_set_data(G_OBJECT(view->widget), "time-view", view);
         gtk_widget_show_all(view->widget);
         GtkWidget *controls[] = {view->main, view->menu, view->toggle, view->event_button};
         for (guint i = 0; i < G_N_ELEMENTS(controls); i++) {
@@ -1296,25 +1399,44 @@ static void update_page(TimeWindow *window, Page page)
     while (g_hash_table_iter_next(&iter, NULL, &data))
         ((TimeView *)data)->seen = FALSE;
     guint count = 0;
+    gboolean sort_changed = FALSE;
     if (page == RUNS) {
-        for (const GList *link = time_model_runs(window->model); link; link = link->next) {
+        g_autoptr(GList) ordered = g_list_sort(g_list_copy((GList *)time_model_runs(window->model)),
+            time_run_compare);
+        for (const GList *link = ordered; link; link = link->next) {
             TimeRun *run = link->data;
-            update_run(ensure_view(window, page, run->snapshot.id, count++), run);
+            TimeView *view = ensure_view(window, page, run->snapshot.id, count);
+            sort_changed |= view->position != count;
+            view->position = count++;
+            update_run(view, run);
         }
     } else {
+        TimeView *previous = NULL;
         for (const GList *link = time_model_entries(window->model); link; link = link->next) {
             TimeEntry *entry = link->data;
             if ((entry->kind == TIME_TIMER && page != SAVED) || (entry->kind == TIME_STOPWATCH && page != WATCHES) ||
                 (entry->kind == TIME_ALARM && page != ALARMS))
                 continue;
-            TimeView *view = ensure_view(window, page, entry->id, count++);
-            if (page == SAVED)
+            TimeView *view = ensure_view(window, page, entry->id, count);
+            if (page == SAVED) {
+                if (view->position != count) {
+                    gtk_box_reorder_child(GTK_BOX(details->items), view->widget, count);
+                    view->position = count;
+                }
+                gtk_widget_set_sensitive(view->move_up, previous != NULL);
+                if (previous)
+                    gtk_widget_set_sensitive(previous->move_down, TRUE);
                 update_saved(view, entry);
-            else if (page == WATCHES)
+                previous = view;
+            } else if (page == WATCHES) {
                 update_watch(view, entry);
-            else
+            } else {
                 update_alarm(view, entry);
+            }
+            count++;
         }
+        if (previous)
+            gtk_widget_set_sensitive(previous->move_down, FALSE);
     }
     gboolean closing = FALSE;
     g_hash_table_iter_init(&iter, details->views);
@@ -1327,6 +1449,8 @@ static void update_page(TimeWindow *window, Page page)
             g_hash_table_iter_remove(&iter);
         }
     }
+    if (sort_changed)
+        gtk_flow_box_invalidate_sort(GTK_FLOW_BOX(details->items));
     if (page <= SAVED) {
         g_autofree gchar *amount = g_strdup_printf("%u", count);
         set_label(details->count, amount);
@@ -1599,6 +1723,8 @@ static void init_page(TimeWindow *window, Page id, const gchar *empty, const gch
     if (page->cards) {
         page->items = gtk_flow_box_new();
         GtkFlowBox *flow = GTK_FLOW_BOX(page->items);
+        if (id == RUNS)
+            gtk_flow_box_set_sort_func(flow, compare_run_cards, NULL, NULL);
         gtk_flow_box_set_selection_mode(flow, GTK_SELECTION_NONE);
         gtk_flow_box_set_homogeneous(flow, TRUE);
         gtk_flow_box_set_max_children_per_line(flow, 3);

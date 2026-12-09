@@ -57,8 +57,9 @@ typedef struct _TimeModel TimeModel;
 typedef void (*TimeEventFunc)(TimeKind kind, guint id, const gchar *name, gpointer data);
 
 TimeModel *time_model_new(GSettings *settings, TimeEventFunc event, gpointer data);
-void time_model_set_default_sound(TimeModel *model, const gchar *uri);
-void time_model_set_default_done_sound(TimeModel *model, const gchar *uri);
+void time_model_set_sound_defaults(TimeModel *model, const gchar *timer, const gchar *alarm,
+                                   const gchar *done, const gchar *legacy_signal);
+const gchar *time_model_signal_uri(const TimeModel *model, TimeKind kind, const gchar *uri);
 const gchar *time_model_default_done_sound(const TimeModel *model);
 void time_model_free(TimeModel *model);
 const GList *time_model_entries(TimeModel *model);
@@ -67,6 +68,7 @@ TimeEntry *time_model_find(TimeModel *model, TimeKind kind, guint id);
 TimeRun *time_model_run(TimeModel *model, guint id);
 gboolean time_model_timer_has_runs(TimeModel *model, guint timer_id);
 gboolean time_model_save(TimeModel *model, const TimeEntry *draft, gboolean create, guint *id);
+gboolean time_model_move_timer(TimeModel *model, guint id, guint target_id, gboolean after);
 gboolean time_model_delete(TimeModel *model, TimeKind kind, guint id);
 gboolean time_model_enable(TimeModel *model, guint id, gboolean enabled);
 TimeRun *time_model_start(TimeModel *model, guint timer_id);
@@ -82,6 +84,7 @@ gboolean time_model_has_events(TimeModel *model);
 gint64 time_model_timer_overdue(TimeModel *model);
 gint64 time_run_remaining(const TimeRun *run);
 gint64 time_run_overdue(const TimeRun *run);
+gint time_run_compare(gconstpointer first, gconstpointer second);
 gint64 time_stopwatch_elapsed(const TimeEntry *entry);
 gboolean time_event_playing(const TimeEvent *event);
 time_t time_next_alarm(gint64 seconds, guint days, time_t after);

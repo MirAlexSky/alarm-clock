@@ -65,11 +65,13 @@ install(
     DESTINATION "bin"
 )
 
-# Ресурсы GTK
+# Ресурсы приложения
 install(
     FILES
         "${CMAKE_SOURCE_DIR}/data/time-style.css"
-        "${CMAKE_SOURCE_DIR}/data/time-signal.wav"
+        "${CMAKE_SOURCE_DIR}/data/blip.ogg"
+        "${CMAKE_SOURCE_DIR}/data/standard.ogg"
+        "${CMAKE_SOURCE_DIR}/data/time-soft-chime.wav"
         "${CMAKE_SOURCE_DIR}/data/time-done-blip.wav"
     DESTINATION "${CMAKE_INSTALL_DATAROOTDIR}/alarm-clock-applet/"
 )

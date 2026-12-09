@@ -25,6 +25,7 @@ typedef struct {
 } SoundPicker;
 
 struct _TimeForm {
+    TimeModel *model;
     TimeKind kind;
     const TimeEntry *entry;
     GtkWidget *dialog;
@@ -666,10 +667,12 @@ static void build_sound(TimeForm *form, SoundPicker *picker, GtkBox *column,
         gtk_combo_box_text_append(GTK_COMBO_BOX_TEXT(picker->choice), sound->data, sound->name);
     }
     gtk_combo_box_set_active(GTK_COMBO_BOX(picker->choice), sounds ? 0 : -1);
+    if(!done)
+        uri = time_model_signal_uri(form->model, form->kind, uri);
+    else if(!uri || !*uri)
+        uri = form->default_done_sound;
     if(uri && *uri)
         select_sound_file(picker, uri);
-    else if(done && form->default_done_sound)
-        gtk_combo_box_set_active_id(GTK_COMBO_BOX(picker->choice), form->default_done_sound);
 
     picker->preview_button = link_button(_("Preview"));
     GtkWidget *sound_row = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 8);
@@ -889,6 +892,9 @@ static void validate_actions(TimeForm *form, TimeEntry *draft, GString *summary)
     draft->actions.loop = gtk_toggle_button_get_active(GTK_TOGGLE_BUTTON(form->signal.loop));
     draft->actions.launch = gtk_toggle_button_get_active(GTK_TOGGLE_BUTTON(form->launch_check));
     draft->actions.sound_uri = validate_sound(&form->signal, summary, _("Sound: choose a readable sound file."));
+    if(form->kind == TIME_TIMER &&
+       g_strcmp0(draft->actions.sound_uri, time_model_signal_uri(form->model, form->kind, NULL)) == 0)
+        draft->actions.sound_uri = NULL;
 
     gboolean use_app = g_strcmp0(gtk_combo_box_get_active_id(GTK_COMBO_BOX(form->app_mode)), "desktop") == 0;
     draft->actions.app_id = use_app ? form->app_id : NULL;
@@ -942,6 +948,7 @@ gboolean time_form_run(GtkWindow *parent, TimeModel *model, TimeKind kind,
     static const gchar * const create_labels[] = { N_("Create timer"), N_("Create stopwatch"), N_("Create alarm") };
 
     TimeForm form = {
+        .model = model,
         .kind = kind,
         .entry = entry,
         .default_done_sound = time_model_default_done_sound(model),

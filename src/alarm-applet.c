@@ -80,17 +80,30 @@ static void init_sounds(AlarmApplet *applet)
     if(!applet->sounds)
         applet->sounds = load_sounds(generic_sound_paths, ignored_sounds);
 
-    AlarmListEntry *signal = builtin_sound("time-signal.wav", _("Soft chime"));
-    if(signal)
-        applet->sounds = g_list_prepend(applet->sounds, signal);
-
-    const AlarmListEntry *first = applet->sounds ? applet->sounds->data : NULL;
-    AlarmListEntry *blip = builtin_sound("time-done-blip.wav", "Blip");
+    const AlarmListEntry *system_sound = applet->sounds ? applet->sounds->data : NULL;
+    AlarmListEntry *classic_blip = builtin_sound("time-done-blip.wav", _("Classic blip"));
+    AlarmListEntry *soft_chime = builtin_sound("time-soft-chime.wav", _("Soft chime"));
+    AlarmListEntry *standard = builtin_sound("standard.ogg", _("Standard"));
+    AlarmListEntry *blip = builtin_sound("blip.ogg", _("Blip"));
+    if(classic_blip)
+        applet->sounds = g_list_prepend(applet->sounds, classic_blip);
+    if(soft_chime)
+        applet->sounds = g_list_prepend(applet->sounds, soft_chime);
+    if(standard)
+        applet->sounds = g_list_prepend(applet->sounds, standard);
     if(blip)
-        applet->sounds = g_list_insert(applet->sounds, blip, 1);
-    if(first)
-        time_model_set_default_sound(applet->model, first->data);
-    time_model_set_default_done_sound(applet->model, blip ? blip->data : first ? first->data : NULL);
+        applet->sounds = g_list_prepend(applet->sounds, blip);
+
+    const gchar *alarm_uri = soft_chime ? soft_chime->data : system_sound ? system_sound->data : NULL;
+    const gchar *timer_uri = blip ? blip->data : alarm_uri;
+    const gchar *done_uri = standard ? standard->data : classic_blip ? classic_blip->data : timer_uri;
+
+    /* Прежняя форма сохраняла URI встроенного сигнала даже при выборе по умолчанию. */
+    g_autoptr(GFile) chime_file = soft_chime ? g_file_new_for_uri(soft_chime->data) : NULL;
+    g_autoptr(GFile) directory = chime_file ? g_file_get_parent(chime_file) : NULL;
+    g_autoptr(GFile) legacy_file = directory ? g_file_get_child(directory, "time-signal.wav") : NULL;
+    g_autofree gchar *legacy_uri = legacy_file ? g_file_get_uri(legacy_file) : NULL;
+    time_model_set_sound_defaults(applet->model, timer_uri, alarm_uri, done_uri, legacy_uri);
 }
 
 gboolean alarm_applet_indicator_supports_label(AlarmApplet *applet)

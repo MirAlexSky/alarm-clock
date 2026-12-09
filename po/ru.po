@@ -844,6 +844,18 @@ msgstr "Время вышло"
 msgid "Delete timer"
 msgstr "Удалить таймер"
 
+#: src/time-window.c
+msgid "Move up"
+msgstr "Переместить выше"
+
+#: src/time-window.c
+msgid "Move down"
+msgstr "Переместить ниже"
+
+#: src/time-window.c
+msgid "Drag to reorder timer"
+msgstr "Перетащите, чтобы переместить таймер"
+
 #: src/time-window.c:319 src/time-window.c:460
 msgid "Delete alarm"
 msgstr "Удалить будильник"
@@ -1119,6 +1131,18 @@ msgstr "Переключатель включает расписание. Раз
 #: src/alarm-applet.c:69
 msgid "Soft chime"
 msgstr "Мягкий сигнал"
+
+#: src/alarm-applet.c
+msgid "Blip"
+msgstr "Блип"
+
+#: src/alarm-applet.c
+msgid "Standard"
+msgstr "Стандартный"
+
+#: src/alarm-applet.c
+msgid "Classic blip"
+msgstr "Классический блип"
 
 #: src/alarm-applet.c:195
 #, c-format

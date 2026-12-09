@@ -319,6 +319,66 @@ static void delivered_dates_on_restart(void)
     time_model_free(model);
 }
 
+static void saved_timer_order(void)
+{
+    reset();
+    TimeModel *model = time_model_new(settings, NULL, NULL);
+    TimeEntry timer = {.kind = TIME_TIMER, .seconds = 120, .name = "Timer"};
+    TimeEntry alarm = {.kind = TIME_ALARM, .seconds = 120, .name = "Alarm"};
+    guint first, second, third, alarm_id;
+    g_assert_true(time_model_save(model, &timer, TRUE, &first));
+    g_assert_true(time_model_save(model, &alarm, TRUE, &alarm_id));
+    g_assert_true(time_model_save(model, &timer, TRUE, &second));
+    g_assert_true(time_model_save(model, &timer, TRUE, &third));
+    TimeRun *run = time_model_start(model, first);
+    g_assert_nonnull(run);
+    g_assert_true(time_model_move_timer(model, first, third, TRUE));
+    g_assert_true(time_model_move_timer(model, third, second, FALSE));
+    g_assert_false(time_model_move_timer(model, first, alarm_id, FALSE));
+    g_assert_true(time_model_run(model, first) == run);
+    time_model_free(model);
+
+    model = time_model_new(settings, NULL, NULL);
+    const guint32 expected[] = {alarm_id, third, second, first};
+    const GList *item = time_model_entries(model);
+    for (guint i = 0; i < G_N_ELEMENTS(expected); i++, item = item->next) {
+        g_assert_nonnull(item);
+        g_assert_cmpuint(((TimeEntry *)item->data)->id, ==, expected[i]);
+    }
+    g_assert_null(item);
+    g_assert_nonnull(time_model_run(model, first));
+    time_model_free(model);
+}
+
+static void batch_expiry(void)
+{
+    reset();
+    TimeModel *model = time_model_new(settings, count_event, NULL);
+    TimeEntry timer = {.kind = TIME_TIMER, .seconds = 120, .name = "Timer",
+        .actions = {.sound = TRUE, .done_sound_disabled = TRUE}};
+    guint id;
+    g_assert_true(time_model_save(model, &timer, TRUE, &id));
+    TimeRun *older = time_model_start(model, id);
+    TimeRun *newer = time_model_start(model, id);
+    g_assert_nonnull(older);
+    g_assert_nonnull(newer);
+    older->due_us = 1;
+    newer->due_us = 2;
+    time_model_tick(model);
+    g_assert_cmpuint(events, ==, 2);
+    g_assert_cmpint(older->snapshot.phase, ==, TIME_FINISHED);
+    g_assert_cmpint(newer->snapshot.phase, ==, TIME_FINISHED);
+    g_assert_cmpint(time_run_compare(older, newer), <, 0);
+    /* Без звука по умолчанию ошибку получает только тот, чей сигнал запрошен. */
+    g_assert_null(older->snapshot.event.error);
+    g_assert_nonnull(newer->snapshot.event.error);
+    g_assert_true(time_model_confirm_timer(model, older->snapshot.id));
+    g_assert_true(time_model_run(model, newer->snapshot.id) == newer);
+    g_assert_true(time_model_confirm_timer(model, newer->snapshot.id));
+    g_assert_null(time_model_runs(model));
+    time_model_free(model);
+}
+
 int main(int argc, char **argv)
 {
     g_setenv("TZ", "Europe/Paris", TRUE);
@@ -328,6 +388,8 @@ int main(int argc, char **argv)
     g_test_add_func("/time/legacy-snapshot", import_timer);
     g_test_add_func("/time/completion-once", finish_once);
     g_test_add_func("/time/parallel-runs", parallel_runs);
+    g_test_add_func("/time/saved-timer-order", saved_timer_order);
+    g_test_add_func("/time/batch-expiry", batch_expiry);
     g_test_add_func("/time/calendar-dst", calendar);
     g_test_add_func("/time/timezone-on-restart", timezone_on_restart);
     g_test_add_func("/time/calendar-rollback", calendar_rollback);
