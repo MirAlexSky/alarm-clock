@@ -171,6 +171,8 @@ void alarm_update_gsettings_alarm_list(GSettings* settings, GList* alarms);
 
 void alarm_set_time(Alarm* alarm, guint hour, guint minute, guint second);
 
+gint64 alarm_get_started_at(Alarm* alarm);
+
 void alarm_update_timestamp(Alarm* alarm);
 
 void alarm_update_timestamp_full(Alarm* alarm, gboolean include_today);

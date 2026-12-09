@@ -258,7 +258,7 @@ static void show_event(TimeKind kind, guint id, const gchar *name, gpointer data
     g_autofree gchar *summary = g_strdup_printf(timer ? _("Time is up · %s") : _("Alarm rang · %s"),
                                                 name && *name ? name : _("Untitled"));
     NotifyNotification *notification = notify_notification_new(
-        summary, NULL, timer ? TIMER_ICON : ALARM_ICON);
+        summary, NULL, ALARM_CLOCK_DATADIR "/icons/hicolor/96x96/apps/" APP_ICON ".png");
     GList *capabilities = notify_get_server_caps();
     const gboolean actions = g_list_find_custom(capabilities, "actions", (GCompareFunc)g_strcmp0) != NULL;
     g_list_free_full(capabilities, g_free);

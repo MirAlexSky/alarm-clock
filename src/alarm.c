@@ -544,6 +544,7 @@ void alarm_delete(Alarm* alarm)
     g_settings_reset(priv->settings, PROP_NAME_TYPE);
     g_settings_reset(priv->settings, PROP_NAME_TIME);
     g_settings_reset(priv->settings, PROP_NAME_TIMESTAMP);
+    g_settings_reset(priv->settings, "started-at");
     g_settings_reset(priv->settings, PROP_NAME_ACTIVE);
     g_settings_reset(priv->settings, PROP_NAME_MESSAGE);
     g_settings_reset(priv->settings, PROP_NAME_REPEAT);
@@ -558,6 +559,25 @@ void alarm_unref(Alarm* alarm)
     // This should be the final unref call
     g_assert(G_OBJECT(alarm)->ref_count == 1);
     g_object_unref(alarm);
+}
+
+static void alarm_schedule(Alarm* alarm, time_t started_at, time_t deadline)
+{
+    AlarmPrivate* priv = ALARM_PRIVATE(alarm);
+    g_settings_set_int64(priv->settings, "started-at", started_at);
+    g_object_set(alarm, "timestamp", deadline, NULL);
+}
+
+gint64 alarm_get_started_at(Alarm* alarm)
+{
+    AlarmPrivate* priv = ALARM_PRIVATE(alarm);
+    gint64 started_at = g_settings_get_int64(priv->settings, "started-at");
+
+    // Recover the start time from the duration for timers saved by older versions.
+    if(started_at == 0 && alarm->type == ALARM_TYPE_TIMER && alarm->time <= alarm->timestamp)
+        return alarm->timestamp - alarm->time;
+
+    return started_at;
 }
 
 /*
@@ -575,7 +595,8 @@ void alarm_snooze(Alarm* alarm, guint seconds)
     // Remind later
     time_t now = time(NULL);
 
-    g_object_set(alarm, "timestamp", now + seconds, "active", TRUE, NULL);
+    alarm_schedule(alarm, now, now + seconds);
+    g_object_set(alarm, "active", TRUE, NULL);
 
     //    alarm_timer_start (alarm);
 }
@@ -680,13 +701,14 @@ static void alarm_gsettings_connect(Alarm* alarm)
     g_settings_bind(priv->settings, PROP_NAME_TYPE, alarm, PROP_NAME_TYPE, G_SETTINGS_BIND_DEFAULT);
     g_settings_bind(priv->settings, PROP_NAME_TIME, alarm, PROP_NAME_TIME, G_SETTINGS_BIND_DEFAULT);
     g_settings_bind(priv->settings, PROP_NAME_TIMESTAMP, alarm, PROP_NAME_TIMESTAMP, G_SETTINGS_BIND_DEFAULT);
-    g_settings_bind(priv->settings, PROP_NAME_ACTIVE, alarm, PROP_NAME_ACTIVE, G_SETTINGS_BIND_DEFAULT);
     g_settings_bind(priv->settings, PROP_NAME_MESSAGE, alarm, PROP_NAME_MESSAGE, G_SETTINGS_BIND_DEFAULT);
     g_settings_bind(priv->settings, PROP_NAME_REPEAT, alarm, PROP_NAME_REPEAT, G_SETTINGS_BIND_DEFAULT);
     g_settings_bind(priv->settings, PROP_NAME_NOTIFY_TYPE, alarm, PROP_NAME_NOTIFY_TYPE, G_SETTINGS_BIND_DEFAULT);
     g_settings_bind(priv->settings, PROP_NAME_SOUND_FILE, alarm, PROP_NAME_SOUND_FILE, G_SETTINGS_BIND_DEFAULT);
     g_settings_bind(priv->settings, PROP_NAME_SOUND_LOOP, alarm, PROP_NAME_SOUND_LOOP, G_SETTINGS_BIND_DEFAULT);
     g_settings_bind(priv->settings, PROP_NAME_COMMAND, alarm, PROP_NAME_COMMAND, G_SETTINGS_BIND_DEFAULT);
+    // Load the settings before activating the countdown to preserve its deadline.
+    g_settings_bind(priv->settings, PROP_NAME_ACTIVE, alarm, PROP_NAME_ACTIVE, G_SETTINGS_BIND_DEFAULT);
 }
 
 static void alarm_dispose(GObject* object)
@@ -1070,7 +1092,7 @@ static void alarm_set_timestamp(Alarm* alarm, guint hour, guint minute, guint se
 
     new = mktime(&tm);
     g_debug("\tSetting to %d", (gint) new);
-    g_object_set(alarm, "timestamp", new, NULL);
+    alarm_schedule(alarm, now, new);
 }
 
 /*
@@ -1086,7 +1108,8 @@ void alarm_update_timestamp(Alarm* alarm)
         alarm_set_timestamp(alarm, tm.tm_hour, tm.tm_min, tm.tm_sec);
     } else {
         /* ALARM_TYPE_TIMER */
-        g_object_set(alarm, "timestamp", time(NULL) + alarm->time, NULL);
+        time_t now = time(NULL);
+        alarm_schedule(alarm, now, now + alarm->time);
     }
 }
 
