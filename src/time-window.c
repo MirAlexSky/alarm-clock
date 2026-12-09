@@ -1871,6 +1871,7 @@ static void settings_clicked(GtkButton *widget G_GNUC_UNUSED, gpointer data)
 typedef struct {
     TimeWindow *window;
     GtkWidget *errors[2];
+    GtkWidget *language_error;
     gboolean updating;
 } SettingsControls;
 
@@ -1914,6 +1915,49 @@ static void preference(GtkWidget *parent, SettingsControls *controls, gboolean i
     gtk_widget_set_margin_start(controls->errors[indicator], 24);
     pack(parent, controls->errors[indicator], FALSE);
     g_signal_connect(check, "toggled", G_CALLBACK(setting_changed), controls);
+}
+
+static void language_changed(GtkComboBox *choice, gpointer data)
+{
+    SettingsControls *controls = data;
+    const gchar *language = gtk_combo_box_get_active_id(choice);
+    if (controls->updating || !language)
+        return;
+
+    gboolean saved = prefs_language_set(language);
+    if (!saved) {
+        g_autofree gchar *previous = prefs_language_get();
+        controls->updating = TRUE;
+        gtk_combo_box_set_active_id(choice, previous);
+        controls->updating = FALSE;
+    }
+    gtk_widget_set_visible(controls->language_error, !saved);
+    set_description(GTK_WIDGET(choice), saved ? _("Restart Alarm Clock to apply the selected language.") :
+        _("The setting could not be saved."));
+}
+
+static void language_preference(GtkWidget *parent, SettingsControls *controls)
+{
+    const gchar *title = _("Interface language");
+    const gchar *help = _("Restart Alarm Clock to apply the selected language.");
+    GtkWidget *caption = label(title, "time-field-label", TRUE);
+    GtkWidget *choice = gtk_combo_box_text_new();
+    gtk_widget_set_halign(choice, GTK_ALIGN_START);
+    gtk_label_set_mnemonic_widget(GTK_LABEL(caption), choice);
+    set_name(choice, title);
+    set_description(choice, help);
+    gtk_combo_box_text_append(GTK_COMBO_BOX_TEXT(choice), "system", _("System language"));
+    gtk_combo_box_text_append(GTK_COMBO_BOX_TEXT(choice), "en", "English");
+    gtk_combo_box_text_append(GTK_COMBO_BOX_TEXT(choice), "ru", "Русский");
+    g_autofree gchar *language = prefs_language_get();
+    gtk_combo_box_set_active_id(GTK_COMBO_BOX(choice), language);
+    pack(parent, caption, FALSE);
+    pack(parent, choice, FALSE);
+    pack(parent, label(help, "time-muted", TRUE), FALSE);
+    controls->language_error = label(_("The setting could not be saved."), "time-error", TRUE);
+    conditional(controls->language_error);
+    pack(parent, controls->language_error, FALSE);
+    g_signal_connect(choice, "changed", G_CALLBACK(language_changed), controls);
 }
 
 static void theme_changed(GtkComboBox *choice, GSettings *settings)
@@ -1983,6 +2027,8 @@ void time_window_show_settings(TimeWindow *window)
         gtk_widget_set_margin_start(note, 24);
         pack(body, note, FALSE);
     }
+    pack(body, gtk_separator_new(GTK_ORIENTATION_HORIZONTAL), FALSE);
+    language_preference(body, &controls);
     GtkWidget *done = gtk_dialog_add_button(GTK_DIALOG(dialog), _("Done"), GTK_RESPONSE_CLOSE);
     time_style_add(done, "time-primary");
     margins(gtk_widget_get_parent(done), 24, 12);

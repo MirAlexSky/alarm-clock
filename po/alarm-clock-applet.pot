@@ -758,6 +758,18 @@ msgstr ""
 msgid "High contrast"
 msgstr ""
 
+#: src/time-window.c:1941
+msgid "Interface language"
+msgstr ""
+
+#: src/time-window.c:1935 src/time-window.c:1942
+msgid "Restart Alarm Clock to apply the selected language."
+msgstr ""
+
+#: src/time-window.c:1949
+msgid "System language"
+msgstr ""
+
 #: src/time-window.c:1807
 msgid "Start at login"
 msgstr ""

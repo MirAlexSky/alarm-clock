@@ -72,7 +72,7 @@ Open **Alarm Clock** from your application menu. For your first countdown, selec
 
 In **Settings**, choose **Theme** to switch between **Light**, **Dark**, and **High contrast**. The change applies immediately and is remembered when you reopen the app. **System** follows your desktop appearance and is the default.
 
-Alarm Clock supports multiple languages and uses the language selected in your desktop settings. Restart the app after changing the setting.
+Choose your preferred language in **Settings → Interface language**. To apply it, choose **Quit** from the tray menu and launch Alarm Clock again.
 
 Drag the handle beside a saved timer to move it above or below another timer, or use **Move up** and **Move down** in its menu. **My timers** remembers this order between sessions. **Running** puts expired timers first, oldest expiry first, followed by ticking timers in deadline order and then paused timers. Each new expiry stops the previous timer's signal and plays the new timer's sound if enabled. Each expired timer stays in **Running** until you select its **Done** button.
 

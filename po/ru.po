@@ -1097,6 +1097,18 @@ msgstr "Тёмная"
 msgid "High contrast"
 msgstr "Контрастная"
 
+#: src/time-window.c:1941
+msgid "Interface language"
+msgstr "Язык интерфейса"
+
+#: src/time-window.c:1935 src/time-window.c:1942
+msgid "Restart Alarm Clock to apply the selected language."
+msgstr "Перезапустите Alarm Clock, чтобы применить выбранный язык."
+
+#: src/time-window.c:1949
+msgid "System language"
+msgstr "Системный язык"
+
 #: src/time-window.c:1122
 msgid "Start at login"
 msgstr "Запускать при входе в систему"

@@ -5,6 +5,7 @@
  */
 
 #include <errno.h>
+#include <locale.h>
 #include <string.h>
 #include <glib/gstdio.h>
 
@@ -127,4 +128,46 @@ gboolean prefs_show_label_get(AlarmApplet *applet)
 gboolean prefs_show_label_set(AlarmApplet *applet, gboolean enabled)
 {
     return g_settings_set_boolean(applet->settings_global, "show-label", enabled);
+}
+
+static gchar *language_path(void)
+{
+    return g_build_filename(g_get_user_config_dir(), PACKAGE, "interface-language", NULL);
+}
+
+gchar *prefs_language_get(void)
+{
+    g_autofree gchar *path = language_path();
+    g_autofree gchar *language = NULL;
+    if(g_file_get_contents(path, &language, NULL, NULL)) {
+        g_strstrip(language);
+        if(g_str_equal(language, "en") || g_str_equal(language, "ru"))
+            return g_steal_pointer(&language);
+    }
+    return g_strdup("system");
+}
+
+gboolean prefs_language_set(const gchar *language)
+{
+    g_autofree gchar *path = language_path();
+    g_autofree gchar *directory = g_path_get_dirname(path);
+    return g_mkdir_with_parents(directory, 0700) == 0 &&
+        g_file_set_contents(path, language, -1, NULL);
+}
+
+void prefs_language_init(void)
+{
+    setlocale(LC_ALL, "");
+    g_autofree gchar *language = prefs_language_get();
+    if(g_str_equal(language, "system"))
+        return;
+
+    /* В локали C gettext игнорирует LANGUAGE. Остальные категории берём из сеанса. */
+    if(g_strcmp0(setlocale(LC_MESSAGES, NULL), "C") == 0)
+        setlocale(LC_MESSAGES, "C.UTF-8");
+    /* Кириллица в справке командной строки требует кодировки UTF-8 в локали C. */
+    if(g_strcmp0(setlocale(LC_CTYPE, NULL), "C") == 0)
+        setlocale(LC_CTYPE, "C.UTF-8");
+    g_setenv("LANGUAGE", language, TRUE);
+    gtk_disable_setlocale();
 }

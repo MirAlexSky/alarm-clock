@@ -591,6 +591,7 @@ static gint handle_command_line(GApplication *application, GApplicationCommandLi
 
 int main(int argc, char **argv)
 {
+    prefs_language_init();
     bindtextdomain(GETTEXT_PACKAGE, ALARM_CLOCK_DATADIR "/locale");
     bind_textdomain_codeset(GETTEXT_PACKAGE, "UTF-8");
     textdomain(GETTEXT_PACKAGE);
