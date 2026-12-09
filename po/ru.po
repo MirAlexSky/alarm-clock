@@ -1327,5 +1327,33 @@ msgid "Calendar dates and scheduled times of delivered alarms"
 msgstr "Доставленные сочетания календарной даты и времени расписания"
 
 #: data/io.github.alarm-clock-applet.gschema.xml:93
-msgid "Last deadline, open event, and deferred signal flag"
-msgstr "Последний срок, открытое событие и признак отложенного сигнала"
+msgid "Last calendar deadline, open event, and legacy deferred signal flag"
+msgstr "Последний календарный срок, открытое событие и прежний признак отсрочки"
+
+#: data/io.github.alarm-clock-applet.gschema.xml:85
+msgid "Alarm generation, event state revision, event ID, and pending launch configuration"
+msgstr "Поколение будильника, версия состояния, ID события и настройки ожидающего запуска"
+
+#: data/io.github.alarm-clock-applet.gschema.xml:101
+msgid "Snooze start time, wall and boot deadlines in microseconds, and boot ID"
+msgstr "Время начала отсрочки, сроки по системным часам и времени загрузки в микросекундах, ID загрузки"
+
+#: src/event-journal.c:188
+msgid "Could not save the alert. Storage is full."
+msgstr "Не удалось сохранить сигнал. В хранилище закончилось место."
+
+#: src/event-journal.c:192
+msgid "Could not save the alert. Storage is read-only or access was denied."
+msgstr "Не удалось сохранить сигнал. Хранилище доступно только для чтения или доступ запрещён."
+
+#: src/event-journal.c:195
+msgid "Could not save the alert. The storage path is blocked."
+msgstr "Не удалось сохранить сигнал. Путь к хранилищу занят."
+
+#: src/event-journal.c:197
+msgid "Could not save the alert. The background writer is unavailable."
+msgstr "Не удалось сохранить сигнал. Фоновая запись недоступна."
+
+#: src/event-journal.c:199
+msgid "Could not save the alert. A storage error occurred."
+msgstr "Не удалось сохранить сигнал из-за ошибки хранилища."

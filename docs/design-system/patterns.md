@@ -63,7 +63,7 @@ The New alarm or Edit alarm form contains Name, Alarm time, Repeat, and the shar
 
 ### Current alarm event
 
-When the alarm fires, expand a panel under its row with `signalBg`, the name and local event time, “Alarm went off,” and one Silence signal or Done button. The panel belongs to the same row group but remains distinct from schedule actions. The switch and menu still operate on the schedule. A one-time schedule turns Off automatically when it fires. Acknowledging a recurring event closes that event and preserves its future schedule. After a one-shot sound finishes, replace the button with Done. Deleting a row with an open event requires confirmation that the current alert will stop. Remove the schedule and event together afterward. In the background use [event feedback](#shared-event-feedback).
+When the alarm fires, expand a panel under its row with `signalBg`, the name and local event time, “Alarm went off,” and one Silence signal or Done button. The panel belongs to the same row group but remains distinct from schedule actions. The switch and menu still operate on the schedule. A one-time schedule turns Off automatically when it fires. Acknowledging a recurring event closes that event and preserves its future schedule. After a one-shot sound finishes, replace the button with Done. Deleting a row with an open event requires confirmation that the current alert will stop. Remove the schedule and event together afterward. In the background use [event feedback](#shared-event-feedback). Snoozing a ringing alarm closes the event and creates a separate nine-minute deadline. The switch controls the calendar schedule. A snooze remains active while the schedule is disabled. If both deadlines fall due, deliver them in order and deliver the calendar event last on a tie. The row shows the latest event. Deletion cancels both deadlines.
 
 ### Time boundaries and events
 
@@ -88,6 +88,8 @@ For a timer or alarm in the background, send one notification per event, includi
 - On a write error, keep the form and entered fields. Trim surrounding whitespace and require a nonempty name before confirming. Use “Untitled” in the list for a legacy blank name until it is edited. Save long names in full and wrap or shorten them only on display.
 - Validation errors name the constraint. Examples include “Enter a name,” “Duration must be greater than zero,” “Enter minutes from 0 to 59,” “Choose a sound or file,” and “Choose an application or enter a command.” Summarize errors above the action buttons in field order.
 
+If event storage fails, show a localized reason and keep acknowledgment available. Deliver the visual and sound effects at the deadline and retry storage in the background. A pending application launch waits for confirmed storage. Closing or replacing the event cancels a launch that has yet to start.
+
 ## Settings
 
 Settings uses the subtitle “General application settings.” Separate setting rows with `line`.
@@ -95,7 +97,7 @@ Settings uses the subtitle “General application settings.” Separate setting 
 **Theme** offers System, Light, Dark, and High contrast. System is the default and follows desktop high contrast and light or dark appearance. An explicit choice selects an app palette independently of the desktop theme. Apply a theme after successfully saving it and keep it across launches.
 
 1. **Start at login** makes timers and alarms available after login.
-2. **Show countdown in the indicator** shows the time left before the next timer or alarm beside the panel icon. Use the smallest positive remaining time among running timers and enabled future alarms. When they tie, prefer the timer. Show `MM:SS` when the chosen timer's original duration is below one hour and `HH:MM:SS` for longer timers and alarms. Exclude paused timers, completed events, stopwatches, and disabled alarms. With no deadline, show the icon. If the panel cannot display text by the icon, explain this beside the option and keep the countdown available in the main window.
+2. **Show countdown in the indicator** shows the time left before the next timer or alarm beside the panel icon. Use the smallest positive remaining time among running timers, future calendar alarms, and active snoozes. When they tie, prefer the timer. Show `MM:SS` when the chosen timer's original duration is below one hour and `HH:MM:SS` for longer timers and alarms. Exclude paused timers, completed events, stopwatches, and disabled calendar schedules. With no deadline, show the icon. If the panel cannot display text by the icon, explain this beside the option and keep the countdown available in the main window.
 3. **Interface language** offers System language, English, and Russian. Explain below it that applying the change requires restarting the app.
 
 Save each setting as it changes. Checkboxes take effect immediately. Apply the language on the next process start. On a save error, restore the saved setting and show a local error. Done, the system close action, and Escape all dismiss Settings.

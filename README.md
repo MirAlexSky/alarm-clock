@@ -34,7 +34,7 @@
 
 ```sh
 sudo apt install git build-essential cmake pkg-config gettext libglib2.0-dev \
-  libgtk-3-dev libgstreamer1.0-dev libnotify-dev libayatana-appindicator3-dev \
+  libgtk-3-dev libgstreamer1.0-dev libayatana-appindicator3-dev \
   gstreamer1.0-plugins-base gstreamer1.0-plugins-good gnome-icon-theme perl gzip
 ```
 
@@ -87,6 +87,8 @@ You can also control Alarm Clock from a terminal.
 | `alarm-clock-applet --stop-all` | Stop ringing alerts |
 | `alarm-clock-applet --snooze-all` | Snooze ringing alarms |
 
+Snoozing an alarm schedules another alert in nine minutes. Its regular schedule keeps its own time and switch setting. If saving an event is temporarily unavailable, the alert still appears on time. Alarm Clock retries the save, and any configured application launch waits for it.
+
 The **About** button next to **Settings** shows the version, copyright, license, credits, and links to the project website and source code.
 
 ### Timers in the GNOME Shell 42 panel
@@ -117,7 +119,7 @@ gdbus call --session \
   --method io.github.alarm_clock_applet.TimerStatus.GetActiveTimers
 ```
 
-The method returns an array of D-Bus dictionaries (`aa{sv}`) for running timers and enabled alarms scheduled to ring in the future. An empty array indicates that there are no active countdowns. Use the lowest `remaining_seconds` value to find the next alert.
+The method returns an array of D-Bus dictionaries (`aa{sv}`) for running timers and alarms with a future calendar alert or snooze. Each alarm has one entry for its nearest deadline. An empty array indicates that there are no active countdowns. Use the lowest `remaining_seconds` value to find the next alert.
 
 | Field | D-Bus type | Meaning |
 | --- | --- | --- |

@@ -23,9 +23,22 @@ typedef struct {
 typedef struct {
     MediaPlayer *player;
     gchar *error;
+    gchar *id;
+    const gchar *storage_error;
+    gboolean write_pending;
+    gboolean launch_pending;
+    gboolean launch_attempted;
+    gchar *launch_app_id;
+    gchar *launch_command;
     time_t at;
     guint sound_timeout;
 } TimeEvent;
+
+typedef struct {
+    time_t started_at;
+    gint64 wall_due_us;
+    gint64 due_us;
+} TimeSnooze;
 
 typedef struct {
     guint id;
@@ -36,11 +49,13 @@ typedef struct {
     gboolean enabled;
     TimeActions actions;
     TimeEvent event;
+    gchar *generation;
+    guint64 revision;
     time_t deadline;
     time_t started_at;
     time_t delivered_at;
     GHashTable *deliveries;
-    gboolean snoozed;
+    TimeSnooze snooze;
     TimePhase phase;
     gint64 elapsed_us;
     gint64 anchor_us;

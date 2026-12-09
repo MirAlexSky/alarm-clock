@@ -80,6 +80,10 @@
       <default>(false, '')</default>
       <summary>Mute flag for the Done button sound and the selected file URI</summary>
     </key>
+    <key name="clock-generation" type="(stsbss)">
+      <default>('', 0, '', false, '', '')</default>
+      <summary>Alarm generation, event state revision, event ID, and pending launch configuration</summary>
+    </key>
     <key name="clock-zone" type="s">
       <default>''</default>
       <summary>Time zone used to calculate the current deadline</summary>
@@ -90,7 +94,11 @@
     </key>
     <key name="clock-state" type="(xxb)">
       <default>(0, 0, false)</default>
-      <summary>Last deadline, open event, and deferred signal flag</summary>
+      <summary>Last calendar deadline, open event, and legacy deferred signal flag</summary>
+    </key>
+    <key name="clock-snooze" type="(xxxs)">
+      <default>(0, 0, 0, '')</default>
+      <summary>Snooze start time, wall and boot deadlines in microseconds, and boot ID</summary>
     </key>
     <key name="notify-type" enum="io.github.alarm-clock-applet.AlarmNotifyType">
       <default>'sound'</default>

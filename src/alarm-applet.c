@@ -4,8 +4,6 @@
  * Copyright (C) 2022 Tasos Sahanidis <code@tasossah.com>
  */
 
-#include <libnotify/notify.h>
-
 #include "alarm-applet.h"
 #include "prefs.h"
 #include "time-style.h"
@@ -17,16 +15,28 @@
 
 #define APP_ID "io.github.alarm-clock-applet"
 #define STATUS_INTERFACE "io.github.alarm_clock_applet.TimerStatus"
+#define NOTIFICATION_SERVICE "org.freedesktop.Notifications"
+#define NOTIFICATION_PATH "/org/freedesktop/Notifications"
+#define NOTIFICATION_CAPABILITIES_TIMEOUT_MS 1000
+#define NOTIFICATION_SEND_TIMEOUT_MS 5000
 #define TRAY_TIMER_ARRAY "a(uxsssb)"
 #define RINGING_FRAME_COUNT 12
 #define RINGING_FRAME_DURATION_MS 50
 
 typedef struct {
-    AlarmApplet *applet;
     TimeKind kind;
     guint id;
-    time_t at;
+    gchar *event_id;
 } NoticeTarget;
+
+typedef struct {
+    AlarmApplet *applet;
+    GCancellable *cancel;
+    NoticeTarget *target;
+    gchar *summary;
+    gchar *owner;
+    guint generation;
+} NoticeRequest;
 
 static const gchar *const preferred_sound_paths[] = {
     "sounds/mate/default/alerts",
@@ -224,66 +234,178 @@ static gboolean window_background(AlarmApplet *applet)
     return TRUE;
 }
 
-static time_t event_time(TimeModel *model, TimeKind kind, guint id)
+static const gchar *notification_event_id(TimeModel *model, TimeKind kind, guint id)
 {
     if(kind == TIME_TIMER) {
         const TimeRun *run = time_model_run(model, id);
-        return run ? run->snapshot.event.at : 0;
+        return run ? run->snapshot.event.id : NULL;
     }
     const TimeEntry *entry = time_model_find(model, kind, id);
-    return entry ? entry->event.at : 0;
+    return entry ? entry->event.id : NULL;
 }
 
-static void open_notification(NotifyNotification *notification, gchar *action, gpointer data)
+static void notice_target_free(gpointer data)
 {
-    const NoticeTarget *target = data;
-    const time_t at = event_time(target->applet->model, target->kind, target->id);
-    const guint id = at && at == target->at ? target->id : G_MAXUINT;
-    time_window_open_event(target->applet->window, target->kind, id);
+    NoticeTarget *target = data;
+    g_free(target->event_id);
+    g_free(target);
 }
 
-static void notification_closed(NotifyNotification *notification, gpointer data)
+static void notice_request_free(NoticeRequest *request)
+{
+    g_clear_pointer(&request->target, notice_target_free);
+    g_object_unref(request->cancel);
+    g_free(request->summary);
+    g_free(request->owner);
+    g_free(request);
+}
+
+static void notification_sent(GObject *source, GAsyncResult *result, gpointer data)
+{
+    NoticeRequest *request = data;
+    g_autoptr(GError) error = NULL;
+    g_autoptr(GVariant) reply = g_dbus_connection_call_finish(G_DBUS_CONNECTION(source), result, &error);
+    if(!g_cancellable_is_cancelled(request->cancel)) {
+        AlarmApplet *applet = request->applet;
+        if(!reply) {
+            g_debug("Notification delivery failed (%s, %d)", g_quark_to_string(error->domain), error->code);
+        } else if(request->owner && request->generation == applet->notification_generation &&
+                  g_strcmp0(request->owner, applet->notification_owner) == 0) {
+            guint32 id;
+            g_variant_get(reply, "(u)", &id);
+            g_hash_table_replace(applet->notification_targets, GUINT_TO_POINTER(id),
+                                 g_steal_pointer(&request->target));
+        }
+    }
+    notice_request_free(request);
+}
+
+static void notification_capabilities(GObject *source, GAsyncResult *result, gpointer data)
+{
+    NoticeRequest *request = data;
+    GDBusConnection *connection = G_DBUS_CONNECTION(source);
+    g_autoptr(GDBusMessage) reply = g_dbus_connection_send_message_with_reply_finish(connection, result, NULL);
+    if(g_cancellable_is_cancelled(request->cancel)) {
+        notice_request_free(request);
+        return;
+    }
+
+    AlarmApplet *applet = request->applet;
+    const gchar *actions[] = { NULL, NULL, NULL };
+    if(reply && g_dbus_message_get_message_type(reply) == G_DBUS_MESSAGE_TYPE_METHOD_RETURN) {
+        const gchar *sender = g_dbus_message_get_sender(reply);
+        GVariant *body = g_dbus_message_get_body(reply);
+        if(sender && g_strcmp0(sender, applet->notification_owner) == 0 &&
+           body && g_variant_is_of_type(body, G_VARIANT_TYPE("(as)"))) {
+            g_autofree const gchar **capabilities = NULL;
+            g_variant_get(body, "(^a&s)", &capabilities);
+            if(g_strv_contains(capabilities, "actions")) {
+                actions[0] = "open";
+                actions[1] = _("Open");
+                request->owner = g_strdup(sender);
+                request->generation = applet->notification_generation;
+            }
+        }
+    }
+
+    GVariantBuilder hints;
+    g_variant_builder_init(&hints, G_VARIANT_TYPE_VARDICT);
+    g_dbus_connection_call(connection, request->owner ? request->owner : NOTIFICATION_SERVICE,
+                           NOTIFICATION_PATH, NOTIFICATION_SERVICE, "Notify",
+                           g_variant_new("(susss^asa{sv}i)", _("Alarm Clock"), 0u,
+                                         ALARM_CLOCK_DATADIR "/icons/hicolor/96x96/apps/" APP_ICON ".png",
+                                         request->summary, "", actions, &hints, -1),
+                           G_VARIANT_TYPE("(u)"), G_DBUS_CALL_FLAGS_NONE, NOTIFICATION_SEND_TIMEOUT_MS,
+                           request->cancel, notification_sent, request);
+}
+
+static void notification_signal(GDBusConnection *connection, const gchar *sender, const gchar *path,
+                                const gchar *interface, const gchar *signal, GVariant *parameters,
+                                gpointer data)
 {
     AlarmApplet *applet = data;
-    GList *link = g_list_find(applet->notifications, notification);
-    if(link) {
-        applet->notifications = g_list_delete_link(applet->notifications, link);
-        g_object_unref(notification);
+    if(g_strcmp0(sender, applet->notification_owner) != 0)
+        return;
+
+    guint32 id;
+    if(g_str_equal(signal, "NotificationClosed") && g_variant_is_of_type(parameters, G_VARIANT_TYPE("(uu)"))) {
+        g_variant_get_child(parameters, 0, "u", &id);
+        g_hash_table_remove(applet->notification_targets, GUINT_TO_POINTER(id));
+    } else if(g_str_equal(signal, "ActionInvoked") && g_variant_is_of_type(parameters, G_VARIANT_TYPE("(us)"))) {
+        const gchar *action;
+        g_variant_get(parameters, "(u&s)", &id, &action);
+        const NoticeTarget *target = g_hash_table_lookup(applet->notification_targets, GUINT_TO_POINTER(id));
+        if(target && g_str_equal(action, "open")) {
+            const gchar *current = notification_event_id(applet->model, target->kind, target->id);
+            const guint entry_id = current && g_strcmp0(current, target->event_id) == 0 ? target->id : G_MAXUINT;
+            time_window_open_event(applet->window, target->kind, entry_id);
+        }
     }
+}
+
+static void notification_owner_appeared(GDBusConnection *connection, const gchar *name,
+                                        const gchar *owner, gpointer data)
+{
+    AlarmApplet *applet = data;
+    applet->notification_owner = g_strdup(owner);
+}
+
+static void notification_owner_vanished(GDBusConnection *connection, const gchar *name, gpointer data)
+{
+    AlarmApplet *applet = data;
+    g_clear_pointer(&applet->notification_owner, g_free);
+    applet->notification_generation++;
+    g_hash_table_remove_all(applet->notification_targets);
+}
+
+static void init_notifications(AlarmApplet *applet)
+{
+    GDBusConnection *connection = g_application_get_dbus_connection(G_APPLICATION(applet->application));
+    if(!connection)
+        return;
+
+    applet->notification_cancel = g_cancellable_new();
+    applet->notification_targets = g_hash_table_new_full(g_direct_hash, g_direct_equal, NULL, notice_target_free);
+    applet->notification_watch = g_bus_watch_name_on_connection(connection, NOTIFICATION_SERVICE,
+        G_BUS_NAME_WATCHER_FLAGS_NONE, notification_owner_appeared, notification_owner_vanished, applet, NULL);
+    applet->notification_subscription = g_dbus_connection_signal_subscribe(connection, NOTIFICATION_SERVICE,
+        NOTIFICATION_SERVICE, NULL, NOTIFICATION_PATH, NULL, G_DBUS_SIGNAL_FLAGS_NONE, notification_signal, applet, NULL);
+}
+
+static void stop_notifications(AlarmApplet *applet)
+{
+    if(!applet->notification_cancel)
+        return;
+
+    g_cancellable_cancel(applet->notification_cancel);
+    g_clear_object(&applet->notification_cancel);
+    g_bus_unwatch_name(applet->notification_watch);
+    GDBusConnection *connection = g_application_get_dbus_connection(G_APPLICATION(applet->application));
+    g_dbus_connection_signal_unsubscribe(connection, applet->notification_subscription);
+    g_clear_pointer(&applet->notification_targets, g_hash_table_unref);
+    g_clear_pointer(&applet->notification_owner, g_free);
 }
 
 static void show_event(TimeKind kind, guint id, const gchar *name, gpointer data)
 {
     AlarmApplet *applet = data;
-    if(!applet->notifications_enabled || !window_background(applet))
+    if(!applet->notification_cancel || !window_background(applet))
         return;
 
     const gboolean timer = kind == TIME_TIMER;
-    g_autofree gchar *summary = g_strdup_printf(timer ? _("Time is up · %s") : _("Alarm rang · %s"),
-                                                name && *name ? name : _("Untitled"));
-    NotifyNotification *notification = notify_notification_new(
-        summary, NULL, ALARM_CLOCK_DATADIR "/icons/hicolor/96x96/apps/" APP_ICON ".png");
-    GList *capabilities = notify_get_server_caps();
-    const gboolean actions = g_list_find_custom(capabilities, "actions", (GCompareFunc)g_strcmp0) != NULL;
-    g_list_free_full(capabilities, g_free);
-
-    if(actions) {
-        NoticeTarget *target = g_new(NoticeTarget, 1);
-        *target = (NoticeTarget) { applet, kind, id, event_time(applet->model, kind, id) };
-        notify_notification_add_action(notification, "open", _("Open"), open_notification, target, g_free);
-        g_signal_connect(notification, "closed", G_CALLBACK(notification_closed), applet);
-        applet->notifications = g_list_prepend(applet->notifications, g_object_ref(notification));
-    }
-
-    g_autoptr(GError) error = NULL;
-    if(!notify_notification_show(notification, &error)) {
-        g_debug("Notifications: %s", error->message);
-        if(actions) {
-            g_signal_handlers_disconnect_by_data(notification, applet);
-            notification_closed(notification, applet);
-        }
-    }
-    g_object_unref(notification);
+    NoticeRequest *request = g_new0(NoticeRequest, 1);
+    request->applet = applet;
+    request->cancel = g_object_ref(applet->notification_cancel);
+    request->target = g_new(NoticeTarget, 1);
+    *request->target = (NoticeTarget) { kind, id, g_strdup(notification_event_id(applet->model, kind, id)) };
+    request->summary = g_strdup_printf(timer ? _("Time is up · %s") : _("Alarm rang · %s"),
+                                       name && *name ? name : _("Untitled"));
+    GDBusConnection *connection = g_application_get_dbus_connection(G_APPLICATION(applet->application));
+    /* Keep the reply sender so actions are only sent to the server that advertised them. */
+    g_autoptr(GDBusMessage) call = g_dbus_message_new_method_call(NOTIFICATION_SERVICE, NOTIFICATION_PATH,
+                                                                NOTIFICATION_SERVICE, "GetCapabilities");
+    g_dbus_connection_send_message_with_reply(connection, call, G_DBUS_SEND_MESSAGE_FLAGS_NONE,
+        NOTIFICATION_CAPABILITIES_TIMEOUT_MS, NULL, request->cancel, notification_capabilities, request);
 }
 
 static void action_clear(GSimpleAction *action, GVariant *parameter, gpointer data)
@@ -547,7 +669,7 @@ static void startup(GApplication *application, gpointer data)
 #endif
 
     gst_init(NULL, NULL);
-    applet->notifications_enabled = notify_init(_("Alarm Clock"));
+    init_notifications(applet);
     applet->settings_global = g_settings_new(APP_ID);
     applet->model = time_model_new(applet->settings_global, show_event, applet);
     init_sounds(applet);
@@ -569,11 +691,7 @@ static void shutdown(GApplication *application, gpointer data)
     if(applet->status_registration)
         g_dbus_connection_unregister_object(g_application_get_dbus_connection(application), applet->status_registration);
 
-    for(GList *item = applet->notifications; item; item = item->next)
-        g_signal_handlers_disconnect_by_data(item->data, applet);
-    g_list_free_full(applet->notifications, g_object_unref);
-    if(applet->notifications_enabled)
-        notify_uninit();
+    stop_notifications(applet);
 
     if(applet->window)
         gtk_widget_destroy(GTK_WIDGET(time_window_widget(applet->window)));

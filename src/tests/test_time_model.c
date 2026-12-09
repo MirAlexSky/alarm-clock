@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 #include <glib.h>
+#include <glib/gstdio.h>
 
 #include "time-model.h"
 #include "alarm-enums.h"
@@ -7,7 +8,38 @@
 #define SCHEMA "io.github.alarm-clock-applet"
 
 static GSettings *settings;
+static gchar *journal_path;
 static guint events;
+
+static gboolean controlled_time;
+static time_t wall_seconds;
+static gint64 boot_seconds;
+static gint64 time_fraction_us;
+
+time_t __real_time(time_t *result);
+time_t __wrap_time(time_t *result)
+{
+    if (!controlled_time)
+        return __real_time(result);
+    if (result)
+        *result = wall_seconds;
+    return wall_seconds;
+}
+
+gint64 __real_g_get_real_time(void);
+gint64 __wrap_g_get_real_time(void)
+{
+    return controlled_time ? (gint64)wall_seconds * G_USEC_PER_SEC + time_fraction_us : __real_g_get_real_time();
+}
+
+int __real_clock_gettime(clockid_t clock, struct timespec *result);
+int __wrap_clock_gettime(clockid_t clock, struct timespec *result)
+{
+    if (!controlled_time || clock != CLOCK_BOOTTIME)
+        return __real_clock_gettime(clock, result);
+    *result = (struct timespec) {.tv_sec = boot_seconds, .tv_nsec = time_fraction_us * 1000};
+    return 0;
+}
 
 static void count_event(TimeKind kind, guint id, const gchar *name, gpointer data)
 {
@@ -16,6 +48,7 @@ static void count_event(TimeKind kind, guint id, const gchar *name, gpointer dat
 
 static void reset(void)
 {
+    g_unlink(journal_path);
     g_settings_reset(settings, "alarms");
     g_settings_reset(settings, "timer-runs");
     g_settings_reset(settings, "stopwatches");
@@ -211,6 +244,7 @@ static GSettings *seed_alarm(guint32 id, gboolean enabled, gint64 seconds)
     g_settings_set_string(entry, "message", "Daily alarm");
     g_settings_set_int64(entry, "time", seconds);
     g_settings_reset(entry, "clock-deliveries");
+    g_settings_reset(entry, "clock-snooze");
     g_settings_set(entry, "clock-state", "(xxb)", (gint64)0, (gint64)0, FALSE);
     g_settings_set_flags(entry, "repeat", 127);
     g_settings_set_boolean(entry, "active", enabled);
@@ -379,8 +413,227 @@ static void batch_expiry(void)
     time_model_free(model);
 }
 
+static void start_snooze_test(void)
+{
+    reset();
+    controlled_time = TRUE;
+    wall_seconds = utc(1, 15, 8, 59);
+    boot_seconds = 1000;
+    time_fraction_us = 0;
+}
+
+static void end_snooze_test(TimeModel *model)
+{
+    time_model_free(model);
+    controlled_time = FALSE;
+}
+
+static void advance(TimeModel *model, gint64 wall_delta, gint64 boot_delta)
+{
+    wall_seconds += wall_delta;
+    boot_seconds += boot_delta;
+    time_model_tick(model);
+}
+
+static TimeEntry *fire_alarm(TimeModel *model, guint days)
+{
+    TimeEntry draft = {.kind = TIME_ALARM, .name = "Alarm", .seconds = 10 * 3600, .days = days};
+    guint id;
+    g_assert_true(time_model_save(model, &draft, TRUE, &id));
+    advance(model, 60, 60);
+    TimeEntry *alarm = time_model_find(model, TIME_ALARM, id);
+    g_assert_cmpint(alarm->event.at, ==, wall_seconds);
+    return alarm;
+}
+
+static void assert_alarm_countdown(TimeModel *model, const TimeEntry *alarm, gint64 remaining, gint64 total)
+{
+    g_autoptr(GVariant) result = status(model);
+    g_assert_cmpuint(g_variant_n_children(result), ==, 1);
+    g_autoptr(GVariant) row = g_variant_get_child_value(result, 0);
+    gint actual_id;
+    gint64 actual_remaining, actual_total;
+    g_assert_true(g_variant_lookup(row, "id", "i", &actual_id));
+    g_assert_true(g_variant_lookup(row, "remaining_seconds", "x", &actual_remaining));
+    g_assert_true(g_variant_lookup(row, "total_seconds", "x", &actual_total));
+    g_assert_cmpuint(actual_id, ==, alarm->id);
+    g_assert_cmpint(actual_remaining, ==, remaining);
+    g_assert_cmpint(actual_total, ==, total);
+    g_assert_true(time_model_nearest(model, &actual_remaining) == alarm);
+    g_assert_cmpint(actual_remaining, ==, remaining);
+}
+
+static void snooze_overlap(void)
+{
+    start_snooze_test();
+    TimeModel *model = time_model_new(settings, count_event, NULL);
+    TimeEntry *alarm = fire_alarm(model, 127);
+    const time_t calendar = alarm->deadline;
+    advance(model, 86400 - 5 * 60, 86400 - 5 * 60);
+    time_model_clear_events(model, TRUE);
+    g_assert_cmpint(alarm->deadline, ==, calendar);
+    g_assert_cmpint(alarm->event.at, ==, 0);
+    assert_alarm_countdown(model, alarm, 5 * 60, 86400);
+
+    advance(model, 5 * 60, 5 * 60);
+    g_assert_cmpuint(events, ==, 2);
+    g_assert_cmpint(alarm->event.at, ==, calendar);
+    g_assert_cmpint(alarm->deadline, ==, calendar + 86400);
+    assert_alarm_countdown(model, alarm, 4 * 60, 9 * 60);
+
+    advance(model, 4 * 60, 4 * 60);
+    g_assert_cmpuint(events, ==, 3);
+    g_assert_cmpint(alarm->event.at, ==, calendar + 4 * 60);
+    g_assert_cmpint(alarm->deadline, ==, calendar + 86400);
+    assert_alarm_countdown(model, alarm, 86400 - 4 * 60, 86400);
+    end_snooze_test(model);
+}
+
+typedef struct {
+    TimeModel *model;
+    time_t at[3];
+    time_t calendar[3];
+} AlarmTrace;
+
+static void record_alarm_event(TimeKind kind, guint id, const gchar *name, gpointer data)
+{
+    AlarmTrace *trace = data;
+    TimeEntry *alarm = time_model_find(trace->model, kind, id);
+    g_assert_cmpuint(events, <, G_N_ELEMENTS(trace->at));
+    trace->at[events] = alarm->event.at;
+    trace->calendar[events++] = alarm->deadline;
+}
+
+static void snooze_batch_order(void)
+{
+    const struct {
+        gint seconds;
+        gint fraction_us;
+        gboolean calendar_first;
+    } cases[] = {{-1, 500000, FALSE}, {0, 0, FALSE}, {0, 500000, TRUE}, {1, 0, TRUE}};
+    for (guint i = 0; i < G_N_ELEMENTS(cases); i++) {
+        start_snooze_test();
+        AlarmTrace trace = {0};
+        trace.model = time_model_new(settings, record_alarm_event, &trace);
+        TimeEntry *alarm = fire_alarm(trace.model, 127);
+        const time_t calendar = alarm->deadline;
+        const gint snooze_from = 86400 - 9 * 60 + cases[i].seconds;
+        advance(trace.model, snooze_from, snooze_from);
+        time_fraction_us = cases[i].fraction_us;
+        time_model_clear_events(trace.model, TRUE);
+        advance(trace.model, 9 * 60 + 2, 9 * 60 + 2);
+        g_assert_cmpuint(events, ==, 3);
+        g_assert_cmpint(trace.at[1], ==, calendar + MIN(0, cases[i].seconds));
+        g_assert_cmpint(trace.at[2], ==, calendar + MAX(0, cases[i].seconds));
+        g_assert_cmpint(trace.calendar[1], ==, cases[i].calendar_first ? calendar + 86400 : calendar);
+        g_assert_cmpint(trace.calendar[2], ==, calendar + 86400);
+        g_assert_cmpint(alarm->event.at, ==, trace.at[2]);
+        end_snooze_test(trace.model);
+    }
+}
+
+static void snooze_disabled_and_restart(void)
+{
+    start_snooze_test();
+    TimeModel *model = time_model_new(settings, count_event, NULL);
+    TimeEntry *alarm = fire_alarm(model, 127);
+    const guint id = alarm->id;
+    g_assert_true(time_model_enable(model, id, FALSE));
+    time_model_clear_events(model, TRUE);
+    advance(model, 3601, 1);
+    g_assert_cmpuint(events, ==, 1);
+    assert_alarm_countdown(model, alarm, 9 * 60 - 1, 9 * 60);
+    time_model_free(model);
+
+    model = time_model_new(settings, count_event, NULL);
+    alarm = time_model_find(model, TIME_ALARM, id);
+    g_assert_false(alarm->enabled);
+    assert_alarm_countdown(model, alarm, 9 * 60 - 1, 9 * 60);
+    advance(model, -1800, 1);
+    g_assert_true(time_model_enable(model, id, TRUE));
+    g_assert_true(time_model_enable(model, id, FALSE));
+    advance(model, 9 * 60 - 2, 9 * 60 - 2);
+    g_assert_cmpuint(events, ==, 2);
+    g_assert_false(alarm->enabled);
+    g_assert_cmpint(alarm->event.at, ==, wall_seconds);
+    time_model_clear_events(model, TRUE);
+    g_assert_true(time_model_delete(model, TIME_ALARM, id));
+    advance(model, 9 * 60, 9 * 60);
+    g_assert_cmpuint(events, ==, 2);
+    g_autoptr(GVariant) empty = status(model);
+    g_assert_cmpuint(g_variant_n_children(empty), ==, 0);
+    end_snooze_test(model);
+}
+
+static void snooze_legacy_and_reboot(void)
+{
+    start_snooze_test();
+    const guint32 id = 31;
+    g_autoptr(GSettings) config = seed_alarm(id, TRUE, 10 * 3600);
+    g_settings_set_flags(config, "repeat", 0);
+    g_settings_set_string(config, "clock-zone", "TZ=Europe/Paris");
+    g_settings_set_int64(config, "timestamp", wall_seconds + 240);
+    g_settings_set_int64(config, "started-at", wall_seconds - 300);
+    g_settings_set(config, "clock-state", "(xxb)", (gint64)wall_seconds - 3600, (gint64)0, TRUE);
+
+    TimeModel *model = time_model_new(settings, count_event, NULL);
+    TimeEntry *alarm = time_model_find(model, TIME_ALARM, id);
+    g_assert_false(alarm->enabled);
+    g_assert_cmpint(alarm->deadline, ==, 0);
+    assert_alarm_countdown(model, alarm, 240, 9 * 60);
+    time_model_free(model);
+
+    /* A different boot discards the saved CLOCK_BOOTTIME value. */
+    g_settings_set(config, "clock-snooze", "(xxxs)", (gint64)wall_seconds - 300,
+        (gint64)(wall_seconds + 240) * G_USEC_PER_SEC, (gint64)1, "previous-boot");
+    wall_seconds += 60;
+    boot_seconds = 30;
+    model = time_model_new(settings, count_event, NULL);
+    alarm = time_model_find(model, TIME_ALARM, id);
+    g_assert_false(alarm->enabled);
+    assert_alarm_countdown(model, alarm, 180, 9 * 60);
+    advance(model, 179, 179);
+    g_assert_cmpuint(events, ==, 0);
+    advance(model, 1, 1);
+    g_assert_cmpuint(events, ==, 1);
+    g_assert_cmpint(alarm->event.at, ==, wall_seconds);
+    end_snooze_test(model);
+}
+
+static void snooze_legacy_repeating(void)
+{
+    start_snooze_test();
+    const guint32 id = 32;
+    const time_t calendar = wall_seconds + 60;
+    g_autoptr(GSettings) config = seed_alarm(id, TRUE, 10 * 3600);
+    g_settings_set_string(config, "clock-zone", "TZ=Europe/Paris");
+    g_settings_set_int64(config, "timestamp", calendar + 240);
+    g_settings_set_int64(config, "started-at", calendar - 300);
+    g_settings_set(config, "clock-state", "(xxb)", (gint64)calendar - 86400, (gint64)0, TRUE);
+
+    TimeModel *model = time_model_new(settings, count_event, NULL);
+    TimeEntry *alarm = time_model_find(model, TIME_ALARM, id);
+    g_assert_true(alarm->enabled);
+    g_assert_cmpint(alarm->deadline, ==, calendar);
+    assert_alarm_countdown(model, alarm, 60, 300);
+    advance(model, 60, 60);
+    g_assert_cmpuint(events, ==, 1);
+    g_assert_cmpint(alarm->event.at, ==, calendar);
+    advance(model, 240, 240);
+    g_assert_cmpuint(events, ==, 2);
+    g_assert_cmpint(alarm->event.at, ==, calendar + 240);
+    g_assert_cmpint(alarm->deadline, ==, calendar + 86400);
+    end_snooze_test(model);
+}
+
 int main(int argc, char **argv)
 {
+    g_autoptr(GError) error = NULL;
+    g_autofree gchar *config_home = g_dir_make_tmp("alarm-clock-model-XXXXXX", &error);
+    g_assert_no_error(error);
+    g_setenv("XDG_CONFIG_HOME", config_home, TRUE);
+    g_autofree gchar *journal_dir = g_build_filename(config_home, "alarm-clock-applet", NULL);
+    journal_path = g_build_filename(journal_dir, "event-journal", NULL);
     g_setenv("TZ", "Europe/Paris", TRUE);
     g_setenv("GSETTINGS_BACKEND", "memory", TRUE);
     g_test_init(&argc, &argv, NULL);
@@ -394,7 +647,16 @@ int main(int argc, char **argv)
     g_test_add_func("/time/timezone-on-restart", timezone_on_restart);
     g_test_add_func("/time/calendar-rollback", calendar_rollback);
     g_test_add_func("/time/delivered-dates-on-restart", delivered_dates_on_restart);
+    g_test_add_func("/time/alarm-snooze-overlap", snooze_overlap);
+    g_test_add_func("/time/alarm-snooze-batch-order", snooze_batch_order);
+    g_test_add_func("/time/alarm-snooze-disabled-and-restart", snooze_disabled_and_restart);
+    g_test_add_func("/time/alarm-snooze-legacy-and-reboot", snooze_legacy_and_reboot);
+    g_test_add_func("/time/alarm-snooze-legacy-repeating", snooze_legacy_repeating);
     int result = g_test_run();
     g_object_unref(settings);
+    g_unlink(journal_path);
+    g_rmdir(journal_dir);
+    g_rmdir(config_home);
+    g_free(journal_path);
     return result;
 }

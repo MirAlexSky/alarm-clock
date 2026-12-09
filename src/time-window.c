@@ -1219,8 +1219,11 @@ static void update_name(TimeView *view, const gchar *name)
 
 static void update_error(TimeView *view, const TimeEvent *event)
 {
-    set_label(view->error, event->error);
-    set_visible(view->error, !!event->error);
+    g_autofree gchar *combined = event->storage_error && event->error
+        ? g_strjoin("\n", event->storage_error, event->error, NULL) : NULL;
+    const gchar *message = combined ? combined : event->storage_error;
+    set_label(view->error, message ? message : event->error);
+    set_visible(view->error, message || event->error);
 }
 
 static void update_run(TimeView *view, const TimeRun *run)
@@ -1363,7 +1366,7 @@ static void update_alarm(TimeView *view, const TimeEntry *entry)
     g_autofree gchar *rule = schedule(entry->days);
     g_autofree gchar *next = NULL;
     if (entry->enabled && entry->deadline > 0) {
-        g_autofree gchar *when = time_alarm_label(entry->deadline, entry->seconds % 60 != 0 || entry->snoozed);
+        g_autofree gchar *when = time_alarm_label(entry->deadline, entry->seconds % 60 != 0);
         next = g_strdup_printf(_("Next: %s"), when);
     } else {
         next = g_strdup(_("Disabled"));

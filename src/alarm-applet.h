@@ -26,15 +26,19 @@ typedef struct _AlarmApplet {
     AppIndicator *app_indicator;
     GtkWidget *status_menu;
     GList *sounds;
-    GList *notifications;
+    GHashTable *notification_targets;
+    GCancellable *notification_cancel;
+    gchar *notification_owner;
     GSimpleAction *action_stop_all;
     GSimpleAction *action_snooze_all;
     guint status_registration;
+    guint notification_watch;
+    guint notification_subscription;
+    guint notification_generation;
     guint tick_id;
     guint ringing_id;
     guint ringing_frame;
     gboolean indicator_connected;
-    gboolean notifications_enabled;
 } AlarmApplet;
 
 gboolean alarm_applet_indicator_supports_label(AlarmApplet *applet);

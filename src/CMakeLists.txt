@@ -1,7 +1,6 @@
 # SPDX-License-Identifier: GPL-2.0-or-later
 pkg_check_modules(GTK3 REQUIRED gtk+-3.0)
 pkg_check_modules(GST REQUIRED IMPORTED_TARGET gstreamer-1.0)
-pkg_check_modules(LIBNOTIFY REQUIRED libnotify)
 pkg_check_modules(APPINDICATOR REQUIRED ayatana-appindicator3-0.1)
 
 add_executable(alarm-clock-applet
@@ -11,6 +10,7 @@ add_executable(alarm-clock-applet
     list-entry.c list-entry.h
     prefs.c prefs.h
     time-model.c time-model.h
+    event-journal.c event-journal.h
     time-window.c time-window.h
     time-form.c time-form.h
     time-style.c time-style.h
@@ -29,14 +29,12 @@ target_link_libraries(alarm-clock-applet PRIVATE
     m
     ${GTK3_LIBRARIES}
     ${GST_LIBRARIES}
-    ${LIBNOTIFY_LIBRARIES}
     ${APPINDICATOR_LIBRARIES}
 )
 
 target_include_directories(alarm-clock-applet PRIVATE
     ${GTK3_INCLUDE_DIRS}
     ${GST_INCLUDE_DIRS}
-    ${LIBNOTIFY_INCLUDE_DIRS}
     ${APPINDICATOR_INCLUDE_DIRS}
 )
 
@@ -44,7 +42,6 @@ if(CMAKE_VERSION VERSION_GREATER_EQUAL "3.13")
     target_link_directories(alarm-clock-applet PRIVATE
         ${GTK3_LIBRARY_DIRS}
         ${GST_LIBRARY_DIRS}
-        ${LIBNOTIFY_LIBRARY_DIRS}
         ${APPINDICATOR_LIBRARY_DIRS}
     )
 endif()
@@ -174,14 +171,26 @@ if(BUILD_TESTING)
     add_custom_target(time-model-test-schemas DEPENDS "${test_schemas}/gschemas.compiled")
     add_dependencies(time-model-test-schemas alarm-enum-schema)
 
-    add_executable(test-time-model tests/test_time_model.c time-model.c player.c)
+    add_executable(test-time-model tests/test_time_model.c time-model.c event-journal.c player.c)
     set_property(TARGET test-time-model PROPERTY C_STANDARD 11)
     target_compile_definitions(test-time-model PRIVATE GETTEXT_PACKAGE="alarm-clock-applet")
     target_include_directories(test-time-model PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}")
     target_link_libraries(test-time-model PRIVATE PkgConfig::GIO_UNIX PkgConfig::GST)
+    set_property(TARGET test-time-model APPEND_STRING PROPERTY LINK_FLAGS
+        " -Wl,--wrap=time,--wrap=g_get_real_time,--wrap=clock_gettime")
     add_dependencies(test-time-model time-model-test-schemas)
     add_test(NAME time-model COMMAND test-time-model)
     set_tests_properties(time-model PROPERTIES ENVIRONMENT "GSETTINGS_SCHEMA_DIR=${test_schemas}")
+
+    add_executable(test-event-journal tests/test_event_journal.c time-model.c event-journal.c player.c)
+    set_property(TARGET test-event-journal PROPERTY C_STANDARD 11)
+    target_compile_definitions(test-event-journal PRIVATE GETTEXT_PACKAGE="alarm-clock-applet")
+    target_include_directories(test-event-journal PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}")
+    target_link_libraries(test-event-journal PRIVATE PkgConfig::GIO_UNIX PkgConfig::GST
+        "-Wl,--wrap=g_settings_set_value,--wrap=g_settings_apply,--wrap=media_player_new,--wrap=media_player_start")
+    add_dependencies(test-event-journal time-model-test-schemas)
+    add_test(NAME event-journal COMMAND test-event-journal)
+    set_tests_properties(event-journal PROPERTIES ENVIRONMENT "GSETTINGS_SCHEMA_DIR=${test_schemas}")
 endif()
 
 install(

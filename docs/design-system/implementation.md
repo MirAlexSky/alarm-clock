@@ -52,6 +52,8 @@ Persist delivered date and time combinations even if the date moved back
 while the app was closed. During repeat editing, the next alarm caption
 and saved deadline use the same prior-delivery check.
 
+A snooze stores its own boot clock deadline, boot ID, and wall deadline for reboot recovery. For the legacy snooze format, turn the old timestamp into a snooze and recalculate the calendar deadline from the saved rule. The old forced-enable flag can prevent recovery of the original switch setting. A one-time schedule that already fired stays disabled in that case.
+
 Mouse wheel and vertical gestures over time inputs change only the
 pointed-at field. Scrolling up increments and down decrements. Clamp to the
 field range without carrying to adjacent digits. The rest of the form
@@ -81,9 +83,7 @@ means Blip for timers or Soft Signal for alarms. The old bundled
 its path is empty, play Standard.
 Send a notification if the main window is hidden, minimized, or inactive.
 Supply the full installed app PNG path to the notification service,
-including for per-user installs. Server capabilities control the Open
-button. If notification delivery fails, the event remains in the app and
-the indicator state. Event frames from 16 × 16 through 64 × 64 are installed
+including for per-user installs. Use asynchronous calls on the session bus. Give GetCapabilities one second and send without Open if that call fails. Attempt Notify once per event with a five-second timeout. Open shows the corresponding event, or its section if the event has closed. Clear notification ID associations when the service owner changes and cancel outstanding calls on quit. A failed delivery leaves the event in the app and indicator. Event frames from 16 × 16 through 64 × 64 are installed
 in `hicolor`. AppIndicator supplies the installed icon directory and updates
 the frame name every 50 ms. Panels may coalesce updates and display only
 some frames. The elapsed or countdown value uses the native AppIndicator
@@ -113,6 +113,8 @@ AppIndicators can send the menu click without an event timestamp. In that
 case, use the time when the app receives the click for GTK's focus request.
 Show a hidden window before requesting focus so the request also applies
 when reopening it.
+
+Persist event transitions in a profile-local journal with atomic, durable writes and a single background writer. Keep timer and alarm definitions in GSettings. Replay journal entries only against matching generations before checking deadlines. Closing or deleting an event records its new state. Retry a failed write after one second with exponential backoff capped at 30 seconds, and show and log the reason without event names or commands in the log. Rewrites do not repeat local effects. Launch an external application only after the event and its attempt marker are durable. A crash after storing the marker can skip a launch. If every write fails before a crash, the local alert can recur on restart.
 
 The build compiles translations from their PO files. To update the
 translation template, run `cmake --build build --target pot`.

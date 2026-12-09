@@ -2,6 +2,7 @@ data/alarm-clock-applet.desktop.in
 src/alarm-applet.c
 src/time-form.c
 src/time-model.c
+src/event-journal.c
 src/time-style.c
 src/time-window.c
 scripts/update-user-installation.py

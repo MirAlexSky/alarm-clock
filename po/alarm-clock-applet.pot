@@ -1032,7 +1032,7 @@ msgid "Calendar dates and scheduled times of delivered alarms"
 msgstr ""
 
 #: data/io.github.alarm-clock-applet.gschema.xml:93
-msgid "Last deadline, open event, and deferred signal flag"
+msgid "Last calendar deadline, open event, and legacy deferred signal flag"
 msgstr ""
 
 #: data/io.github.alarm-clock-applet.gschema.xml:97
@@ -1069,4 +1069,32 @@ msgstr ""
 
 #: data/io.github.alarm-clock-applet.gschema.xml:113
 msgid "The command to run for the \"command\" notification type."
+msgstr ""
+
+#: data/io.github.alarm-clock-applet.gschema.xml:85
+msgid "Alarm generation, event state revision, event ID, and pending launch configuration"
+msgstr ""
+
+#: data/io.github.alarm-clock-applet.gschema.xml:101
+msgid "Snooze start time, wall and boot deadlines in microseconds, and boot ID"
+msgstr ""
+
+#: src/event-journal.c:188
+msgid "Could not save the alert. Storage is full."
+msgstr ""
+
+#: src/event-journal.c:192
+msgid "Could not save the alert. Storage is read-only or access was denied."
+msgstr ""
+
+#: src/event-journal.c:195
+msgid "Could not save the alert. The storage path is blocked."
+msgstr ""
+
+#: src/event-journal.c:197
+msgid "Could not save the alert. The background writer is unavailable."
+msgstr ""
+
+#: src/event-journal.c:199
+msgid "Could not save the alert. A storage error occurred."
 msgstr ""
