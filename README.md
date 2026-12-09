@@ -70,6 +70,8 @@ The script builds the application, runs the tests, backs up the previous build, 
 
 Open **Alarm Clock** from your application menu. For your first countdown, select **Add timer**, enter a name and duration, then choose **Create timer**. Select **Start timer** next to the new entry under **My timers**.
 
+Alarm Clock supports multiple languages and uses the language selected in your desktop settings. Restart the app after changing the setting.
+
 Drag the handle beside a saved timer to move it above or below another timer, or use **Move up** and **Move down** in its menu. **My timers** remembers this order between sessions. **Running** puts expired timers first, oldest expiry first, followed by ticking timers in deadline order and then paused timers. Each new expiry stops the previous timer's signal and plays the new timer's sound if enabled. Each expired timer stays in **Running** until you select its **Done** button.
 
 You can also control Alarm Clock from a terminal.
@@ -83,13 +85,9 @@ You can also control Alarm Clock from a terminal.
 
 The **About** button next to **Settings** shows the version, license, credits, and a link to this fork's source code.
 
-### Interface language
-
-English is the source and fallback language. Alarm Clock follows the desktop session's language settings. In a Russian session, it uses Russian labels, notifications, and tray actions. Restart Alarm Clock, including its background process, after changing the session language.
-
 ### Timers in the GNOME Shell 42 panel
 
-The optional extension shows running timers in the Ubuntu AppIndicators menu on GNOME Shell 42. Select a timer to open its card. After a timer ends, the indicator shows how much time has passed, for example `+00:05`. The tray menu uses the application's language, and GNOME lists the extension under its English name.
+The optional extension shows running timers in the Ubuntu AppIndicators menu on GNOME Shell 42. Select a timer to open its card. After a timer ends, the indicator shows how much time has passed, for example `+00:05`.
 
 Enable Ubuntu AppIndicators and **Alarm Clock — Timers in the Tray** in the GNOME Extensions app. If the Alarm Clock extension is missing, run these commands from the repository root.
 
@@ -129,17 +127,9 @@ The method returns an array of D-Bus dictionaries (`aa{sv}`) for running timers 
 
 A timer uses the name and duration captured when the run began. Resuming a paused timer preserves its ID and start time. `elapsed_seconds` counts only time spent running. For an older saved alarm whose start time is unknown, `started_at`, `elapsed_seconds`, and `total_seconds` become available after the alarm is next started or its schedule is recalculated.
 
-## Project website
-
-The GitHub Pages site lives in `docs/`. The English entry point is `docs/index.html` and the Russian entry point is `docs/ru/index.html`. Both use the same stylesheet and application screenshot.
-
-To preview the site from the repository root, run `python3 -m http.server 8000 --directory docs` and open `http://localhost:8000/`.
-
-To publish this fork's site, select **Deploy from a branch**, **`master`**, and **`/docs`** in GitHub Pages settings. See the [GitHub Pages publishing guide](https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site).
-
 ## Get involved
 
-If Alarm Clock fits into your day, give it a star on GitHub to help others discover it. Fixes, translations, and other improvements are welcome as [pull requests](https://github.com/MirAlexSky/alarm-clock/pulls).
+If Alarm Clock fits into your day, give it a star on GitHub to help others discover it. Contributions are welcome as [pull requests](https://github.com/MirAlexSky/alarm-clock/pulls).
 
 ## License
 
