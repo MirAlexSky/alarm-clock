@@ -16,8 +16,6 @@
 #include "time-window.h"
 
 #define APP_ICON "io.github.alarm-clock-applet"
-#define ALARM_ICON "io.github.alarm-clock-applet.clock"
-#define TIMER_ICON "io.github.alarm-clock-applet.timer"
 
 typedef struct _AlarmApplet {
     GtkApplication *application;
