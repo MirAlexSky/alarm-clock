@@ -324,12 +324,16 @@ static void action_about(GSimpleAction *action, GVariant *parameter, gpointer da
         "Kamal Mostafa",
         NULL,
     };
+    g_autofree gchar *comments = g_strdup_printf(
+        "%s\n\n%s",
+        _("Timers, stopwatches, and alarms for Linux."),
+        _("AI-assisted development"));
     GtkWidget *dialog = g_object_new(GTK_TYPE_ABOUT_DIALOG,
                                      "transient-for", time_window_widget(applet->window),
                                      "modal", TRUE, "destroy-with-parent", TRUE,
                                      "program-name", _("Alarm Clock"),
                                      "version", VERSION, "logo-icon-name", APP_ICON,
-                                     "comments", _("Timers, stopwatches, and alarms for Linux."),
+                                     "comments", comments,
                                      "website", "https://miralexsky.github.io/alarm-clock/",
                                      "website-label", _("Project website"),
                                      "copyright", "© Alexander Sinyagin\n"

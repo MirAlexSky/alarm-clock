@@ -1199,15 +1199,19 @@ msgstr "открыть"
 msgid "About"
 msgstr "О программе"
 
-#: src/alarm-applet.c:332
+#: src/alarm-applet.c:329
 msgid "Timers, stopwatches, and alarms for Linux."
 msgstr "Таймеры, секундомеры и будильники для Linux."
 
-#: src/alarm-applet.c:334
+#: src/alarm-applet.c:330
+msgid "AI-assisted development"
+msgstr "ИИ помогал в разработке"
+
+#: src/alarm-applet.c:338
 msgid "Project website"
 msgstr "Сайт проекта"
 
-#: src/alarm-applet.c:344
+#: src/alarm-applet.c:348
 msgid "Source code on GitHub"
 msgstr "Исходный код на GitHub"
 

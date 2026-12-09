@@ -137,4 +137,8 @@ If Alarm Clock fits into your day, give it a star on GitHub to help others disco
 
 ## License
 
-This fork is based on [Alarm Clock Applet](https://github.com/alarm-clock-applet/alarm-clock). See [AUTHORS](AUTHORS) for the list of contributors and [COPYING](COPYING) for the GPL-2.0-or-later license.
+This fork is based on [Alarm Clock Applet](https://github.com/alarm-clock-applet/alarm-clock).
+
+AI-assisted development
+
+See [AUTHORS](AUTHORS) for the list of contributors and [COPYING](COPYING) for the GPL-2.0-or-later license.
