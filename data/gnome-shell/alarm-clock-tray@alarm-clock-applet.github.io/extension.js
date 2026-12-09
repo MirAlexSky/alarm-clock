@@ -120,7 +120,7 @@ class TrayTimerMenu {
         this._section.box.add_child(heading);
 
         this._list = new PopupMenu.PopupMenuSection();
-        // Как и прокручиваемое подменю Shell, секция хранит строки внутри St.ScrollView.
+        // Like a scrollable Shell submenu, this section keeps its rows inside an St.ScrollView.
         this._list.actor = new St.ScrollView({
             style_class: 'alarm-clock-tray-list',
             hscrollbar_policy: St.PolicyType.NEVER,
@@ -233,7 +233,7 @@ class AlarmClockTray {
         if (this._tray)
             return;
 
-        // Ubuntu AppIndicators создаёт и обновляет штатную подпись панели.
+        // Ubuntu AppIndicators creates and updates the panel label.
         const tray = Object.values(Main.panel.statusArea).find(actor =>
             actor !== departing && actor?._indicator?.id === INDICATOR_ID);
         if (!tray)
@@ -245,7 +245,7 @@ class AlarmClockTray {
             tray._indicator.connect(signal, () => this._syncPulse()));
         this._destroyId = tray.connect('destroy', () => {
             this._unbindIndicator();
-            // Новый индикатор может появиться до удаления прежнего при перезапуске.
+            // During a restart the new indicator may appear before the old one is removed.
             this._findIndicator(tray);
         });
         this._syncPulse();
@@ -296,7 +296,7 @@ class AlarmClockTray {
         if (label.get_transition('opacity'))
             return;
 
-        // Бесконечный цикл принадлежит подписи и работает, пока она видима.
+        // The label owns the repeating animation, which runs while the label is visible.
         label.save_easing_state();
         label.set_easing_duration(PULSE_HALF_PERIOD_MS);
         label.set_easing_mode(Clutter.AnimationMode.EASE_IN_OUT_SINE);

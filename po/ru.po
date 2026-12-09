@@ -1109,6 +1109,10 @@ msgstr "Перезапустите Alarm Clock, чтобы применить в
 msgid "System language"
 msgstr "Системный язык"
 
+#: src/time-window.c:1951
+msgid "Russian"
+msgstr "Русский"
+
 #: src/time-window.c:1122
 msgid "Start at login"
 msgstr "Запускать при входе в систему"
@@ -1210,3 +1214,114 @@ msgstr "Исходный код на GitHub"
 #: src/alarm-applet.c:293
 msgid "Quit"
 msgstr "Выйти"
+
+#: scripts/update-user-installation.py:55
+#, python-brace-format
+msgid "Could not identify the Alarm Clock process: {reply}"
+msgstr "Не удалось определить процесс Alarm Clock: {reply}"
+
+#: scripts/update-user-installation.py:61
+msgid "Alarm Clock is running from another installation directory."
+msgstr "Запущен Alarm Clock из другого каталога."
+
+#: scripts/update-user-installation.py:74
+msgid "Alarm Clock did not exit after the quit command."
+msgstr "Alarm Clock не завершился после команды выхода."
+
+#: scripts/update-user-installation.py:98
+#, python-brace-format
+msgid "The new build did not start. Log: {log}"
+msgstr "Новая сборка не запустилась. Журнал: {log}"
+
+#: scripts/update-user-installation.py:125
+msgid "The package does not contain compiled GSettings schemas."
+msgstr "В пакете отсутствуют скомпилированные схемы GSettings."
+
+#: scripts/update-user-installation.py:153
+msgid "GNOME did not save the extension setting."
+msgstr "GNOME не сохранил настройку расширения."
+
+#: scripts/update-user-installation.py:157
+#, python-brace-format
+msgid "The extension is installed. Enable it in the Extensions app. {error}"
+msgstr "Расширение установлено. Включите его в приложении «Расширения». {error}"
+
+#: scripts/update-user-installation.py:166
+msgid "The package does not contain the Alarm Clock extension bundle."
+msgstr "В пакете отсутствует комплект расширения Alarm Clock."
+
+#: scripts/update-user-installation.py:169
+msgid "The packaged extension does not have the expected ID."
+msgstr "Идентификатор расширения в пакете не совпадает с ожидаемым."
+
+#: scripts/update-user-installation.py:213
+#, python-brace-format
+msgid "Alarm Clock was updated. Previous build: {candidate}"
+msgstr "Приложение обновлено. Предыдущая сборка: {candidate}"
+
+#: scripts/update-user-installation.py:219
+#, python-brace-format
+msgid "Previous copy of the extension: {tray_candidate}"
+msgstr "Предыдущая копия расширения: {tray_candidate}"
+
+#: scripts/update-user-installation.py:220
+#, python-brace-format
+msgid ""
+"The extension is installed in {extension}. GNOME will load these files at "
+"the next login."
+msgstr "Расширение установлено в {extension}. GNOME загрузит эти файлы при следующем входе."
+
+#: scripts/update-user-installation.py:223
+#, python-brace-format
+msgid "The installed extension already matches the package: {extension}"
+msgstr "Расширение уже совпадает с пакетом: {extension}"
+
+#: scripts/update-user-installation.py:233
+#, python-brace-format
+msgid "Run the updater as the owner of the existing installation at {prefix}."
+msgstr "Запустите обновление под владельцем существующей установки {prefix}."
+
+#: scripts/update-user-installation.py:242
+msgid "An Alarm Clock update is already in progress."
+msgstr "Обновление Alarm Clock уже выполняется."
+
+#: scripts/update-user-installation.py:253
+#, python-brace-format
+msgid "The Alarm Clock update was interrupted. {error}"
+msgstr "Обновление Alarm Clock прервано. {error}"
+
+#: data/io.github.alarm-clock-applet.gschema.xml:12
+msgid "Application theme"
+msgstr "Тема приложения"
+
+#: data/io.github.alarm-clock-applet.gschema.xml:26
+msgid "Snapshots of current timer runs"
+msgstr "Снимки текущих запусков таймеров"
+
+#: data/io.github.alarm-clock-applet.gschema.xml:30
+msgid "Stopwatches and their state"
+msgstr "Секундомеры и их состояние"
+
+#: data/io.github.alarm-clock-applet.gschema.xml:53
+msgid "Start of the current countdown as a Unix timestamp in seconds"
+msgstr "Время начала текущего отсчёта в секундах Unix"
+
+#: data/io.github.alarm-clock-applet.gschema.xml:77
+msgid "Sound and launch flags and the application ID"
+msgstr "Флаги звука и запуска, идентификатор приложения"
+
+#: data/io.github.alarm-clock-applet.gschema.xml:81
+msgid "Mute flag for the Done button sound and the selected file URI"
+msgstr "Флаг отключения звука кнопки «Готово» и URI выбранного файла"
+
+#: data/io.github.alarm-clock-applet.gschema.xml:85
+msgid "Time zone used to calculate the current deadline"
+msgstr "Часовой пояс, по которому рассчитан текущий срок"
+
+#: data/io.github.alarm-clock-applet.gschema.xml:89
+msgid "Calendar dates and scheduled times of delivered alarms"
+msgstr "Доставленные сочетания календарной даты и времени расписания"
+
+#: data/io.github.alarm-clock-applet.gschema.xml:93
+msgid "Last deadline, open event, and deferred signal flag"
+msgstr "Последний срок, открытое событие и признак отложенного сигнала"

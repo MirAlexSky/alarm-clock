@@ -57,7 +57,7 @@ static gchar *autostart_exec(void)
     if(!executable)
         return g_strdup(PACKAGE " --hidden");
 
-    /* Экранирование аргумента Exec для формата Desktop Entry. */
+    /* Escape the Exec argument for the Desktop Entry format. */
     GString *command = g_string_new("\"");
     for(const gchar *p = executable; *p; p++) {
         if(strchr("\"\\`$", *p))
@@ -162,10 +162,10 @@ void prefs_language_init(void)
     if(g_str_equal(language, "system"))
         return;
 
-    /* В локали C gettext игнорирует LANGUAGE. Остальные категории берём из сеанса. */
+    /* gettext ignores LANGUAGE in the C locale. Keep the session's other locale categories. */
     if(g_strcmp0(setlocale(LC_MESSAGES, NULL), "C") == 0)
         setlocale(LC_MESSAGES, "C.UTF-8");
-    /* Кириллица в справке командной строки требует кодировки UTF-8 в локали C. */
+    /* Translated command-line help needs UTF-8 when LC_CTYPE is C. */
     if(g_strcmp0(setlocale(LC_CTYPE, NULL), "C") == 0)
         setlocale(LC_CTYPE, "C.UTF-8");
     g_setenv("LANGUAGE", language, TRUE);

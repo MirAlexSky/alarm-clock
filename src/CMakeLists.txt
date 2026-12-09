@@ -65,7 +65,7 @@ install(
     DESTINATION "bin"
 )
 
-# Ресурсы приложения
+# Application resources
 install(
     FILES
         "${CMAKE_SOURCE_DIR}/data/time-style.css"
@@ -76,7 +76,7 @@ install(
     DESTINATION "${CMAKE_INSTALL_DATAROOTDIR}/alarm-clock-applet/"
 )
 
-# Расширение для плавной анимации подписи в GNOME Shell 42
+# GNOME Shell 42 extension for smooth panel label animation
 install(DIRECTORY "${CMAKE_SOURCE_DIR}/data/gnome-shell/"
     DESTINATION "${CMAKE_INSTALL_DATAROOTDIR}/gnome-shell/extensions/"
 )
@@ -190,7 +190,7 @@ install(
             \"\$ENV{DESTDIR}${CMAKE_INSTALL_FULL_DATAROOTDIR}/glib-2.0/schemas/\"
             RESULT_VARIABLE schema_result)
         if(NOT schema_result STREQUAL \"0\")
-            message(FATAL_ERROR \"Не удалось скомпилировать схемы GSettings: \${schema_result}\")
+            message(FATAL_ERROR \"Could not compile GSettings schemas: \${schema_result}\")
         endif()"
 )
 

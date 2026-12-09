@@ -1,5 +1,5 @@
 /* SPDX-License-Identifier: GPL-2.0-or-later */
-/* Размеры из docs/design-system/tokens.json. rem сохраняет масштаб системного шрифта. */
+/* Sizes follow docs/design-system/tokens.json. rem units follow the system font scale. */
 
 .time-window, .time-dialog, .time-menu {
     color: @time_text;

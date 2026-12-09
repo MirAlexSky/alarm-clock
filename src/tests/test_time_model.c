@@ -194,10 +194,10 @@ static gint64 utc(gint month, gint day, gint hour, gint minute)
 
 static void calendar(void)
 {
-    /* В Париже при весеннем переводе 02:30 заменяется на первое доступное 03:00. */
+    /* In Paris, 02:30 becomes the first available time, 03:00, when clocks move forward. */
     gint64 two_thirty = 2 * 3600 + 30 * 60;
     g_assert_cmpint(time_next_alarm(two_thirty, 0, utc(3, 29, 0, 30)), ==, utc(3, 29, 1, 0));
-    /* Осенью 02:30 наступает дважды, но расписание даёт один срок на день. */
+    /* When clocks move back, 02:30 occurs twice and the alarm is scheduled once that day. */
     time_t first = time_next_alarm(two_thirty, 0, utc(10, 25, 0, 0));
     g_assert_true(first == utc(10, 25, 0, 30) || first == utc(10, 25, 1, 30));
     g_assert_cmpint(time_next_alarm(two_thirty, 0, first), ==, utc(10, 26, 1, 30));
@@ -252,7 +252,7 @@ static void calendar_rollback(void)
     g_autoptr(GSettings) alarm = seed_alarm(id, FALSE, seconds);
     g_settings_set_string(alarm, "clock-zone", "TZ=Europe/Paris");
 
-    /* После перевода часов ближайшая дата может быть раньше последнего сигнала. */
+    /* After a clock change, the next alarm date can precede the last delivered alarm. */
     g_settings_set(alarm, "clock-state", "(xxb)", (gint64)later, (gint64)0, FALSE);
     TimeModel *model = time_model_new(settings, count_event, NULL);
     g_assert_true(time_model_enable(model, id, TRUE));
@@ -260,7 +260,7 @@ static void calendar_rollback(void)
     g_assert_true(time_model_enable(model, id, FALSE));
     time_model_free(model);
 
-    /* Если дата совпадает, сигнал этого дня уже доставлен. */
+    /* If the date matches, the alarm for that day has already been delivered. */
     g_settings_set(alarm, "clock-state", "(xxb)", (gint64)next, (gint64)0, FALSE);
     g_settings_reset(alarm, "clock-deliveries");
     model = time_model_new(settings, count_event, NULL);
@@ -369,7 +369,7 @@ static void batch_expiry(void)
     g_assert_cmpint(older->snapshot.phase, ==, TIME_FINISHED);
     g_assert_cmpint(newer->snapshot.phase, ==, TIME_FINISHED);
     g_assert_cmpint(time_run_compare(older, newer), <, 0);
-    /* Без звука по умолчанию ошибку получает только тот, чей сигнал запрошен. */
+    /* With no default sound, only the run whose signal was requested gets an error. */
     g_assert_null(older->snapshot.event.error);
     g_assert_nonnull(newer->snapshot.event.error);
     g_assert_true(time_model_confirm_timer(model, older->snapshot.id));

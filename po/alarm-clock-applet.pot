@@ -109,7 +109,7 @@ msgstr ""
 msgid "Paused"
 msgstr ""
 
-#. Прежние подписи нужны расширению до его перезагрузки в GNOME.
+#. The extension needs the old labels until GNOME reloads it.
 #: src/alarm-applet.c:432
 msgid "Running timers"
 msgstr ""
@@ -742,23 +742,23 @@ msgstr ""
 msgid "General application preferences"
 msgstr ""
 
-#: src/time-window.c:1936
+#: src/time-window.c:1980
 msgid "Theme"
 msgstr ""
 
-#: src/time-window.c:1942
+#: src/time-window.c:1986
 msgid "System"
 msgstr ""
 
-#: src/time-window.c:1943
+#: src/time-window.c:1987
 msgid "Light"
 msgstr ""
 
-#: src/time-window.c:1944
+#: src/time-window.c:1988
 msgid "Dark"
 msgstr ""
 
-#: src/time-window.c:1945
+#: src/time-window.c:1989
 msgid "High contrast"
 msgstr ""
 
@@ -772,6 +772,10 @@ msgstr ""
 
 #: src/time-window.c:1949
 msgid "System language"
+msgstr ""
+
+#: src/time-window.c:1951
+msgid "Russian"
 msgstr ""
 
 #: src/time-window.c:1807
@@ -827,4 +831,238 @@ msgstr ""
 #: src/time-window.c:1940
 msgid ""
 "The switch controls the schedule. A one-time alarm turns off after it fires."
+msgstr ""
+
+#: scripts/update-user-installation.py:55
+#, python-brace-format
+msgid "Could not identify the Alarm Clock process: {reply}"
+msgstr ""
+
+#: scripts/update-user-installation.py:61
+msgid "Alarm Clock is running from another installation directory."
+msgstr ""
+
+#: scripts/update-user-installation.py:74
+msgid "Alarm Clock did not exit after the quit command."
+msgstr ""
+
+#: scripts/update-user-installation.py:98
+#, python-brace-format
+msgid "The new build did not start. Log: {log}"
+msgstr ""
+
+#: scripts/update-user-installation.py:125
+msgid "The package does not contain compiled GSettings schemas."
+msgstr ""
+
+#: scripts/update-user-installation.py:153
+msgid "GNOME did not save the extension setting."
+msgstr ""
+
+#: scripts/update-user-installation.py:157
+#, python-brace-format
+msgid "The extension is installed. Enable it in the Extensions app. {error}"
+msgstr ""
+
+#: scripts/update-user-installation.py:166
+msgid "The package does not contain the Alarm Clock extension bundle."
+msgstr ""
+
+#: scripts/update-user-installation.py:169
+msgid "The packaged extension does not have the expected ID."
+msgstr ""
+
+#: scripts/update-user-installation.py:213
+#, python-brace-format
+msgid "Alarm Clock was updated. Previous build: {candidate}"
+msgstr ""
+
+#: scripts/update-user-installation.py:219
+#, python-brace-format
+msgid "Previous copy of the extension: {tray_candidate}"
+msgstr ""
+
+#: scripts/update-user-installation.py:220
+#, python-brace-format
+msgid ""
+"The extension is installed in {extension}. GNOME will load these files at "
+"the next login."
+msgstr ""
+
+#: scripts/update-user-installation.py:223
+#, python-brace-format
+msgid "The installed extension already matches the package: {extension}"
+msgstr ""
+
+#: scripts/update-user-installation.py:233
+#, python-brace-format
+msgid "Run the updater as the owner of the existing installation at {prefix}."
+msgstr ""
+
+#: scripts/update-user-installation.py:242
+msgid "An Alarm Clock update is already in progress."
+msgstr ""
+
+#: scripts/update-user-installation.py:253
+#, python-brace-format
+msgid "The Alarm Clock update was interrupted. {error}"
+msgstr ""
+
+#: data/io.github.alarm-clock-applet.gschema.xml:12
+msgid "Application theme"
+msgstr ""
+
+#: data/io.github.alarm-clock-applet.gschema.xml:16
+msgid "Show countdown label"
+msgstr ""
+
+#: data/io.github.alarm-clock-applet.gschema.xml:17
+msgid ""
+"Whether to show a label on the right side of the icon with the time "
+"remaining to the next alarm."
+msgstr ""
+
+#: data/io.github.alarm-clock-applet.gschema.xml:21
+msgid "List of alarm IDs that exist"
+msgstr ""
+
+#: data/io.github.alarm-clock-applet.gschema.xml:22
+msgid ""
+"Contains a list of all the alarms that are currently stored in GSettings"
+msgstr ""
+
+#: data/io.github.alarm-clock-applet.gschema.xml:26
+msgid "Snapshots of current timer runs"
+msgstr ""
+
+#: data/io.github.alarm-clock-applet.gschema.xml:30
+msgid "Stopwatches and their state"
+msgstr ""
+
+#: data/io.github.alarm-clock-applet.gschema.xml:34
+msgid "Migrated from GConf"
+msgstr ""
+
+#: data/io.github.alarm-clock-applet.gschema.xml:35
+msgid "Whether a migration from GConf has been attempted."
+msgstr ""
+
+#: data/io.github.alarm-clock-applet.gschema.xml:43
+msgid "Alarm Type"
+msgstr ""
+
+#: data/io.github.alarm-clock-applet.gschema.xml:44
+msgid ""
+"The type of the alarm. Either \"clock\" for an alarm at a specific time of "
+"day, or \"timer\" for an alarm after a specified period of time."
+msgstr ""
+
+#: data/io.github.alarm-clock-applet.gschema.xml:48
+msgid "Alarm Timestamp"
+msgstr ""
+
+#: data/io.github.alarm-clock-applet.gschema.xml:49
+msgid ""
+"The UNIX timestamp for the alarm. Must be set before the alarm is activated."
+msgstr ""
+
+#: data/io.github.alarm-clock-applet.gschema.xml:53
+msgid "Start of the current countdown as a Unix timestamp in seconds"
+msgstr ""
+
+#: data/io.github.alarm-clock-applet.gschema.xml:57
+msgid "Alarm Time"
+msgstr ""
+
+#: data/io.github.alarm-clock-applet.gschema.xml:58
+msgid ""
+"The time for the alarm. Should be in GMT for \"clock\" alarms or length in "
+"seconds for \"timer\" alarms."
+msgstr ""
+
+#: data/io.github.alarm-clock-applet.gschema.xml:61
+msgctxt "message"
+msgid "'Alarm!'"
+msgstr ""
+
+#: data/io.github.alarm-clock-applet.gschema.xml:62
+msgid "Alarm Message"
+msgstr ""
+
+#: data/io.github.alarm-clock-applet.gschema.xml:63
+msgid "A short message which describes the alarm."
+msgstr ""
+
+#: data/io.github.alarm-clock-applet.gschema.xml:67
+msgid "Alarm Running State"
+msgstr ""
+
+#: data/io.github.alarm-clock-applet.gschema.xml:68
+msgid "Indicates whether the alarm has started."
+msgstr ""
+
+#: data/io.github.alarm-clock-applet.gschema.xml:72
+msgid "Alarm Repeat"
+msgstr ""
+
+#: data/io.github.alarm-clock-applet.gschema.xml:73
+msgid ""
+"A list of days when the alarm should be repeated. This setting is only "
+"applicable for \"clock\" alarms."
+msgstr ""
+
+#: data/io.github.alarm-clock-applet.gschema.xml:77
+msgid "Sound and launch flags and the application ID"
+msgstr ""
+
+#: data/io.github.alarm-clock-applet.gschema.xml:81
+msgid "Mute flag for the Done button sound and the selected file URI"
+msgstr ""
+
+#: data/io.github.alarm-clock-applet.gschema.xml:85
+msgid "Time zone used to calculate the current deadline"
+msgstr ""
+
+#: data/io.github.alarm-clock-applet.gschema.xml:89
+msgid "Calendar dates and scheduled times of delivered alarms"
+msgstr ""
+
+#: data/io.github.alarm-clock-applet.gschema.xml:93
+msgid "Last deadline, open event, and deferred signal flag"
+msgstr ""
+
+#: data/io.github.alarm-clock-applet.gschema.xml:97
+msgid "Notification Type"
+msgstr ""
+
+#: data/io.github.alarm-clock-applet.gschema.xml:98
+msgid ""
+"The type of notification to use when the alarm goes off. This can be one of "
+"the following: \"sound\" to play a sound (specified in the \"sound_file\" "
+"property.) \"command\" to run a command (specified in the \"command\" "
+"property.)"
+msgstr ""
+
+#: data/io.github.alarm-clock-applet.gschema.xml:102
+msgid "Sound File"
+msgstr ""
+
+#: data/io.github.alarm-clock-applet.gschema.xml:103
+msgid "The sound file to play for the \"sound\" notification type."
+msgstr ""
+
+#: data/io.github.alarm-clock-applet.gschema.xml:107
+msgid "Repeat Sound"
+msgstr ""
+
+#: data/io.github.alarm-clock-applet.gschema.xml:108
+msgid "Whether to repeat the alarm sound."
+msgstr ""
+
+#: data/io.github.alarm-clock-applet.gschema.xml:112
+msgid "Command"
+msgstr ""
+
+#: data/io.github.alarm-clock-applet.gschema.xml:113
+msgid "The command to run for the \"command\" notification type."
 msgstr ""

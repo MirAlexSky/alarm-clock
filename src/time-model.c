@@ -127,7 +127,7 @@ static void copy_settings(TimeEntry *target, const TimeEntry *source)
     };
 }
 
-/* Для календаря строим дату в местной зоне, в том числе в день перехода DST. */
+/* Construct the calendar date in the local time zone, including DST transition days. */
 static time_t alarm_on_day(GTimeZone *zone, GDateTime *day, gint64 seconds)
 {
     g_autoptr(GDateTime) local = g_date_time_new(zone,
@@ -176,7 +176,7 @@ static guint calendar_day(GTimeZone *zone, time_t at)
 
 static guint64 delivery_key(const TimeEntry *entry, GTimeZone *zone, time_t at)
 {
-    /* Дата и время расписания различают два сигнала в один календарный день. */
+    /* The date and scheduled time distinguish two alarms on the same calendar day. */
     guint day = calendar_day(zone, at);
     return day ? (guint64)day * 86400 + entry->seconds : 0;
 }
@@ -1102,7 +1102,7 @@ gboolean time_model_has_events(TimeModel *model)
     return FALSE;
 }
 
-/* Возвращает время с первого неподтверждённого завершения или −1. */
+/* Return the time elapsed since the first unacknowledged expiry, or -1. */
 gint64 time_model_timer_overdue(TimeModel *model)
 {
     gint64 overdue = -1;
@@ -1113,7 +1113,7 @@ gint64 time_model_timer_overdue(TimeModel *model)
     return overdue;
 }
 
-/* Ручная правка часов меняет календарь, но не сроки на CLOCK_BOOTTIME. */
+/* Changing the wall clock changes calendar times. CLOCK_BOOTTIME deadlines are unaffected. */
 static gboolean calendar_changed(TimeModel *model, gint64 wall, gint64 boot)
 {
     if (model->last_wall && wall / SECOND == model->last_wall / SECOND &&
@@ -1155,7 +1155,7 @@ void time_model_tick(TimeModel *model)
     if (latest) {
         write_runs(model);
         g_settings_sync();
-        /* Замена сигнала сохраняет время истечения и ожидание подтверждения. */
+        /* Replacing the signal preserves the expiry time and pending acknowledgement. */
         for (GList *item = model->runs; item; item = item->next) {
             TimeRun *run = item->data;
             event_stop_sound(&run->snapshot.event);

@@ -98,7 +98,7 @@ static void init_sounds(AlarmApplet *applet)
     const gchar *timer_uri = blip ? blip->data : alarm_uri;
     const gchar *done_uri = standard ? standard->data : classic_blip ? classic_blip->data : timer_uri;
 
-    /* Прежняя форма сохраняла URI встроенного сигнала даже при выборе по умолчанию. */
+    /* The old form stored the bundled sound URI even when the default was selected. */
     g_autoptr(GFile) chime_file = soft_chime ? g_file_new_for_uri(soft_chime->data) : NULL;
     g_autoptr(GFile) directory = chime_file ? g_file_get_parent(chime_file) : NULL;
     g_autoptr(GFile) legacy_file = directory ? g_file_get_child(directory, "time-signal.wav") : NULL;
@@ -206,7 +206,7 @@ static gboolean window_background(AlarmApplet *applet)
     if(gtk_window_is_active(window))
         return FALSE;
 
-    /* Модальная форма считается частью активного окна. */
+    /* A modal form counts as part of the active window. */
     g_autoptr(GList) windows = gtk_window_list_toplevels();
     for(const GList *item = windows; item; item = item->next) {
         GtkWindow *active = item->data;
@@ -356,7 +356,7 @@ static void action_quit(GSimpleAction *action, GVariant *parameter, gpointer dat
     for(GList *item = windows; item; item = item->next)
         g_object_ref(item->data);
 
-    /* Сначала даём вложенным циклам диалогов вернуться в основной цикл. */
+    /* Let the nested dialog loops return to the main loop first. */
     for(GList *item = windows; item; item = item->next) {
         if(GTK_IS_DIALOG(item->data) && gtk_widget_get_visible(item->data))
             gtk_dialog_response(GTK_DIALOG(item->data), GTK_RESPONSE_CANCEL);
@@ -460,7 +460,7 @@ static GVariant *tray_timers(TimeModel *model)
                               entry->name && *entry->name ? entry->name : _("Untitled"),
                               _(statuses[timer->group]), digits, timer->group == TRAY_SOUNDING);
     }
-    /* Прежние подписи нужны расширению до его перезагрузки в GNOME. */
+    /* The extension needs the old labels until GNOME reloads it. */
     return g_variant_new("(sss" TRAY_TIMER_ARRAY ")", _("Running timers"), _("No running timers"),
                          _("Open timers"), &rows);
 }
@@ -479,7 +479,7 @@ static void status_method_call(GDBusConnection *connection, const gchar *sender,
         gint64 started_at;
         g_variant_get(parameters, "(ux)", &id, &started_at);
         const TimeRun *run = time_model_run(applet->model, id);
-        /* Выбор устаревшей строки открывает список запусков. */
+        /* Selecting the legacy row opens the list of timer runs. */
         time_window_open_event(applet->window, TIME_TIMER,
                                run && run->snapshot.started_at == started_at ? id : G_MAXUINT);
         g_dbus_method_invocation_return_value(invocation, NULL);

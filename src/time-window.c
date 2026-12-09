@@ -258,7 +258,7 @@ static void scroll_widget(GtkWidget *target, GtkWidget *content, GtkAdjustment *
     if (!gtk_widget_translate_coordinates(target, content, 0, 0, NULL, &top))
         return;
 
-    /* Координаты потомка отсчитываются от содержимого внутри его поля. */
+    /* Child coordinates start at the content inside its margin. */
     top += gtk_widget_get_margin_top(content);
     gint height = gtk_widget_get_allocated_height(target);
     gdouble visible = gtk_adjustment_get_page_size(adjustment) - covered;
@@ -305,7 +305,7 @@ static void focus_changed(GtkWindow *widget G_GNUC_UNUSED, GtkWidget *focus, gpo
     TimeWindow *window = data;
     if (GTK_IS_MENU_BUTTON(focus)) {
         g_autoptr(GdkEvent) event = gtk_get_current_event();
-        /* Нажатие мышью и возврат по Escape сохраняют положение списка. */
+        /* Mouse clicks and returning with Escape preserve the list's scroll position. */
         window->scroll_to_menu_focus = event &&
             (event->type == GDK_KEY_PRESS || event->type == GDK_KEY_RELEASE) &&
             event->key.keyval != GDK_KEY_Escape;
@@ -386,7 +386,7 @@ static void edit(TimeWindow *window, TimeKind kind, const TimeEntry *entry)
 
     Page page = kind == TIME_TIMER ? SAVED : kind == TIME_ALARM ? ALARMS : WATCHES;
     TimeView *view = g_hash_table_lookup(window->pages[page].views, GUINT_TO_POINTER(id));
-    /* Для прокрутки нужны координаты новой строки после раскладки. */
+    /* Scrolling needs the new row's coordinates after layout. */
     if (view)
         g_signal_connect(view->widget, "size-allocate", G_CALLBACK(reveal_created), view);
 }
@@ -597,7 +597,7 @@ static GtkWidget *menu_item(TimeView *view, GtkWidget *list, const gchar *text,
 static GtkWidget *more_menu(TimeView *view)
 {
     GtkWidget *widget = gtk_menu_button_new();
-    /* При закрытии меню GTK вернёт фокус этой кнопке. */
+    /* GTK returns focus to this button when the menu closes. */
     gtk_widget_set_focus_on_click(widget, TRUE);
     GtkWidget *symbol = gtk_label_new("⋯");
     gtk_container_add(GTK_CONTAINER(widget), symbol);
@@ -664,7 +664,7 @@ static gboolean switch_released(GtkWidget *area, GdkEventButton *event, gpointer
         event->y < 0 || event->y >= gtk_widget_get_allocated_height(area))
         return GDK_EVENT_PROPAGATE;
 
-    /* При нажатии на дорожку сам GtkSwitch сохраняет нативное управление. */
+    /* GtkSwitch handles clicks on the track natively. */
     GtkSwitch *toggle = GTK_SWITCH(view->toggle);
     gtk_widget_grab_focus(view->toggle);
     gtk_switch_set_active(toggle, !gtk_switch_get_active(toggle));
@@ -857,7 +857,7 @@ static gdouble smooth_progress(gdouble progress)
 
 static gdouble ease_progress(gdouble progress, gdouble second_x)
 {
-    /* Параметр кривой cubic-bezier(0.42, 0, second_x, 1) для заданного времени. */
+    /* Solve for the parameter of cubic-bezier(0.42, 0, second_x, 1) at this time. */
     if (progress <= 0 || progress >= 1)
         return CLAMP(progress, 0.0, 1.0);
     gdouble lower = 0, upper = 1;
@@ -927,7 +927,7 @@ static gboolean draw_done_button(GtkWidget *button, cairo_t *cr, gpointer data)
     TimeView *view = data;
     if (!view->button_x && !view->button_y)
         return FALSE;
-    /* Сдвигается отрисовка, область нажатия нативной кнопки остаётся на месте. */
+    /* Offset the drawing while keeping the native button's hit area fixed. */
     cairo_translate(cr, view->button_x, view->button_y);
     GTK_WIDGET_GET_CLASS(button)->draw(button, cr);
     if (view->button_x)
@@ -987,7 +987,7 @@ static gboolean advance_card_motion(GtkWidget *card, GdkFrameClock *clock, gpoin
         gdouble level = 0;
         if (phase < HALO_RISE_MS)
             level = ease_progress(phase / HALO_RISE_MS, 1.0);
-        /* Пик держится до отрисовки первого смещения, даже при пропуске кадра. */
+        /* Hold the peak until the first offset is drawn, even if a frame is skipped. */
         else if (vibrating && view->painted_vibration_start != view->vibration_start)
             level = 1;
         else if (phase < HALO_END_MS)
@@ -1161,7 +1161,7 @@ static TimeView *ensure_view(TimeWindow *window, Page page, guint id, guint inde
     TimePage *details = &window->pages[page];
     TimeView *view = g_hash_table_lookup(details->views, GUINT_TO_POINTER(id));
     if (view && view->done_source) {
-        /* Повторный запуск сохранённого таймера может сразу получить тот же id. */
+        /* Restarting a saved timer can immediately reuse the same ID. */
         gtk_widget_destroy(gtk_widget_get_parent(view->widget));
         g_hash_table_remove(details->views, GUINT_TO_POINTER(id));
         view = NULL;
@@ -1335,7 +1335,7 @@ static gchar *schedule(guint days)
         return g_strdup(_("Every day"));
     GString *text = g_string_new(NULL);
     guint first_day = local_first_weekday();
-    /* 1 января 2023 года было воскресеньем, как нулевой день в маске повтора. */
+    /* January 1, 2023 was a Sunday, which is day zero in the repeat mask. */
     for (guint i = 0; i < 7; i++) {
         guint day = (first_day + i) % 7;
         if (!(days & (1u << day)))
@@ -1604,7 +1604,7 @@ static gboolean position_list_overlay(GtkOverlay *overlay G_GNUC_UNUSED, GtkWidg
     gint content_height = gtk_widget_get_allocated_height(page->content) +
         gtk_widget_get_margin_top(page->content) + gtk_widget_get_margin_bottom(page->content);
 
-    /* Панель следует за коротким списком и упирается в низ видимой области. */
+    /* The footer follows a short list and stops at the bottom of the viewport. */
     gint top = MIN(content_height, MAX(0, height - footer_height));
     if (widget == page->fade) {
         gint fade_height;
@@ -1684,7 +1684,7 @@ static void init_page(TimeWindow *window, Page id, const gchar *empty, const gch
             if (id == RUNS)
                 g_signal_connect(page->scroll_content, "draw", G_CALLBACK(draw_card_halos), page);
         }
-        /* Вертикальной прокруткой при смене фокуса управляет follow_focus. */
+        /* follow_focus handles vertical scrolling when focus changes. */
         GtkWidget *viewport = gtk_bin_get_child(GTK_BIN(page->scroll));
         gtk_container_set_focus_vadjustment(GTK_CONTAINER(viewport), NULL);
         gtk_stack_add_named(GTK_STACK(window->stack), page->body,
@@ -1715,7 +1715,7 @@ static void init_page(TimeWindow *window, Page id, const gchar *empty, const gch
         margins(page->hint, 4, 0);
         conditional(page->hint);
         if (id == ALARMS) {
-            /* В широком окне подсказка занимает одну строку без запаса по высоте. */
+            /* In a wide window, the hint uses one line without reserving extra height. */
             gtk_label_set_max_width_chars(GTK_LABEL(page->hint), -1);
             pack(section, page->hint, FALSE);
         }
@@ -1819,7 +1819,7 @@ static void apply_size(TimeWindow *window, gint width)
 
 static gboolean size_changed(GtkWidget *widget, GdkEventConfigure *event, gpointer data)
 {
-    /* В Wayland всплывающее меню тоже присылает событие со своим размером. */
+    /* On Wayland, the popup menu also sends a configure event with its own size. */
     if (event->window != gtk_widget_get_window(widget))
         return FALSE;
 
@@ -1845,7 +1845,7 @@ static void body_allocated(GtkWidget *widget G_GNUC_UNUSED, GtkAllocation *alloc
 {
     TimeWindow *window = data;
     window->width = allocation->width;
-    /* Меняем раскладку после завершения текущего распределения размеров. */
+    /* Change the layout after the current size allocation completes. */
     if (window->layout_width != window->width && !window->resize_source)
         window->resize_source = g_idle_add_full(G_PRIORITY_HIGH_IDLE, update_layout, window, NULL);
 }
@@ -1948,7 +1948,7 @@ static void language_preference(GtkWidget *parent, SettingsControls *controls)
     set_description(choice, help);
     gtk_combo_box_text_append(GTK_COMBO_BOX_TEXT(choice), "system", _("System language"));
     gtk_combo_box_text_append(GTK_COMBO_BOX_TEXT(choice), "en", "English");
-    gtk_combo_box_text_append(GTK_COMBO_BOX_TEXT(choice), "ru", "Русский");
+    gtk_combo_box_text_append(GTK_COMBO_BOX_TEXT(choice), "ru", _("Russian"));
     g_autofree gchar *language = prefs_language_get();
     gtk_combo_box_set_active_id(GTK_COMBO_BOX(choice), language);
     pack(parent, caption, FALSE);
@@ -2143,7 +2143,7 @@ TimeWindow *time_window_new(AlarmApplet *applet, TimeModel *model)
     pack(root, window->message, FALSE);
     conditional(window->message);
     window->stack = gtk_stack_new();
-    /* Минимальную ширину стека задаёт открытая вкладка. */
+    /* The active tab sets the stack's minimum width. */
     gtk_stack_set_hhomogeneous(GTK_STACK(window->stack), FALSE);
     pack(root, window->stack, TRUE);
     init_page(window, RUNS, _("No active countdowns"),

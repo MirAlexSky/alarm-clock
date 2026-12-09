@@ -17,7 +17,7 @@ typedef struct {
 } TimeColor;
 
 static const TimeColor colors[] = {
-    /* Цвета из docs/design-system/tokens.json, в порядке light, dark, contrast. */
+    /* Colors from docs/design-system/tokens.json, in light, dark, and contrast order. */
     { "canvas",         { "#F4F6F6",   "#1C2026",   "#000000"   } },
     { "surface",        { "#FFFFFF",   "#252A32",   "#000000"   } },
     { "subtle",         { "#EBEDF0",   "#313843",   "#171717"   } },
@@ -152,7 +152,7 @@ static void apply_palette(GSettings *settings)
     for(guint i = 0; i < G_N_ELEMENTS(colors); i++) {
         const gchar *color = colors[i].colors[palette];
         if(strlen(color) == 9) {
-            /* GTK 3 принимает альфа-канал в rgba(), а токены используют #RRGGBBAA. */
+            /* Convert the #RRGGBBAA token to rgba() for GTK 3. */
             guint32 rgba = (guint32)g_ascii_strtoull(color + 1, NULL, 16);
             gchar opacity[G_ASCII_DTOSTR_BUF_SIZE];
             g_ascii_dtostr(opacity, sizeof(opacity), (rgba & 0xff) / 255.0);

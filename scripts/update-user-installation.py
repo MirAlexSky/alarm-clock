@@ -5,6 +5,7 @@ from ast import literal_eval
 import ctypes
 import errno
 import fcntl
+import gettext
 import json
 import os
 from pathlib import Path
@@ -23,6 +24,11 @@ TRAY_ROOT = Path("gnome-shell/extensions")
 SCHEMAS = Path("share/glib-2.0/schemas")
 BINARY = Path("bin/alarm-clock-applet")
 SOURCE = Path(__file__).resolve().parent.parent
+INSTALL_PREFIX = Path.home() / ".local" / "opt" / "alarm-clock-applet"
+
+gettext.bindtextdomain("alarm-clock-applet", str(INSTALL_PREFIX / "share" / "locale"))
+gettext.textdomain("alarm-clock-applet")
+_ = gettext.gettext
 
 
 def output(*command):
@@ -46,13 +52,13 @@ def app_pid():
         raise
     match = re.fullmatch(r"\(uint32 (\d+),\)", reply)
     if not match:
-        raise RuntimeError(f"Не удалось определить процесс Alarm Clock: {reply}")
+        raise RuntimeError(_("Could not identify the Alarm Clock process: {reply}").format(reply=reply))
     return int(match[1])
 
 
 def assert_installed_process(pid, prefix):
     if not Path(f"/proc/{pid}/exe").samefile(prefix / BINARY):
-        raise RuntimeError("Запущен Alarm Clock из другого каталога.")
+        raise RuntimeError(_("Alarm Clock is running from another installation directory."))
 
 
 def stop_app(prefix):
@@ -61,11 +67,11 @@ def stop_app(prefix):
         return
     assert_installed_process(pid, prefix)
     app_call("org.gtk.Actions.Activate", "quit", "[]", "{}")
-    for _ in range(50):
+    for _attempt in range(50):
         if app_pid() is None:
             return
         time.sleep(0.1)
-    raise RuntimeError("Alarm Clock не завершился после команды выхода.")
+    raise RuntimeError(_("Alarm Clock did not exit after the quit command."))
 
 
 def start_app(prefix, log, verify=True):
@@ -77,7 +83,7 @@ def start_app(prefix, log, verify=True):
                                  start_new_session=True)
     if not verify:
         return
-    for _ in range(50):
+    for _attempt in range(50):
         if child.poll() is not None:
             break
         if app_pid() == child.pid:
@@ -89,7 +95,7 @@ def start_app(prefix, log, verify=True):
             else:
                 return
         time.sleep(0.1)
-    raise RuntimeError(f"Новая сборка не запустилась. Журнал: {log}")
+    raise RuntimeError(_("The new build did not start. Log: {log}").format(log=log))
 
 
 def exchange(left, right):
@@ -116,7 +122,7 @@ def build_package(work, prefix):
                    env=dict(os.environ, DESTDIR=str(stage)))
     package = stage / prefix.relative_to(prefix.anchor)
     if not (package / SCHEMAS / "gschemas.compiled").is_file():
-        raise RuntimeError("В пакете отсутствуют скомпилированные схемы GSettings.")
+        raise RuntimeError(_("The package does not contain compiled GSettings schemas."))
     return package
 
 
@@ -144,11 +150,12 @@ def enable_new_extension(metadata):
                         json.dumps([*enabled, TRAY_ID])], check=True, timeout=5)
         enabled = literal_eval(re.sub(r"^@as ", "", output(*settings, "enabled-extensions")))
         if TRAY_ID not in enabled:
-            raise RuntimeError("GNOME не сохранил настройку расширения.")
+            raise RuntimeError(_("GNOME did not save the extension setting."))
     except (OSError, subprocess.SubprocessError, ValueError, SyntaxError, RuntimeError) as error:
         if isinstance(error, subprocess.CalledProcessError) and error.stderr:
             print(error.stderr.strip(), file=sys.stderr)
-        print(f"Расширение установлено. Включите его в приложении «Расширения». {error}", file=sys.stderr)
+        print(_("The extension is installed. Enable it in the Extensions app. {error}").format(error=error),
+              file=sys.stderr)
 
 
 def deploy(package, prefix, data_home):
@@ -156,10 +163,10 @@ def deploy(package, prefix, data_home):
     bundle_files = extension_files(bundle)
     required = {Path("metadata.json"), Path("extension.js"), Path("stylesheet.css")}
     if not required.issubset(bundle_files):
-        raise RuntimeError("В пакете отсутствует комплект расширения Alarm Clock.")
+        raise RuntimeError(_("The package does not contain the Alarm Clock extension bundle."))
     metadata = json.loads(bundle_files[Path("metadata.json")])
     if metadata.get("uuid") != TRAY_ID:
-        raise RuntimeError("Идентификатор расширения в пакете не совпадает с ожидаемым.")
+        raise RuntimeError(_("The packaged extension does not have the expected ID."))
     extension = data_home / TRAY_ROOT / TRAY_ID
     existed = os.path.lexists(extension)
     update_extension = extension.is_symlink() or bundle_files != extension_files(extension)
@@ -203,26 +210,28 @@ def deploy(package, prefix, data_home):
             start_app(prefix, log, verify=False)
         raise
 
-    print(f"Приложение обновлено. Предыдущая сборка: {candidate}")
+    print(_("Alarm Clock was updated. Previous build: {candidate}").format(candidate=candidate))
     if update_extension:
         if not existed:
             tray_backup.rmdir()
             enable_new_extension(metadata)
         else:
-            print(f"Предыдущая копия расширения: {tray_candidate}")
-        print(f"Расширение установлено в {extension}. GNOME загрузит эти файлы при следующем входе.")
+            print(_("Previous copy of the extension: {tray_candidate}").format(tray_candidate=tray_candidate))
+        print(_("The extension is installed in {extension}. GNOME will load these files at the next login.")
+              .format(extension=extension))
     else:
-        print(f"Расширение уже совпадает с пакетом: {extension}")
+        print(_("The installed extension already matches the package: {extension}").format(extension=extension))
 
 
 def main():
     home = Path.home()
-    prefix = home / ".local" / "opt" / "alarm-clock-applet"
+    prefix = INSTALL_PREFIX
     data_home = Path(os.environ.get("XDG_DATA_HOME") or home / ".local" / "share")
     if not data_home.is_absolute():
         data_home = home / ".local" / "share"
     if os.geteuid() == 0 or prefix.is_symlink() or not (prefix / BINARY).is_file():
-        raise RuntimeError(f"Запустите обновление под владельцем существующей установки {prefix}.")
+        raise RuntimeError(_("Run the updater as the owner of the existing installation at {prefix}.")
+                           .format(prefix=prefix))
 
     with (prefix.parent / ".alarm-clock-applet-update.lock").open("a") as lock:
         try:
@@ -230,7 +239,7 @@ def main():
         except BlockingIOError as error:
             if error.errno != errno.EAGAIN:
                 raise
-            raise RuntimeError("Обновление Alarm Clock уже выполняется.") from error
+            raise RuntimeError(_("An Alarm Clock update is already in progress.")) from error
         with tempfile.TemporaryDirectory(prefix="alarm-clock-update.") as work:
             deploy(build_package(Path(work), prefix), prefix, data_home)
 
@@ -241,4 +250,4 @@ if __name__ == "__main__":
     except (OSError, subprocess.SubprocessError, RuntimeError, ValueError, KeyboardInterrupt) as error:
         if isinstance(error, subprocess.CalledProcessError) and error.stderr:
             print(error.stderr.strip(), file=sys.stderr)
-        sys.exit(f"Обновление Alarm Clock прервано. {error}")
+        sys.exit(_("The Alarm Clock update was interrupted. {error}").format(error=error))

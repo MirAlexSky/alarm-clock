@@ -9,7 +9,7 @@
         <choice value="contrast"/>
       </choices>
       <default>'system'</default>
-      <summary>Тема приложения</summary>
+      <summary>Application theme</summary>
     </key>
     <key name="show-label" type="b">
       <default>false</default>
@@ -23,11 +23,11 @@
     </key>
     <key name="timer-runs" type="aa{sv}">
       <default>[]</default>
-      <summary>Снимки текущих запусков таймеров</summary>
+      <summary>Snapshots of current timer runs</summary>
     </key>
     <key name="stopwatches" type="aa{sv}">
       <default>[]</default>
-      <summary>Секундомеры и их состояние</summary>
+      <summary>Stopwatches and their state</summary>
     </key>
     <key name="gconf-migrated" type="b">
       <default>false</default>
@@ -50,7 +50,7 @@
     </key>
     <key name="started-at" type="x">
       <default>0</default>
-      <summary>Время начала текущего отсчёта в секундах Unix</summary>
+      <summary>Start of the current countdown as a Unix timestamp in seconds</summary>
     </key>
     <key name="time" type="x">
       <default>0</default>
@@ -74,23 +74,23 @@
     </key>
     <key name="completion-actions" type="(bbs)">
       <default>(false, false, '')</default>
-      <summary>Флаги звука и запуска, идентификатор приложения</summary>
+      <summary>Sound and launch flags and the application ID</summary>
     </key>
     <key name="done-sound" type="(bs)">
       <default>(false, '')</default>
-      <summary>Флаг отключения звука кнопки «Готово» и URI выбранного файла</summary>
+      <summary>Mute flag for the Done button sound and the selected file URI</summary>
     </key>
     <key name="clock-zone" type="s">
       <default>''</default>
-      <summary>Часовой пояс, по которому рассчитан текущий срок</summary>
+      <summary>Time zone used to calculate the current deadline</summary>
     </key>
     <key name="clock-deliveries" type="at">
       <default>[]</default>
-      <summary>Доставленные сочетания календарной даты и времени расписания</summary>
+      <summary>Calendar dates and scheduled times of delivered alarms</summary>
     </key>
     <key name="clock-state" type="(xxb)">
       <default>(0, 0, false)</default>
-      <summary>Последний срок, открытое событие и признак отложенного сигнала</summary>
+      <summary>Last deadline, open event, and deferred signal flag</summary>
     </key>
     <key name="notify-type" enum="io.github.alarm-clock-applet.AlarmNotifyType">
       <default>'sound'</default>

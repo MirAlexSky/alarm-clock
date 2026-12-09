@@ -16,7 +16,7 @@
 guint local_first_weekday(void)
 {
 #ifdef __GLIBC__
-    /* glibc хранит первую дату недели как целое число YYYYMMDD. */
+    /* glibc stores the first date of the week as a YYYYMMDD integer. */
     const gchar *month_day = nl_langinfo(_NL_TIME_WEEK_1STDAY);
     const gchar *first = nl_langinfo(_NL_TIME_FIRST_WEEKDAY);
     guint32 reference = (guintptr) month_day;
