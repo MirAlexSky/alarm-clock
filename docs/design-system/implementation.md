@@ -1,0 +1,115 @@
+# GTK 3 implementation
+
+The main window and forms are in `src/time-window.c` and `src/time-form.c`.
+Styles load from `data/time-style.css`. The package installs 11 sizes of
+the current application icon and 72 tray animation PNGs in `hicolor`.
+
+The desktop app has three sections: timers, stopwatches, and alarms.
+The timers view uses one scroll area and shows its scrollbar on overflow.
+The saved timers list sits below the running cards. In timers and alarms,
+the scroll area uses the full available height. Reserve space for the Add
+bar after the last row. The bar follows a short list or pins to the bottom
+for a long list. It matches the visible list width. A gradient is pinned
+above the bar. A blank spacer of the same height scrolls after the last row
+so that the gradient lies entirely over the background at the bottom.
+Account for the bar and gradient when scrolling a focused item into view.
+The normal window's background follows the bottom corner radius. Use the
+[tokens](tokens.json) for visual values and the [screen contracts](patterns.md)
+for behavior. The palette selected in Settings immediately applies to the
+window, its controls, and application dialogs. Native file dialogs keep
+the system theme.
+
+The list, row buttons, and card buttons keep their positions when a ⋯ menu
+opens or dismisses with Escape or an outside click. This includes partially
+visible buttons at the edge of the list. Focus returns to ⋯. When focused
+through keyboard navigation, scroll the list if needed to show the focus
+outline.
+
+The width available to the main content determines the wide or compact
+layout. The main surface event allows layout selection before a width
+reduction. After GTK allocates sizes, refine the layout with the actual
+width. A newly selected tab uses the current window dimensions, including
+after maximizing and restoring. The visible tab determines the page
+stack's minimum width. Opening a menu on Wayland preserves the header and
+button layout selected before opening.
+
+Each timer run stores a snapshot and its own ID. A legacy snapshot ID also
+becomes its configuration ID. Resuming preserves the original start time
+and excludes the pause from elapsed time. Stopwatches have separate storage
+and stay out of D-Bus results. Relative intervals use Linux `CLOCK_BOOTTIME`,
+which includes suspend. Restarting the process within the same boot
+preserves the monotonic deadline. After reboot, restore remaining time
+using Unix time. Alarms follow the local calendar. A delivered event is
+separate from the future schedule. Store the time zone used to calculate
+the deadline. Recalculate the next occurrence after a time zone change
+even after an app restart. When the date moves backward, an acknowledged
+event from another calendar day does not affect the next occurrence.
+Persist delivered date and time combinations even if the date moved back
+while the app was closed. During repeat editing, the next alarm caption
+and saved deadline use the same prior-delivery check.
+
+Mouse wheel and vertical gestures over time inputs change only the
+pointed-at field. Scrolling up increments and down decrements. Clamp to the
+field range without carrying to adjacent digits. The rest of the form
+scrolls normally. With large text, scroll the entire form if an input
+cannot fit between the heading and action bar. After relayout, keep visible
+focus on the active control. Settings scrolls descriptions and fields
+while keeping Done available. The invisible area around a schedule switch
+expands its hit target to 36 × 36 logical px. A press starting in that area
+cancels if released outside it. The thumb retains native GTK horizontal
+dragging. Draw the outer focus outline around the track.
+
+The app reads `alarm-clock-applet/interface-language` from the user
+configuration directory before starting GTK. `system` uses the session
+environment. `en` and `ru` set the translation language, while calendar
+formats follow the session settings.
+
+Migration reads existing GSettings entries by their original IDs. Sound
+and launch flags are independent. Preserve both stored values and derive
+initial enablement from legacy `notify-type`. Reconstruct a running
+timer's snapshot using its old deadline. Store active runs separately from
+saved presets after migration. Background mode, bulk indicator commands,
+and the D-Bus name are preserved. Quit in the tray menu cancels open forms
+and ends the background process.
+Timer run snapshots include sound selections. An empty primary signal path
+means Blip for timers or Soft Signal for alarms. The old bundled
+`time-signal.wav` path also maps to the default. If Done sound is enabled and
+its path is empty, play Standard.
+Send a notification if the main window is hidden, minimized, or inactive.
+Supply the full installed app PNG path to the notification service,
+including for per-user installs. Server capabilities control the Open
+button. If notification delivery fails, the event remains in the app and
+the indicator state. Event frames from 16 × 16 through 64 × 64 are installed
+in `hicolor`. AppIndicator supplies the installed icon directory and updates
+the frame name every 50 ms. Panels may coalesce updates and display only
+some frames. The elapsed or countdown value uses the native AppIndicator
+text label.
+The Alarm Clock GNOME Shell 42 extension makes the label pulse in Ubuntu
+AppIndicators and adds a compact running timer section to its native menu.
+The per-user update command installs the matching extension under the GNOME
+Shell directory without changing whether it is enabled. New files load
+after signing out and back in.
+[Extension installation](../../README.md#timers-in-the-gnome-shell-42-panel)
+
+While the menu is open, the extension fetches a snapshot from the
+application, preserves focus while time updates, and shows a scrollable
+list. A click opens the card by run ID. If the run has disappeared, open
+Timers. The list has a separate D-Bus method. The `GetActiveTimers` contract
+stays intact.
+Panels that support text labels show a steady value when the extension is
+disabled or unavailable. With multiple unacknowledged timers, the label
+shows time since the earliest expiry. Acknowledging or snoozing the last
+expired timer restores the normal countdown label when enabled. Time since
+expiry is available independently of that setting. The non-StatusNotifier
+fallback icon and standard Plasma panel do not expose the Ayatana label
+extension.
+
+The build compiles translations from their PO files. To update the
+translation template, run `cmake --build build --target pot`.
+
+Run `ctest --output-on-failure` from the build directory. Model tests use a
+temporary schema and memory-backed settings.
+
+For manual verification, use the [acceptance scenarios](handoff.md#implementation-checks)
+with an isolated GSettings profile and session bus. See the
+[application README](../../README.md#build-and-install) for build commands.

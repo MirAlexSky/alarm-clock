@@ -1,21 +1,21 @@
-# Руководство сопровождающих Alarm Clock
+# Alarm Clock maintainer guide
 
-## Работа над приложением
+## Application development
 
-- В задачах по интерфейсу начните с `docs/design-system/README.md`, если он есть в рабочей копии. Для уточнения деталей сверяйтесь с локальными макетами `docs/ux/timer-ux-project.pdf` и спецификацией `docs/ux/timer-ux-spec.md`, когда они доступны.
-- Для обновления пользовательской установки в `~/.local/opt/alarm-clock-applet` используйте [команду из README](README.md#update-a-per-user-installation). Она обновляет приложение и пользовательскую копию расширения GNOME за один запуск.
-- Пишите основной README и исходные строки интерфейса на английском. Для каждой новой пользовательской строки добавляйте русский перевод и проверяйте обе локали.
+- Use the [Time design system](docs/design-system/README.md) as the source of truth for the interface. The [original UX specification](docs/ux/timer-ux-spec.md) provides background.
+- To update a per-user installation at `~/.local/opt/alarm-clock-applet`, use the [command in the README](README.md#update-a-per-user-installation). It updates the application and the per-user GNOME extension in one run.
+- Write source strings, comments, and project documentation in English. Keep Russian text in localization resources and localized pages. Add a Russian translation for each new user-facing string and verify it in both locales.
 
-## Публичный README на GitHub
+## Public README on GitHub
 
-- Пишите для новых пользователей Linux. В начале покажите иконку, краткое описание, снимок реального окна с демонстрационными данными и быстрые ссылки на сайт, установку, расширение GNOME и D-Bus API. Описывайте возможности через понятные сценарии использования.
-- Поддерживайте в актуальном состоянии команды для форка `MirAlexSky/alarm-clock`, первый сценарий запуска, инструкции по сборке, установке и обновлению, справку по GNOME и D-Bus. Сверяйте названия элементов интерфейса с приложением. Для выбора языка укажите путь к настройке и как применить изменение, без перечня языков.
-- Используйте эмодзи умеренно, рядом с понятным текстом. Сохраняйте якоря, на которые ведут ссылки с сайта и из документации. Проверяйте предпросмотр README на узком и широком экране, ссылки, изображения и якоря.
-- Направляйте желающих помочь в pull requests форка. Служебные сведения о структуре и публикации сайта храните в инструкциях для сопровождающих.
+- Write for new Linux users. Start with the app icon, a brief description, a screenshot of the running app with sample data, and quick links to the website, installation, the GNOME extension, and the D-Bus API. Describe features through familiar use cases.
+- Keep the fork's commands, first-run walkthrough, build and update instructions, and GNOME and D-Bus reference current. Verify interface labels against the app. Explain where to choose the interface language and how to apply the change without listing the supported languages.
+- Use emoji sparingly alongside descriptive text. Preserve section anchors linked from the site and other documentation. Preview the README at narrow and wide widths and check its links, images, and anchors.
+- Direct contributors to the fork's pull requests. Keep website structure and publishing details in the maintainer guide.
 
-## Сайт проекта
+## Project website
 
-- Поддерживайте статический сайт на HTML и CSS с [английской главной](docs/index.html) и [русской версией](docs/ru/index.html). Обновляйте обе версии согласованно, сохраняйте переключатель языка, атрибуты `lang` и ссылки `hreflang`.
-- Сохраняйте оформление в стиле «Время», используя [общие стили сайта](docs/site/style.css) и [скриншот приложения](docs/screenshots/timers.png), который используется и в README. На сайте показывайте таймеры, секундомеры и будильники. К инструкциям по установке, GNOME и D-Bus ведите на соответствующие разделы README форка.
-- Для локального просмотра из корня репозитория запустите `python3 -m http.server 8000 --bind 127.0.0.1 --directory docs`. Проверяйте обе версии при ширине от 320 до 1440 px в светлой, тёмной и высококонтрастной темах. Проверяйте клавиатурный фокус, подписи изображений, ссылки и загрузку ресурсов. Используйте относительные пути к страницам и ресурсам, чтобы они работали и под `/alarm-clock/`.
-- Источник для [публикации через GitHub Pages](https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site) — ветка `master`, каталог `/docs` и режим **Deploy from a branch** в форке `MirAlexSky/alarm-clock`. Сохраняйте `docs/.nojekyll`. Перед публикацией сверяйте состав `/docs` и оставляйте внутренние макеты и материалы дизайн-системы в рабочей копии. После публикации проверьте [английскую главную](https://miralexsky.github.io/alarm-clock/) и [русскую версию](https://miralexsky.github.io/alarm-clock/ru/).
+- Maintain the static HTML and CSS site with an [English home page](docs/index.html) and a [Russian version](docs/ru/index.html). Update both versions together and preserve the language switcher, `lang` attributes, and `hreflang` links.
+- Follow the Time design system. Use the [shared site stylesheet](docs/site/style.css) and the same [application screenshot](docs/screenshots/timers.png) as the README. Show timers, stopwatches, and alarms, and link to the fork's README sections for installation, GNOME, and D-Bus.
+- To preview locally, run `python3 -m http.server 8000 --bind 127.0.0.1 --directory docs` from the repository root. Check both languages at widths from 320 to 1440 px in light, dark, and high-contrast themes. Verify keyboard focus, image descriptions, links, and asset loading. Use relative paths so pages and assets also work under `/alarm-clock/`.
+- For [GitHub Pages publishing](https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site), the `MirAlexSky/alarm-clock` fork uses **Deploy from a branch**, `master`, and `/docs`. Keep `docs/.nojekyll` and review the public contents of `/docs` before publishing. After publishing, check the [English home page](https://miralexsky.github.io/alarm-clock/) and the [Russian version](https://miralexsky.github.io/alarm-clock/ru/).

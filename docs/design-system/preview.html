@@ -1,0 +1,733 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>Time — design system examples</title>
+  <link rel="stylesheet" href="tokens.css">
+  <link rel="stylesheet" href="preview.css">
+  <link rel="stylesheet" href="signal-motion.css">
+  <script src="preview.js" defer></script>
+  <script src="signal-motion.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#samples">Skip to examples</a>
+  <header class="catalog-header">
+    <div>
+      <a href="README.md">Design system</a>
+      <h1>Time · Visual examples</h1>
+      <p>Fixed interface states, forms, and links between related examples.</p>
+    </div>
+    <label class="theme-control" hidden>
+      Theme
+      <select id="theme">
+        <option value="system">System</option>
+        <option value="light">Light</option>
+        <option value="dark">Dark</option>
+        <option value="contrast">High contrast</option>
+      </select>
+    </label>
+  </header>
+  <nav class="catalog-nav" aria-label="Example catalog">
+    <a href="#tray">Tray</a>
+    <a href="#timers">Timers</a>
+    <a href="#signal-pulse">Pulse</a>
+    <a href="#signal-motion">Variant 1</a>
+    <a href="#signal-completion">Variant 2</a>
+    <a href="#timer-form">Timer form</a>
+    <a href="#timer-menu">Context menu</a>
+    <a href="#stopwatches">Stopwatches</a>
+    <a href="#stopwatch-form">Stopwatch form</a>
+    <a href="#alarms">Alarms</a>
+    <a href="#alarm-form">Alarm form</a>
+    <a href="#settings">Settings</a>
+    <a href="#states">Additional states</a>
+    <a href="#controls">Control variants</a>
+  </nav>
+
+  <main id="samples">
+    <section class="sample" id="tray" aria-labelledby="tray-title">
+      <h2 id="tray-title">Tray</h2>
+      <div class="tray-demo">
+        <details class="tray" open>
+          <summary class="tray-trigger" aria-label="Alarm Clock menu">
+            <img src="../../data/icons/icons/hicolor/24x24/apps/io.github.alarm-clock-applet.png" alt="" width="20" height="20" data-tray-icon hidden>
+            <img src="../../data/icons/icons/hicolor/24x24/apps/io.github.alarm-clock-applet.ringing-00.png" alt="" width="20" height="20" data-tray-ringing-icon>
+            <span class="tray-readout" data-tray-readout>+00:05</span>
+          </summary>
+          <div class="tray-panel">
+            <div class="tray-runs" data-tray-runs>
+              <h3>Running timers <span class="counter" data-tray-count>3</span></h3>
+              <ul class="tray-list">
+                <li>
+                  <a class="tray-entry tray-entry-ringing" href="#timer-finished" data-tray-indicator>
+                    <span class="tray-entry-copy"><strong title="Short break">Short break</strong><span class="status">Ringing</span></span>
+                    <time class="tray-readout" datetime="PT5S">+00:05</time>
+                  </a>
+                </li>
+                <li>
+                  <a class="tray-entry" href="#timer-running" data-tray-indicator>
+                    <span class="tray-entry-copy"><strong title="Focus">Focus</strong><span class="status is-running">Counting down</span></span>
+                    <time class="tray-readout" datetime="PT18M42S">18:42</time>
+                  </a>
+                </li>
+                <li>
+                  <a class="tray-entry" href="#timer-paused">
+                    <span class="tray-entry-copy"><strong title="Long break">Long break</strong><span class="status">Paused</span></span>
+                    <time class="tray-readout" datetime="PT8M15S">08:15</time>
+                  </a>
+                </li>
+              </ul>
+            </div>
+            <div class="tray-commands"><a href="#timers" class="button text-button">Open</a></div>
+          </div>
+        </details>
+      </div>
+    </section>
+
+    <section class="sample" id="timers" aria-labelledby="timers-title">
+      <h2 id="timers-title">Timers</h2>
+      <div class="fade-height-control" hidden>
+        <label for="timer-fade-height">Gradient height</label>
+        <input id="timer-fade-height" type="range" min="0" max="128">
+        <output for="timer-fade-height" aria-hidden="true"></output>
+      </div>
+      <div class="window">
+        <header class="app-header">
+          <span class="brand">Time<span class="brand-dot" aria-hidden="true"></span></span>
+          <nav class="app-nav" aria-label="Timer sample sections">
+            <a aria-current="page" href="#timers">Timers</a><a href="#stopwatches">Stopwatches</a><a href="#alarms">Alarms</a>
+          </nav>
+          <div class="header-actions">
+            <a class="settings-link" href="#settings">Settings</a>
+            <a class="settings-link" href="#about" aria-label="About" title="About"><span aria-hidden="true">ⓘ</span></a>
+          </div>
+        </header>
+        <div class="list-scroll">
+          <div class="window-body">
+            <h3 class="list-heading" id="active" tabindex="-1">Running <span class="counter" id="active-example-count">3</span><span class="empty-running" id="active-example-empty" hidden><span aria-hidden="true">·</span> No active countdowns</span></h3>
+            <span id="timer-running-stopped" class="sr-only"></span>
+            <span id="timer-paused-stopped" class="sr-only"></span>
+            <span id="timer-finished-stopped" class="sr-only"></span>
+            <div class="cards">
+              <article class="card" id="timer-running" tabindex="-1">
+                <div class="card-top"><h4>Focus</h4><details class="context-menu"><summary class="menu-mark" aria-label="Actions for Focus">⋯</summary><ul class="menu-panel"><li class="danger-text"><a href="#timer-running-stopped">Stop countdown</a></li></ul></details></div>
+                <p class="status is-running">Counting down</p>
+                <time class="display-time" datetime="PT18M42S">18:42</time>
+                <p class="card-meta">of 25 min</p>
+                <progress value="378" max="1500" aria-hidden="true">25%</progress>
+                <p class="card-note">Ends at 15:19</p>
+                <span class="button neutral card-button">Pause</span>
+              </article>
+              <article class="card" id="timer-paused" tabindex="-1">
+                <div class="card-top"><h4>Long break</h4><details class="context-menu"><summary class="menu-mark" aria-label="Actions for Long break">⋯</summary><ul class="menu-panel"><li class="danger-text"><a href="#timer-paused-stopped">Stop countdown</a></li></ul></details></div>
+                <p class="status">Paused</p>
+                <time class="display-time" datetime="PT8M15S">08:15</time>
+                <p class="card-meta">Remaining of 10 min</p>
+                <progress value="105" max="600" aria-hidden="true">17,5%</progress>
+                <p class="card-note">Resumes from the remaining time</p>
+                <span class="button primary card-button">Resume</span>
+              </article>
+              <article class="card signal-card" id="timer-finished" tabindex="-1">
+                <div class="card-top"><h4>Short break</h4></div>
+                <p class="status">Time is up</p>
+                <time class="display-time" datetime="PT5S">+00:05</time>
+                <p class="card-meta">Since expiry</p>
+                <progress value="1" max="1" aria-hidden="true">100%</progress>
+                <p class="card-note">Signal repeats until silenced</p>
+                <a class="button primary card-button" href="#timer-finished-stopped">Done</a>
+              </article>
+            </div>
+            <p class="window-note" id="active-example-note">An expired timer stays here until acknowledged.</p>
+            <h3 class="list-heading" id="saved">My timers <span class="counter">5</span></h3>
+            <ul class="rows">
+              <li class="row">
+                <time class="row-time" datetime="PT5M">05:00</time>
+                <div class="row-copy"><strong>Short break</strong><p>5 min<span data-sample-phase="timer-finished"> · Time is up</span> · Sound</p></div>
+                <div class="row-actions"><span class="button outline">Start</span><span class="menu-mark" aria-hidden="true">⋯</span></div>
+              </li>
+              <li class="row">
+                <time class="row-time" datetime="PT10M">10:00</time>
+                <div class="row-copy"><strong>Long break</strong><p>10 min<span data-sample-phase="timer-paused"> · Paused</span> · Visual alert only</p></div>
+                <div class="row-actions">
+                  <span class="button outline">Start</span>
+                  <details class="context-menu" id="timer-menu">
+                    <summary class="menu-mark" aria-label="Actions for Long break">⋯</summary>
+                    <ul class="menu-panel">
+                      <li><a href="#timer-form" aria-label="Edit — timer form example">Edit</a></li>
+                      <li><a class="danger-text" href="#delete-timer">Delete timer</a></li>
+                    </ul>
+                  </details>
+                </div>
+              </li>
+              <li class="row">
+                <time class="row-time" datetime="PT15M">15:00</time>
+                <div class="row-copy"><strong>Long break</strong><p>15 min · Sound</p></div>
+                <div class="row-actions"><span class="button outline">Start</span><span class="menu-mark" aria-hidden="true">⋯</span></div>
+              </li>
+              <li class="row">
+                <time class="row-time" datetime="PT25M">25:00</time>
+                <div class="row-copy"><strong>Focus</strong><p>25 min<span data-sample-phase="timer-running"> · Counting down</span> · Sound and application</p></div>
+                <div class="row-actions"><span class="button outline">Start</span><span class="menu-mark" aria-hidden="true">⋯</span></div>
+              </li>
+              <li class="row is-new">
+                <time class="row-time" datetime="PT50M">50:00</time>
+                <div class="row-copy"><strong>Focus</strong><p>50 min · Sound</p></div>
+                <div class="row-actions"><span class="button outline">Start</span><span class="menu-mark" aria-hidden="true">⋯</span></div>
+              </li>
+            </ul>
+          </div>
+          <div class="create-footer">
+            <a class="button create-row" href="#timer-new"><span class="create-icon" aria-hidden="true">+</span>Add timer</a>
+          </div>
+        </div>
+      </div>
+      <p class="sample-note" id="active-example-reset" hidden><a href="#active">Restore the example</a></p>
+      <p class="sample-note">The last row shows the highlight after creation. Select ⋯ to open the second row's menu.</p>
+    </section>
+
+    <section class="sample" id="signal-pulse" aria-labelledby="signal-pulse-title">
+      <h2 id="signal-pulse-title">Card pulse</h2>
+      <div class="pulse-layout">
+        <article class="card signal-card" id="pulse-card" data-manual-pulse>
+          <div class="card-top"><h3>Short break</h3></div>
+          <p class="status">Time is up</p>
+          <time class="display-time" datetime="PT5S">+00:05</time>
+          <p class="card-meta">Since expiry</p>
+          <progress value="1" max="1" aria-hidden="true">100%</progress>
+          <p class="card-note">Waiting for acknowledgment</p>
+          <span class="button primary card-button">Done</span>
+        </article>
+        <fieldset class="pulse-settings" hidden>
+          <legend class="sr-only">Pulse settings</legend>
+          <div class="pulse-actions">
+            <button class="button primary" id="pulse-play" type="button">Replay</button>
+            <button class="button neutral" id="pulse-stop" type="button">Stop</button>
+            <button class="button text-button" id="pulse-reset" type="button">Reset</button>
+          </div>
+          <p class="pulse-motion-note">Reduced motion is on. Select Replay to start the example manually.</p>
+          <div class="pulse-setting">
+            <label for="pulse-duration">Cycle duration</label>
+            <output for="pulse-duration" aria-hidden="true"></output>
+            <input id="pulse-duration" type="range" min="400" max="4000" step="100" data-css-property="--signal-pulse-duration" data-css-unit="ms" data-display-unit="ms">
+          </div>
+          <div class="pulse-setting">
+            <label for="pulse-opacity">Peak opacity</label>
+            <output for="pulse-opacity" aria-hidden="true"></output>
+            <input id="pulse-opacity" type="range" min="0" max="100" data-css-property="--signal-pulse-opacity" data-css-unit="%" data-display-unit="%">
+          </div>
+          <div class="pulse-setting">
+            <label for="pulse-width">Pulse width</label>
+            <output for="pulse-width" aria-hidden="true"></output>
+            <input id="pulse-width" type="range" min="1" max="16" data-css-property="--signal-pulse-width" data-css-unit="px" data-display-unit="px">
+          </div>
+          <label class="pulse-cycles" for="pulse-cycles">Cycle count
+            <select id="pulse-cycles">
+              <option value="1">1</option>
+              <option value="2">2</option>
+              <option value="3">3</option>
+              <option value="4">4</option>
+              <option value="5">5</option>
+              <option value="6">6</option>
+              <option value="infinite">Continuous</option>
+            </select>
+          </label>
+        </fieldset>
+      </div>
+    </section>
+
+    <section class="sample" id="signal-motion" aria-labelledby="signal-motion-title">
+      <h2 id="signal-motion-title">Variant 1 · Motion and pulse <a class="source" href="#signal-completion">Go to Variant 2</a></h2>
+      <div class="motion-layout">
+        <div class="motion-picker">
+          <label for="motion-variant">Animation variant
+            <select id="motion-variant" aria-describedby="motion-description"></select>
+          </label>
+          <p id="motion-description"></p>
+        </div>
+        <div class="motion-stage">
+          <div class="motion-target">
+            <article class="card signal-card" id="motion-card" data-manual-pulse>
+              <div class="card-top"><h3>Short break</h3></div>
+              <p class="status">Time is up</p>
+              <time class="display-time" datetime="PT5S">+00:05</time>
+              <p class="card-meta">Since expiry</p>
+              <progress value="1" max="1" aria-hidden="true">100%</progress>
+              <p class="card-note">Signal repeats until silenced</p>
+              <button class="button primary card-button" type="button" id="motion-dismiss">Done</button>
+            </article>
+            <div class="motion-decoration" aria-hidden="true"></div>
+          </div>
+        </div>
+        <fieldset class="pulse-settings motion-settings">
+          <legend class="sr-only">Card motion settings</legend>
+          <div class="pulse-actions">
+            <button class="button primary" id="motion-play" type="button">Replay</button>
+            <button class="button neutral" id="motion-stop" type="button">Stop</button>
+          </div>
+          <p class="pulse-motion-note">Reduced motion is on. Select Replay to start the example manually.</p>
+          <div class="motion-sliders"></div>
+          <label class="pulse-cycles" for="motion-repeat">Playback
+            <select id="motion-repeat">
+              <option value="loop">Repeat</option>
+              <option value="once">Single pulse</option>
+            </select>
+          </label>
+          <div class="motion-comparison">
+            <label><input id="motion-baseline" type="checkbox">Pulse only</label>
+            <button class="button text-button" id="motion-reset" type="button">Reset variant</button>
+          </div>
+        </fieldset>
+      </div>
+    </section>
+
+    <section class="sample" id="signal-completion" aria-labelledby="signal-completion-title">
+      <h2 id="signal-completion-title">Variant 2 · Card with Done button <a class="source" href="#signal-motion">Go to Variant 1</a></h2>
+      <div class="completion-layout">
+        <div class="completion-preview">
+          <div class="motion-stage completion-stage">
+            <div class="motion-target completion-target">
+              <article class="card signal-card" id="completion-card" data-manual-pulse>
+                <div class="card-top"><h3>Short break</h3></div>
+                <p class="status">Time is up</p>
+                <time class="display-time" datetime="PT5S">+00:05</time>
+                <p class="card-meta">Since expiry</p>
+                <progress value="1" max="1" aria-hidden="true">100%</progress>
+                <p class="card-note">Signal repeats until acknowledged</p>
+                <button class="completion-button card-button" id="completion-confirm" type="button" lang="en">
+                  <span class="completion-attention">
+                    <span class="completion-face">
+                      <span class="completion-mark" aria-hidden="true"></span>
+                      <span class="completion-button-label">Done</span>
+                    </span>
+                    <span class="motion-decoration" aria-hidden="true"></span>
+                  </span>
+                </button>
+              </article>
+              <div class="motion-decoration completion-card-decoration" aria-hidden="true"></div>
+            </div>
+            <p class="sr-only" id="completion-status" role="status"></p>
+          </div>
+          <div class="pulse-actions completion-actions">
+            <button class="button primary" id="completion-play" type="button">Replay</button>
+            <button class="button neutral" id="completion-stop" type="button">Stop</button>
+          </div>
+          <p class="pulse-motion-note">Reduced motion is on. Select Replay to start the example manually.</p>
+        </div>
+
+        <fieldset class="pulse-settings completion-settings" id="completion-card-controls">
+          <legend>Card</legend>
+          <label class="completion-effect" for="completion-card-variant">Card animation
+            <select id="completion-card-variant"></select>
+          </label>
+          <div class="motion-sliders"></div>
+          <label class="pulse-cycles" for="completion-card-repeat">Playback
+            <select id="completion-card-repeat">
+              <option value="loop">Repeat</option>
+              <option value="once">Single pulse</option>
+            </select>
+          </label>
+          <button class="button text-button completion-reset" id="completion-card-reset" type="button" aria-label="Reset card settings">Reset</button>
+        </fieldset>
+
+        <fieldset class="pulse-settings completion-settings" id="completion-button-controls">
+          <legend>Button</legend>
+          <label class="completion-effect" for="completion-button-variant">Button animation
+            <select id="completion-button-variant"></select>
+          </label>
+          <div class="motion-sliders"></div>
+          <label class="pulse-cycles" for="completion-button-repeat">Playback
+            <select id="completion-button-repeat">
+              <option value="loop">Repeat</option>
+              <option value="once">Single pulse</option>
+            </select>
+          </label>
+          <label class="pulse-cycles" for="completion-color">Button color
+            <select id="completion-color">
+              <option value="blue">Blue</option>
+              <option value="green">Green</option>
+            </select>
+          </label>
+          <button class="button text-button completion-reset" id="completion-button-reset" type="button" aria-label="Reset button animation settings">Reset</button>
+        </fieldset>
+      </div>
+    </section>
+
+    <section class="sample" id="timer-form" aria-labelledby="timer-form-title">
+      <h2 id="timer-form-title">Timer form</h2>
+      <div class="form-shell">
+        <article class="form-panel">
+          <header><h3>Edit timer</h3><p>Changes apply to future runs.</p></header>
+          <div class="form-grid">
+            <div class="form-column">
+              <label class="field">Name <input value="Focus" readonly></label>
+              <fieldset class="time-field">
+                <legend>Duration</legend>
+                <div class="time-digits">
+                  <label><input value="00" readonly aria-label="Duration, hours">hours</label><span aria-hidden="true">:</span>
+                  <label><input value="25" readonly aria-label="Duration, minutes">minutes</label><span aria-hidden="true">:</span>
+                  <label><input value="00" readonly aria-label="Duration, seconds">seconds</label>
+                </div>
+                <p class="field-note">Enter a number or scroll over a field.</p>
+              </fieldset>
+            </div>
+            <div class="form-column completion">
+              <h4>When time is up</h4>
+              <div class="check is-checked">Play a sound<span class="sr-only"> — enabled</span></div>
+              <div class="indented">
+                <div class="select-row"><div class="select-look">Blip</div><span class="button quiet">Preview</span></div>
+                <span class="text-option">Choose a custom file…</span>
+                <div class="check is-checked">Repeat until dismissed<span class="sr-only"> — enabled</span></div>
+              </div>
+              <div class="check is-checked next-option">Launch an application<span class="sr-only"> — enabled</span></div>
+              <div class="indented app-fields">
+                <div class="field">Application <div class="select-look">Rhythmbox Music Player</div></div>
+                <label class="field">Launch command <input value="rhythmbox-client --play" readonly></label>
+                <p class="field-note">Opens once when the alert fires.</p>
+              </div>
+              <p class="field-note">You can enable both options. The visual alert remains available when both are off.</p>
+              <div class="check is-checked next-option">Play a sound when Done is pressed<span class="sr-only"> — enabled</span></div>
+              <div class="indented">
+                <div class="select-row"><div class="select-look">Standard</div><span class="button quiet">Preview</span></div>
+                <span class="text-option">Choose a custom file…</span>
+              </div>
+            </div>
+          </div>
+          <footer class="form-actions"><a class="button quiet" href="#saved">Cancel</a><span class="button primary">Save</span></footer>
+        </article>
+      </div>
+    </section>
+
+    <section class="sample" id="timer-new" aria-labelledby="timer-new-title">
+      <h2 id="timer-new-title">Create a timer</h2>
+      <div class="form-shell">
+        <article class="form-panel">
+          <header><h3>New timer</h3></header>
+          <div class="form-grid">
+            <div class="form-column">
+              <label class="field">Name <input placeholder="For example, Break" readonly></label>
+              <fieldset class="time-field">
+                <legend>Duration</legend>
+                <div class="time-digits">
+                  <label><input value="00" readonly aria-label="Duration, hours">hours</label><span aria-hidden="true">:</span>
+                  <label><input value="25" readonly aria-label="Duration, minutes">minutes</label><span aria-hidden="true">:</span>
+                  <label><input value="00" readonly aria-label="Duration, seconds">seconds</label>
+                </div>
+                <p class="field-note">Enter a number or scroll over a field.</p>
+              </fieldset>
+            </div>
+            <div class="form-column completion">
+              <h4>When time is up</h4>
+              <div class="check">Play a sound<span class="sr-only"> — disabled</span></div>
+              <div class="check">Launch an application<span class="sr-only"> — disabled</span></div>
+              <p class="field-note">You can enable both options. The visual alert remains available when both are off.</p>
+              <div class="check is-checked next-option">Play a sound when Done is pressed<span class="sr-only"> — enabled</span></div>
+              <div class="indented">
+                <div class="select-row"><div class="select-look">Standard</div><span class="button quiet">Preview</span></div>
+                <span class="text-option">Choose a custom file…</span>
+              </div>
+            </div>
+          </div>
+          <footer class="form-actions"><a class="button quiet" href="#saved">Cancel</a><span class="button primary">Create timer</span></footer>
+        </article>
+      </div>
+    </section>
+
+    <section class="sample" id="stopwatches" aria-labelledby="stopwatches-title">
+      <h2 id="stopwatches-title">Stopwatches</h2>
+      <div class="window">
+        <header class="app-header">
+          <span class="brand">Time<span class="brand-dot" aria-hidden="true"></span></span>
+          <nav class="app-nav" aria-label="Stopwatch sample sections">
+            <a href="#saved">Timers</a><a aria-current="page" href="#stopwatches">Stopwatches</a><a href="#alarms">Alarms</a>
+          </nav>
+          <div class="header-actions">
+            <a class="settings-link" href="#settings">Settings</a>
+            <a class="settings-link" href="#about" aria-label="About" title="About"><span aria-hidden="true">ⓘ</span></a>
+          </div>
+        </header>
+        <div class="window-body">
+          <div class="cards stopwatch-cards">
+            <article class="card">
+              <div class="card-top"><h3>Task time</h3><span class="menu-mark" aria-hidden="true">⋯</span></div>
+              <p class="status is-running">Running</p>
+              <time class="display-time stopwatch-time" datetime="PT3M18S">00:03:18</time>
+              <p class="card-note">Time since start</p>
+              <span class="button neutral card-button">Pause</span>
+            </article>
+            <article class="card">
+              <div class="card-top"><h3>Reading</h3><span class="menu-mark" aria-hidden="true">⋯</span></div>
+              <p class="status">Paused</p>
+              <time class="display-time stopwatch-time" datetime="PT12M43S">00:12:43</time>
+              <p class="card-note">Elapsed time saved</p>
+              <span class="button primary card-button">Resume</span>
+            </article>
+            <a class="card create-card" href="#stopwatch-form">
+              <span class="create-plus" aria-hidden="true">+</span>
+              <strong>Stopwatch</strong>
+              <span>New measurement</span>
+            </a>
+          </div>
+          <p class="window-note">Reset, rename, and delete from each stopwatch menu.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="sample" id="stopwatch-form" aria-labelledby="stopwatch-form-title">
+      <h2 id="stopwatch-form-title">Stopwatch form</h2>
+      <article class="form-panel compact-form">
+        <header><h3>New stopwatch</h3><p>Measures elapsed time. No duration is needed.</p></header>
+        <label class="field">Name <input placeholder="For example, Reading" readonly></label>
+        <footer class="form-actions"><a class="button quiet" href="#stopwatches">Cancel</a><span class="button primary">Create stopwatch</span></footer>
+      </article>
+    </section>
+
+    <section class="sample" id="alarms" aria-labelledby="alarms-title">
+      <h2 id="alarms-title">Alarms</h2>
+      <div class="fade-height-control" hidden>
+        <label for="alarm-fade-height">Gradient height</label>
+        <input id="alarm-fade-height" type="range" min="0" max="128">
+        <output for="alarm-fade-height" aria-hidden="true"></output>
+      </div>
+      <div class="window">
+        <header class="app-header">
+          <span class="brand">Time<span class="brand-dot" aria-hidden="true"></span></span>
+          <nav class="app-nav" aria-label="Alarm sample sections">
+            <a href="#saved">Timers</a><a href="#stopwatches">Stopwatches</a><a aria-current="page" href="#alarms">Alarms</a>
+          </nav>
+          <div class="header-actions">
+            <a class="settings-link" href="#settings">Settings</a>
+            <a class="settings-link" href="#about" aria-label="About" title="About"><span aria-hidden="true">ⓘ</span></a>
+          </div>
+        </header>
+        <div class="list-scroll">
+          <div class="window-body alarm-body">
+            <p class="window-note">The switch enables the schedule. One-time alarms switch off after firing.</p>
+            <ul class="rows alarm-rows">
+              <li class="row">
+                <time class="row-time" datetime="07:30">07:30</time>
+                <div class="row-copy"><strong>Wake up</strong><p>Weekdays · Next: tomorrow, 07:30</p></div>
+                <div class="row-actions"><span class="schedule"><span class="switch is-on" aria-hidden="true"></span><abbr title="Schedule enabled">On</abbr></span><span class="menu-mark" aria-hidden="true">⋯</span></div>
+              </li>
+              <li class="row alarm-off">
+                <time class="row-time" datetime="15:00">15:00</time>
+                <div class="row-copy"><strong>Break time</strong><p>Once · Disabled</p></div>
+                <div class="row-actions"><span class="schedule"><span class="switch" aria-hidden="true"></span><abbr title="Schedule disabled">Off</abbr></span><span class="menu-mark" aria-hidden="true">⋯</span></div>
+              </li>
+              <li class="row">
+                <time class="row-time" datetime="09:00">09:00</time>
+                <div class="row-copy"><strong>Weekends</strong><p>Weekends · Next: Sat, Dec 12, 09:00</p></div>
+                <div class="row-actions"><span class="schedule"><span class="switch is-on" aria-hidden="true"></span><abbr title="Schedule enabled">On</abbr></span><span class="menu-mark" aria-hidden="true">⋯</span></div>
+              </li>
+            </ul>
+          </div>
+          <div class="create-footer">
+            <a class="button create-row" href="#alarm-new"><span class="create-icon" aria-hidden="true">+</span>Add alarm</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="sample" id="alarm-form" aria-labelledby="alarm-form-title">
+      <h2 id="alarm-form-title">Alarm form</h2>
+      <div class="form-shell">
+        <article class="form-panel">
+          <header><h3>Edit alarm</h3><p>Alerts at the selected local time.</p></header>
+          <div class="form-grid">
+            <div class="form-column">
+              <label class="field">Name <input value="Wake up" readonly></label>
+              <fieldset class="time-field">
+                <legend>Alarm time</legend>
+                <div class="time-digits">
+                  <label><input value="07" readonly aria-label="Alarm time, hours">hours</label><span aria-hidden="true">:</span>
+                  <label><input value="30" readonly aria-label="Alarm time, minutes">minutes</label><span aria-hidden="true">:</span>
+                  <label><input value="00" readonly aria-label="Alarm time, seconds">seconds</label>
+                </div>
+                <p class="field-note">Enter a number or scroll over a field.</p>
+              </fieldset>
+              <fieldset class="repeat">
+                <legend>Repeat</legend>
+                <div class="repeat-options">
+                  <span class="check radio">Once</span><span class="check radio is-checked">On selected days<span class="sr-only"> — selected</span></span>
+                </div>
+                <ul class="days" aria-label="Days of the week">
+                  <li class="day is-chosen"><abbr title="Monday">Mon</abbr><span class="sr-only"> selected</span></li>
+                  <li class="day is-chosen"><abbr title="Tuesday">Tue</abbr><span class="sr-only"> selected</span></li>
+                  <li class="day is-chosen"><abbr title="Wednesday">Wed</abbr><span class="sr-only"> selected</span></li>
+                  <li class="day is-chosen"><abbr title="Thursday">Thu</abbr><span class="sr-only"> selected</span></li>
+                  <li class="day is-chosen"><abbr title="Friday">Fri</abbr><span class="sr-only"> selected</span></li>
+                  <li class="day"><abbr title="Saturday">Sat</abbr></li>
+                  <li class="day"><abbr title="Sunday">Sun</abbr></li>
+                </ul>
+                <div class="presets"><span class="text-option">Weekdays</span><span class="text-option">Weekends</span><span class="text-option">Every day</span></div>
+                <p class="field-note">Next alarm: tomorrow, 07:30</p>
+              </fieldset>
+            </div>
+            <div class="form-column completion">
+              <h4>When the alarm rings</h4>
+              <div class="check is-checked">Play a sound<span class="sr-only"> — enabled</span></div>
+              <div class="indented">
+                <div class="select-row"><div class="select-look">Soft Signal</div><span class="button quiet">Preview</span></div>
+                <span class="text-option">Choose a custom file…</span>
+                <div class="check is-checked">Repeat until dismissed<span class="sr-only"> — enabled</span></div>
+              </div>
+              <div class="check is-checked next-option">Launch an application<span class="sr-only"> — enabled</span></div>
+              <div class="indented app-fields">
+                <div class="field">Application <div class="select-look">Rhythmbox Music Player</div></div>
+                <label class="field">Launch command <input value="rhythmbox-client --play" readonly></label>
+                <p class="field-note">Opens once when the alert fires.</p>
+              </div>
+              <p class="field-note">You can enable both options. The visual alert remains available when both are off.</p>
+            </div>
+          </div>
+          <footer class="form-actions"><a class="button quiet" href="#alarms">Cancel</a><span class="button primary">Save</span></footer>
+        </article>
+      </div>
+    </section>
+
+    <section class="sample" id="settings" aria-labelledby="settings-title">
+      <h2 id="settings-title">General settings</h2>
+      <article class="form-panel compact-form">
+        <header><h3>Settings</h3><p>General application settings</p></header>
+        <div class="setting-group field">
+          <label for="settings-theme">Theme</label>
+          <select id="settings-theme">
+            <option value="system">System</option>
+            <option value="light">Light</option>
+            <option value="dark">Dark</option>
+            <option value="contrast">High contrast</option>
+          </select>
+        </div>
+        <div class="setting-group">
+          <div class="check is-checked">Start at login<span class="sr-only"> — enabled</span></div>
+          <p class="field-note">Timers and alarms will be available after login.</p>
+        </div>
+        <div class="setting-group">
+          <div class="check is-checked">Show countdown in the indicator<span class="sr-only"> — enabled</span></div>
+          <p class="field-note">Time until the next timer or alarm beside the system tray icon.</p>
+        </div>
+        <div class="setting-group field">
+          <label for="interface-language">Interface language</label>
+          <select id="interface-language" aria-describedby="interface-language-note">
+            <option>System language</option>
+            <option lang="en">English</option>
+            <option>Russian</option>
+          </select>
+          <p id="interface-language-note" class="field-note">Restart Alarm Clock to apply the selected language.</p>
+        </div>
+        <footer class="form-actions"><a class="button primary" href="#saved">Done</a></footer>
+      </article>
+    </section>
+
+    <section class="sample" id="about" aria-labelledby="about-title">
+      <h2 id="about-title">About</h2>
+      <article class="form-panel compact-form">
+        <header><h3>Alarm Clock</h3></header>
+        <p>GNU General Public License 2.0</p>
+        <a href="https://alarm-clock-applet.github.io/">Project website</a>
+      </article>
+    </section>
+
+    <section class="sample" id="states" aria-labelledby="states-title">
+      <h2 id="states-title">Additional states</h2>
+      <div class="state-grid">
+        <article class="card signal-card">
+          <div class="card-top"><h3>Quiet break</h3></div>
+          <p class="status">Time is up</p>
+          <time class="display-time" datetime="PT5S">+00:05</time>
+          <p class="card-meta">Since expiry</p>
+          <progress value="1" max="1" aria-hidden="true">100%</progress>
+          <p class="card-note">Waiting for acknowledgment</p>
+          <span class="button primary card-button">Done</span>
+        </article>
+        <article class="card">
+          <div class="card-top"><h3>Reading</h3><span class="menu-mark" aria-hidden="true">⋯</span></div>
+          <p class="status">Ready to start</p>
+          <time class="display-time stopwatch-time" datetime="PT0S">00:00:00</time>
+          <p class="card-note">New measurement</p>
+          <span class="button primary card-button">Start</span>
+        </article>
+      </div>
+      <article class="state-subsection">
+        <h3>Active alarm event</h3>
+        <ul class="rows alarm-rows">
+          <li>
+            <div class="row">
+              <time class="row-time" datetime="07:30">07:30</time>
+              <div class="row-copy"><strong>Wake up</strong><p>Weekdays · Next: tomorrow, 07:30</p></div>
+              <div class="row-actions"><span class="schedule"><span class="switch is-on" aria-hidden="true"></span><abbr title="Schedule enabled">On</abbr></span><span class="menu-mark" aria-hidden="true">⋯</span></div>
+            </div>
+            <div class="alarm-event">
+              <div><strong>Wake up · <time datetime="07:30">07:30</time></strong><p class="status">Alarm went off</p></div>
+              <span class="button primary">Silence signal</span>
+            </div>
+          </li>
+        </ul>
+      </article>
+      <article class="state-subsection" id="no-active-timers">
+        <h3 class="list-heading">Running <span class="counter">0</span><span class="empty-running"><span aria-hidden="true">·</span> No active countdowns</span></h3>
+      </article>
+      <div class="state-grid">
+        <article class="form-panel" id="timer-invalid">
+          <header><h3>New timer</h3><p>Example duration validation.</p></header>
+          <label class="field">Name <input value="Break" readonly></label>
+          <fieldset class="time-field">
+            <legend>Duration</legend>
+            <div class="time-digits">
+              <label><input value="00" readonly aria-label="Duration, hours" aria-invalid="true" aria-describedby="duration-error">hours</label><span aria-hidden="true">:</span>
+              <label><input value="00" readonly aria-label="Duration, minutes" aria-invalid="true" aria-describedby="duration-error">minutes</label><span aria-hidden="true">:</span>
+              <label><input value="00" readonly aria-label="Duration, seconds" aria-invalid="true" aria-describedby="duration-error">seconds</label>
+            </div>
+          </fieldset>
+          <h4>When time is up</h4>
+          <div class="check">Play a sound<span class="sr-only"> — disabled</span></div>
+          <div class="check">Launch an application<span class="sr-only"> — disabled</span></div>
+          <p class="error-message" id="duration-error">Duration must be greater than zero.</p>
+          <footer class="form-actions"><a class="button quiet" href="#saved">Cancel</a><span class="button primary">Create timer</span></footer>
+        </article>
+        <article class="form-panel" id="alarm-new">
+          <header><h3>New alarm</h3><p>Alerts at the selected local time.</p></header>
+          <label class="field">Name <input value="Break" readonly></label>
+          <fieldset class="time-field">
+            <legend>Alarm time</legend>
+            <div class="time-digits">
+              <label><input value="18" readonly aria-label="Alarm time, hours">hours</label><span aria-hidden="true">:</span>
+              <label><input value="00" readonly aria-label="Alarm time, minutes">minutes</label><span aria-hidden="true">:</span>
+              <label><input value="00" readonly aria-label="Alarm time, seconds">seconds</label>
+            </div>
+          </fieldset>
+          <fieldset class="repeat">
+            <legend>Repeat</legend>
+            <div class="repeat-options"><span class="check radio is-checked">Once<span class="sr-only"> — selected</span></span><span class="check radio">On selected days</span></div>
+            <p class="field-note">Next alarm: today, 18:00</p>
+          </fieldset>
+          <h4>When the alarm rings</h4>
+          <div class="check">Play a sound<span class="sr-only"> — disabled</span></div>
+          <div class="check">Launch an application<span class="sr-only"> — disabled</span></div>
+          <footer class="form-actions"><a class="button quiet" href="#alarms">Cancel</a><span class="button primary">Create alarm</span></footer>
+        </article>
+      </div>
+      <article class="form-panel compact-form confirmation" id="delete-timer">
+        <header><h3>Delete timer?</h3><p>“Long break” will be removed from My timers. Its current countdown will continue.</p></header>
+        <footer class="form-actions"><a class="button quiet focus-example" href="#timer-menu">Cancel</a><span class="button danger">Delete timer</span></footer>
+      </article>
+    </section>
+
+    <section class="sample" id="controls" aria-labelledby="controls-title">
+      <h2 id="controls-title">Control variants</h2>
+      <ul class="control-examples">
+        <li><span class="button primary">Save</span><p>Primary</p></li>
+        <li><span class="button primary is-hovered">Save</span><p>Hovered</p></li>
+        <li><span class="button primary is-pressed">Save</span><p>Pressed</p></li>
+        <li><span class="button primary focus-example">Save</span><p>Focused</p></li>
+        <li><span class="button outline">Start</span><p>Outlined</p></li>
+        <li><span class="button neutral">Pause</span><p>Neutral</p></li>
+        <li><span class="button text-button">Choose a custom file…</span><p>Text</p></li>
+        <li><span class="button is-disabled">Save</span><p>Disabled</p></li>
+        <li><span class="button danger">Delete timer</span><p>Destructive</p></li>
+      </ul>
+    </section>
+  </main>
+</body>
+</html>

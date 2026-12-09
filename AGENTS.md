@@ -1,4 +1,4 @@
-# Правила работы над проектом
+# Project instructions
 
-1. Перед изучением кода и внесением изменений прочитайте [README проекта](README.md), [руководство сопровождающих](MAINTAINERS.md) и документацию по задаче.
-2. Сначала обновите относящуюся к задаче документацию, чтобы она соответствовала новым изменениям проекта. Затем внесите соответствующие правки в код.
+1. Read the [project README](README.md), [maintainer guide](MAINTAINERS.md), and relevant documentation before inspecting or changing the code.
+2. Update the relevant documentation to describe the planned changes before making the corresponding code changes.

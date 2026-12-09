@@ -1,0 +1,101 @@
+# Screens and transitions
+
+[Contents](README.md) · [Components](components.md) · [Acceptance scenarios](handoff.md#implementation-checks)
+
+## Header and navigation
+
+The first window opens on Timers. The header stays in place across sections. The selected navigation button identifies the current section. Its contents start directly below navigation. Settings opens a dialog over the current screen. Closing it restores the section, scroll position, and focus. The information icon next to Settings opens About.
+
+| Section | Content and create action |
+| --- | --- |
+| Timers | Running above My timers in a shared scroll area. Add timer follows the saved list |
+| Stopwatches | Card grid. A plus card at the end creates a stopwatch |
+| Alarms | Schedule list with current events. Add alarm follows the list |
+
+Show a scrollbar when the list and Add button exceed the available height at the current width. On overflow, the button stays at the bottom of the work area and the scrollbar reaches its lower edge. A 12 px gradient is pinned above the button area and ends 3 px before the button. An empty 12 px spacer after the last row scrolls with the list. At the bottom, the entire gradient sits over the spacer and the last row is fully visible 15 px above the button. As the list scrolls up, the row enters the transparent edge of the gradient first. After a short list, the button follows with the same gap. The button edges align with the list in every state. The alarm schedule hint scrolls above the list. After creation, briefly highlight the new row and focus its primary action or schedule switch.
+
+## Timers
+
+My timers shows one row per saved configuration. The duration sits on the left, followed by name, duration, and configured actions, for example “5 min · Sound.” Show the phase of a single active run or the count of concurrent runs. If both action options are off, show “Visual alert only.” Start is always available and creates a new run on every activation. The row menu contains Edit and Delete timer.
+
+Drag a handle to reorder My timers. Drop on the upper half of another row to insert before it or the lower half to insert after it. Move up and Move down in the row menu move a timer one position. The order persists between launches.
+
+Running shows timers awaiting acknowledgment first, oldest expiry first. Ticking timers follow in deadline order, then paused timers. When a run starts, focus stays on Start so another run can be started. A notification opens the corresponding card.
+
+| Phase | Time and label | Button | Menu and transition |
+| --- | --- | --- | --- |
+| Saved configuration | Each run gets a separate card | Start in the row | Create a run with a snapshot of current settings |
+| Running | Remaining time, “Counting down,” duration, and “Ends at {time}” | Pause | Stop countdown removes the card immediately. A saved configuration stays in the list if present. Pause freezes the remaining time |
+| Paused | Frozen remainder, “Paused,” duration summary, and “Resumes from the remaining time” | Resume | Stop countdown is available. Resume uses the remaining time |
+| Expired, sound playing | Time since expiry (`+00:05`), “Time is up,” and “Signal repeats until silenced” or “Ringing” | Done | Hide the menu. Acknowledgment stops the signal, removes the card, and plays the acknowledgment sound once when enabled |
+| Expired, sound finished | Time since expiry, “Time is up,” and “Waiting for acknowledgment” | Done | Hide the menu. Acknowledgment removes the card and plays the acknowledgment sound once when enabled |
+| Stopped or acknowledged | No card | Start if the timer is saved | A deleted configuration stays deleted |
+
+Each run gets its own ID and settings snapshot. Multiple runs of the same timer may be ticking, paused, or awaiting acknowledgment at the same time. Stop and acknowledge operate on the selected instance. Expiry occurs once at zero. Each expired card shows its own elapsed time in the indicator format, starting at `+00:00` and adding an hours field after `+59:59`.
+
+A new expiry stops the previous timer signal. Play the new timer's sound if it is enabled for that run. If a tick finds several expiries, use the most recent expiry's sound settings. Every expired timer stays in the list until acknowledged.
+
+The timer form contains Name, Duration, and When time is up, followed by Cancel and Create timer or Save. Accept durations from 1 second to 99:59:59. Edits affect future runs. When deleting a configuration with active runs, warn that existing countdowns will continue. Update section counts after each result.
+
+### Running timers in the tray
+
+Click the app icon to open the indicator menu. When runs exist, a Running timers section appears above the commands and shows the run count. List the ringing timer first, then expiries awaiting acknowledgment, ticking timers by nearest deadline, and paused timers. Each row shows the name, status, and time in the card's format. Use the timer runs in the model, including paused states and expired runs awaiting acknowledgment. The existing `GetActiveTimers` returns future deadlines only.
+
+Selecting a row closes the menu and opens that run's card. The button on the card handles the signal. The Open command also works with an empty list or without the extension. When the last focused row disappears, move focus to an available menu command. Another click on the icon, Escape, or a click outside closes the menu. A keyboard dismissal returns focus to the icon. Account for screen edges and available height when positioning the menu. [Tray mockup](preview.html#tray)
+
+## Stopwatches
+
+A card shows name, status, time in 00:00:00 format, short context, and the primary action. Multiple stopwatches can run concurrently. New cards are added at the start. The Add card always comes last.
+
+| Phase | Status and time | Action |
+| --- | --- | --- |
+| New or reset | “Ready to start,” `00:00:00` | Start begins measuring from zero |
+| Running | “Running,” increasing time, and “Time since start” | Pause preserves the elapsed time |
+| Paused | “Paused,” fixed time, and “Elapsed time saved” | Resume adds new time to the stored total |
+
+The menu contains Reset, Rename, and Delete stopwatch. Reset stops the stopwatch, zeroes the time, and keeps the card. Disable Reset when the time is already zero. Rename shows the old name and preserves the measurement in every phase. Confirmed deletion stops the stopwatch and removes the card. New stopwatch has a name field, Cancel, and Create stopwatch. Rename stopwatch has Cancel and Save. A new card appears at zero with focus on Start.
+
+## Alarms
+
+A row shows, in order, time, name, rule, next date or “Disabled,” a switch with On or Off, and a menu with Edit and Delete alarm. Row order stays stable when time or enablement changes. For enabled schedules, recalculate the next occurrence after saving. A new alarm starts enabled. Disabling a future schedule leaves an existing event available for separate acknowledgment.
+
+The New alarm or Edit alarm form contains Name, Alarm time, Repeat, and the shared When the alarm rings section followed by Cancel and Create alarm or Save. Once shows the next occurrence of the chosen local time. If that time is now or has already passed, show its following occurrence. On selected days requires at least one day. An empty selection hides the date and shows “Select at least one day.” Weekdays selects Mon–Fri, Weekends selects Sat–Sun, and Every day selects Mon–Sun. Presets can be adjusted day by day. Show “Next alarm: {localized day}, {time}” under the rule, or “Enter a valid time.” In the edit form for a disabled alarm, this caption describes what will happen if enabled. The list continues to say Disabled.
+
+### Current alarm event
+
+When the alarm fires, expand a panel under its row with `signalBg`, the name and local event time, “Alarm went off,” and one Silence signal or Done button. The panel belongs to the same row group but remains distinct from schedule actions. The switch and menu still operate on the schedule. A one-time schedule turns Off automatically when it fires. Acknowledging a recurring event closes that event and preserves its future schedule. After a one-shot sound finishes, replace the button with Done. Deleting a row with an open event requires confirmation that the current alert will stop. Remove the schedule and event together afterward. In the background use [event feedback](#shared-event-feedback).
+
+### Time boundaries and events
+
+Track relative timer and stopwatch time independently of system clock adjustments. Active elapsed time includes suspend. Retain remaining or elapsed time unchanged while paused. On resume from suspend, an overdue timer expires once and shows the time since its deadline. Calculate the next alarm in local calendar time. Recalculate its future deadline after manual clock or time zone changes. If a spring clock change skips the requested hour, use the first valid time after the gap on the same day. In the repeated autumn hour, a calendar day and scheduled time produce at most one event per alarm. On wake, deliver the most recent elapsed event per schedule. Earlier missed events do not queue. A new event for the same alarm replaces any unacknowledged prior event and stops its sound. Attempt to launch the selected application once for each event. Acknowledgment and repeated sound do not repeat that attempt.
+
+## Shared event feedback
+
+For a timer or alarm in the background, send one notification per event, including silent events. Name the event and entity in the title, for example “Time is up · Focus.” Where the server supports `actions`, Open leads to the timer card or alarm panel. The primary button on that screen handles sound and acknowledgment. With no notification actions, users can open the app through the panel or launcher. Without a notification server, use the available tray indicator to signal a pending event. Regardless of environment, show the event the next time the main window opens. Opening a notification for an already acknowledged event goes to its section. New events leave focus with other apps or the current form. [Freedesktop.org notification specification](https://specifications.freedesktop.org/notification/latest/protocol.html)
+
+## Shared completion options
+
+| Sound | Application | Result |
+| --- | --- | --- |
+| On | Off | Event and sound |
+| Off | On | Event and one application launch |
+| On | On | Event, sound, and one application launch |
+| Off | Off | Event and Done |
+
+- Play a sound reveals a built-in sound selector, Choose a custom file…, Preview, and Repeat until dismissed. Preview uses one button that becomes Stop preview during playback. It plays the selected sound once and stops when the file changes, the option is disabled, or the form closes. Actual events are independent of preview. An unavailable file shows an error beside the group. If the file becomes unavailable after saving, keep the visual event, a clear reason, and Done.
+- Blip is the default timer signal. The separate Play a sound when Done is pressed checkbox reveals the same built-in or custom sound picker and preview. Standard is the default. After stopping the primary alert, Done plays the selected sound once. If the file is unavailable, Done still closes the card.
+- Launch an application reveals a system picker and Launch command. Choosing an app shows the command in a read-only field. Custom command… makes the field editable. Save one launch method. An empty or invalid command gives an error when enabled. Execution failure appears at the event and acknowledgment remains available. Silencing the alert leaves the external app running. Disabled actions are excluded from the current event and keep their form values for later use.
+- On a write error, keep the form and entered fields. Trim surrounding whitespace and require a nonempty name before confirming. Use “Untitled” in the list for a legacy blank name until it is edited. Save long names in full and wrap or shorten them only on display.
+- Validation errors name the constraint. Examples include “Enter a name,” “Duration must be greater than zero,” “Enter minutes from 0 to 59,” “Choose a sound or file,” and “Choose an application or enter a command.” Summarize errors above the action buttons in field order.
+
+## Settings
+
+Settings uses the subtitle “General application settings.” Separate setting rows with `line`.
+
+**Theme** offers System, Light, Dark, and High contrast. System is the default and follows desktop high contrast and light or dark appearance. An explicit choice selects an app palette independently of the desktop theme. Apply a theme after successfully saving it and keep it across launches.
+
+1. **Start at login** makes timers and alarms available after login.
+2. **Show countdown in the indicator** shows the time left before the next timer or alarm beside the panel icon. Use the smallest positive remaining time among running timers and enabled future alarms. When they tie, prefer the timer. Show `MM:SS` when the chosen timer's original duration is below one hour and `HH:MM:SS` for longer timers and alarms. Exclude paused timers, completed events, stopwatches, and disabled alarms. With no deadline, show the icon. If the panel cannot display text by the icon, explain this beside the option and keep the countdown available in the main window.
+3. **Interface language** offers System language, English, and Russian. Explain below it that applying the change requires restarting the app.
+
+Save each setting as it changes. Checkboxes take effect immediately. Apply the language on the next process start. On a save error, restore the saved setting and show a local error. Done, the system close action, and Escape all dismiss Settings.
