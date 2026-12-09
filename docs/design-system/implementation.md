@@ -25,10 +25,14 @@ visible buttons at the edge of the list. Focus returns to ⋯. When focused
 through keyboard navigation, scroll the list if needed to show the focus
 outline.
 
-The width available to the main content determines the wide or compact
-layout. The main surface event allows layout selection before a width
-reduction. After GTK allocates sizes, refine the layout with the actual
-width. A newly selected tab uses the current window dimensions, including
+The width available to the main content determines its column and row
+layout. The header also measures the space requested by its controls and
+the full tab labels to decide whether the tabs fit on the upper row.
+Recheck the header after GTK allocates sizes so changes in text or window
+controls can move the tabs even when the window width stays the same.
+The main surface event allows layout selection before a width reduction.
+After GTK allocates sizes, refine the layout with the actual width.
+A newly selected tab uses the current window dimensions, including
 after maximizing and restoring. The visible tab determines the page
 stack's minimum width. Opening a menu on Wayland preserves the header and
 button layout selected before opening.

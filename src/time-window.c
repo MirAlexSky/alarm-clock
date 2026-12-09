@@ -1744,23 +1744,53 @@ static void init_page(TimeWindow *window, Page id, const gchar *empty, const gch
     conditional(page->items);
 }
 
+static void layout_navigation(TimeWindow *window, gint width)
+{
+    GtkWidget *current = gtk_widget_get_parent(window->navigation);
+    gboolean below_header = window->compact;
+    if (!below_header) {
+        gint header_width;
+        gtk_widget_get_preferred_width(window->header, NULL, &header_width);
+        if (current == window->lower) {
+            header_width += gtk_box_get_spacing(GTK_BOX(window->navigation)) * (G_N_ELEMENTS(window->nav) - 1);
+            for (guint i = 0; i < G_N_ELEMENTS(window->nav); i++) {
+                gint tab_width;
+                gtk_widget_get_preferred_width(window->nav[i], NULL, &tab_width);
+                header_width += tab_width;
+            }
+        }
+        below_header = width < header_width;
+    }
+    GtkWidget *target = below_header ? window->lower : window->header_slot;
+    if (target == current)
+        return;
+
+    GtkWindow *main = GTK_WINDOW(window->widget);
+    GtkWidget *focused = gtk_window_get_focus(main);
+    gboolean restore_focus = focused && gtk_widget_is_ancestor(focused, window->navigation);
+    gtk_box_set_homogeneous(GTK_BOX(window->navigation), below_header);
+    for (guint i = 0; i < G_N_ELEMENTS(window->nav_text); i++) {
+        GtkLabel *text = GTK_LABEL(window->nav_text[i]);
+        gtk_label_set_ellipsize(text, below_header ? PANGO_ELLIPSIZE_NONE : PANGO_ELLIPSIZE_END);
+        gtk_widget_set_valign(window->nav[i], below_header ? GTK_ALIGN_FILL : GTK_ALIGN_CENTER);
+    }
+    g_object_ref(window->navigation);
+    gtk_container_remove(GTK_CONTAINER(current), window->navigation);
+    pack(target, window->navigation, below_header);
+    g_object_unref(window->navigation);
+    set_visible(window->lower, below_header);
+    if (restore_focus)
+        gtk_window_set_focus(main, focused);
+}
+
 static void apply_size(TimeWindow *window, gint width)
 {
     window->layout_width = width;
     GtkWidget *previous = gtk_window_get_focus(GTK_WINDOW(window->widget));
-    gint nav_width = 0;
-    for (guint i = 0; i < G_N_ELEMENTS(window->nav_text); i++) {
-        PangoLayout *layout = gtk_label_get_layout(GTK_LABEL(window->nav_text[i]));
-        g_autoptr(PangoLayout) measure = pango_layout_copy(layout);
-        pango_layout_set_width(measure, -1);
-        gint natural;
-        pango_layout_get_pixel_size(measure, &natural, NULL);
-        nav_width += natural + 38;
-    }
+    gboolean compact = width < 640;
+    window->compact = compact;
     gint about_width;
     gtk_widget_get_preferred_width(window->about, NULL, &about_width);
-    gboolean compact = width < MAX(640, nav_width + 272 + about_width);
-    window->compact = compact;
     gint settings_width;
     gtk_widget_get_preferred_width(window->settings_word, NULL, &settings_width);
     GtkSettings *settings = gtk_settings_get_default();
@@ -1771,26 +1801,8 @@ static void apply_size(TimeWindow *window, gint width)
     time_style_set(window->widget, "time-large-text", large);
     gtk_stack_set_visible_child_name(GTK_STACK(window->settings_stack),
         width >= settings_width + about_width + (large ? 326 : 236) ? "label" : "icon");
-    gtk_box_set_homogeneous(GTK_BOX(window->navigation), compact);
-    for (guint i = 0; i < G_N_ELEMENTS(window->nav_text); i++) {
-        GtkLabel *text = GTK_LABEL(window->nav_text[i]);
-        gtk_label_set_line_wrap(text, compact);
-        gtk_label_set_line_wrap_mode(text, PANGO_WRAP_WORD_CHAR);
-        gtk_label_set_ellipsize(text, compact ? PANGO_ELLIPSIZE_NONE : PANGO_ELLIPSIZE_END);
-        gtk_label_set_width_chars(text, compact ? 4 : -1);
-        gtk_widget_set_valign(window->nav[i], compact ? GTK_ALIGN_FILL : GTK_ALIGN_CENTER);
-    }
     time_style_set(window->widget, "time-compact", compact);
     time_style_set(window->header, "time-compact", compact);
-    GtkWidget *target = compact ? window->lower : window->header_slot;
-    GtkWidget *current = gtk_widget_get_parent(window->navigation);
-    if (target != current) {
-        g_object_ref(window->navigation);
-        gtk_container_remove(GTK_CONTAINER(current), window->navigation);
-        pack(target, window->navigation, compact);
-        g_object_unref(window->navigation);
-    }
-    set_visible(window->lower, compact);
 
     gint edge = MAX(width > 1200 ? (width - 1200) / 2 + 24 : 0, compact ? 16 : 24);
     margins(window->message, edge, 8);
@@ -1815,6 +1827,7 @@ static void apply_size(TimeWindow *window, gint width)
     }
     if (previous && gtk_widget_get_mapped(previous))
         gtk_widget_grab_focus(previous);
+    layout_navigation(window, width);
 }
 
 static gboolean size_changed(GtkWidget *widget, GdkEventConfigure *event, gpointer data)
@@ -1838,7 +1851,20 @@ static gboolean update_layout(gpointer data)
     window->resize_source = 0;
     if (window->layout_width != window->width)
         apply_size(window, window->width);
+    else
+        layout_navigation(window, window->width);
     return G_SOURCE_REMOVE;
+}
+
+static void queue_layout(TimeWindow *window)
+{
+    if (!window->resize_source)
+        window->resize_source = g_idle_add_full(G_PRIORITY_HIGH_IDLE, update_layout, window, NULL);
+}
+
+static void navigation_allocated(GtkWidget *widget G_GNUC_UNUSED, GtkAllocation *allocation G_GNUC_UNUSED, gpointer data)
+{
+    queue_layout(data);
 }
 
 static void body_allocated(GtkWidget *widget G_GNUC_UNUSED, GtkAllocation *allocation, gpointer data)
@@ -1846,8 +1872,8 @@ static void body_allocated(GtkWidget *widget G_GNUC_UNUSED, GtkAllocation *alloc
     TimeWindow *window = data;
     window->width = allocation->width;
     /* Change the layout after the current size allocation completes. */
-    if (window->layout_width != window->width && !window->resize_source)
-        window->resize_source = g_idle_add_full(G_PRIORITY_HIGH_IDLE, update_layout, window, NULL);
+    if (window->layout_width != window->width)
+        queue_layout(window);
 }
 
 static void font_changed(GtkSettings *settings G_GNUC_UNUSED, GParamSpec *property G_GNUC_UNUSED, gpointer data)
@@ -2132,6 +2158,8 @@ TimeWindow *time_window_new(AlarmApplet *applet, TimeModel *model)
         time_style_add(window->nav[i], "time-nav");
         GtkWidget *text = window->nav_text[i] = gtk_bin_get_child(GTK_BIN(window->nav[i]));
         gtk_label_set_ellipsize(GTK_LABEL(text), PANGO_ELLIPSIZE_END);
+        gtk_label_set_line_wrap(GTK_LABEL(text), TRUE);
+        gtk_label_set_line_wrap_mode(GTK_LABEL(text), PANGO_WRAP_WORD_CHAR);
         gtk_widget_set_valign(window->nav[i], GTK_ALIGN_CENTER);
         g_signal_connect(window->nav[i], "clicked", G_CALLBACK(nav_clicked), window);
         g_signal_connect(window->nav[i], "key-press-event", G_CALLBACK(group_key), window);
@@ -2170,6 +2198,8 @@ TimeWindow *time_window_new(AlarmApplet *applet, TimeModel *model)
     time_window_refresh(window);
     apply_size(window, 1024);
     g_signal_connect(window->root, "size-allocate", G_CALLBACK(body_allocated), window);
+    g_signal_connect(window->header, "size-allocate", G_CALLBACK(navigation_allocated), window);
+    g_signal_connect(window->navigation, "size-allocate", G_CALLBACK(navigation_allocated), window);
     g_signal_connect(main, "configure-event", G_CALLBACK(size_changed), window);
     g_signal_connect_after(main, "set-focus", G_CALLBACK(focus_changed), window);
     g_signal_connect(gtk_settings_get_default(), "notify::gtk-font-name", G_CALLBACK(font_changed), window);

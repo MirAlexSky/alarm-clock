@@ -43,9 +43,11 @@ The base increment is 4 logical px. Use the logical measurements in `space`, `si
 
 | Available content width | Layout |
 | --- | --- |
-| ≥ 960 | Canvas margins of 24 and header height of at least 64. Three navigation buttons beside the name, with Settings at the trailing edge. Running timers and stopwatches use three columns |
-| 640–959 | Canvas margins of 24. Header and section rows remain on one line when they fit. Timers and stopwatches use two columns. Move row actions to a second line if they would collide with the name or time |
-| 480–639 | Canvas margins of 16. Two header rows with name and Settings above the three sections, whose labels can wrap. Cards use one column and row actions wrap |
+| ≥ 960 | Canvas margins of 24 and header height of at least 64. Running timers and stopwatches use three columns |
+| 640–959 | Canvas margins of 24. Timers and stopwatches use two columns. Move row actions to a second line if they would collide with the name or time |
+| 480–639 | Canvas margins of 16. Navigation occupies the second header row. Cards use one column and row actions wrap |
+
+At 640 or wider, all three tabs share the upper row when their full labels, the app name, Settings, About, and the system window buttons fit. Otherwise move the tabs together to the second row and let their labels wrap. Settings and About stay in the upper row. The content uses its own width to choose the card and row layout.
 
 Center the content with a maximum width of 1200. Test a minimum window of 480 × 360 and start at 1024 × 600. When a group is narrower than its assigned minimum, use the number of columns that fits even within a width range above. Read cards in row-major order from left to right in LTR. Use a 16 gap, 20 card padding, and 16 padding for compact cards. Corner radii are 8 for controls, 12 for groups and cards, and up to 14 for the window frame. The hit target is at least 36 × 36, including icons and the invisible area around switches.
 

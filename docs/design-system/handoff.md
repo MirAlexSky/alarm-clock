@@ -90,6 +90,7 @@ For a running timer, `id` identifies one run, `name` and `total_seconds` come fr
 | 29 | In GNOME 42 with the extension, open the indicator with running, paused, and expired timers. Select a row. Repeat with an empty list | Runs appear in this order: ringing, expired, ticking by earliest deadline, and paused. Time updates preserve focus. A row opens the correct card. The empty menu shows only commands, including Open. An outside click and Escape close it |
 | 30 | Open the window from the tray, select the information icon beside Settings, and repeat in a narrow window using the keyboard | About opens at both sizes. Closing it returns focus to the button |
 | 31 | From an English session select Russian, quit, and reopen. In a Russian session repeat with English and System language. Simulate a write error | The choice persists and the interface uses it after restart. On a write error the list restores the previous selection and shows an error |
+| 32 | Resize the main window across the header layout transition in both directions in English and Russian. Repeat with enlarged text and a different arrangement of system window buttons. Switch through the tabs with the arrow keys | Each tab label is fully visible. When the upper row runs out of space, all three tabs move to the second row. Settings and About stay in the upper row. The selected tab and keyboard focus survive the move |
 
 ## Local verification
 
