@@ -2,10 +2,9 @@
 #include <glib.h>
 #include <glib/gstdio.h>
 
-#include "time-model.h"
 #include "alarm-enums.h"
-
-#define SCHEMA "io.github.alarm-clock-applet"
+#include "config.h"
+#include "time-model.h"
 
 static GSettings *settings;
 static gchar *journal_path;
@@ -63,85 +62,6 @@ static GVariant *status(TimeModel *model)
     return g_variant_ref_sink(g_variant_builder_end(&list));
 }
 
-static void import_timer(void)
-{
-    reset();
-    const guint32 id = 19;
-    g_autoptr(GSettings) legacy = g_settings_new_with_path(SCHEMA ".alarm",
-        "/io/github/alarm-clock-applet/alarm-19/");
-    g_settings_reset(legacy, "completion-actions");
-    const gint64 now = time(NULL);
-    g_settings_set_enum(legacy, "type", ALARM_TYPE_TIMER);
-    g_settings_set_enum(legacy, "notify-type", ALARM_NOTIFY_COMMAND);
-    g_settings_set_string(legacy, "message", "Legacy timer");
-    g_settings_set_string(legacy, "sound-file", "file:///old-sound.wav");
-    g_settings_set_string(legacy, "command", "/bin/true");
-    g_settings_set_int64(legacy, "time", 13);
-    g_settings_set_int64(legacy, "timestamp", now + 90);
-    g_settings_set_int64(legacy, "started-at", now - 30);
-    g_settings_set_boolean(legacy, "active", TRUE);
-    g_settings_set_value(settings, "alarms", g_variant_new_fixed_array(G_VARIANT_TYPE_UINT32, &id, 1, sizeof(id)));
-
-    TimeModel *model = time_model_new(settings, count_event, NULL);
-    TimeEntry *saved = time_model_find(model, TIME_TIMER, id);
-    TimeRun *run = time_model_run(model, id);
-    g_assert_nonnull(saved);
-    g_assert_nonnull(run);
-    g_assert_false(saved->actions.sound);
-    g_assert_true(saved->actions.launch);
-    g_assert_cmpstr(saved->actions.sound_uri, ==, "file:///old-sound.wav");
-    g_assert_cmpint(run->snapshot.seconds, ==, 120);
-    g_assert_cmpint(run->snapshot.started_at, ==, now - 30);
-    gint64 initial = time_run_remaining(run);
-    g_assert_cmpint(initial, >=, 89);
-    g_assert_cmpint(initial, <=, 90);
-
-    g_assert_true(time_model_run_toggle(model, id));
-    g_autoptr(GVariant) paused_status = status(model);
-    g_assert_cmpuint(g_variant_n_children(paused_status), ==, 0);
-    TimeEntry revised = {.id = id, .kind = TIME_TIMER, .seconds = 22, .name = "Edited",
-                        .actions = {.sound = TRUE, .sound_uri = "file:///new-sound.wav"}};
-    g_assert_true(time_model_save(model, &revised, FALSE, NULL));
-    time_model_free(model);
-
-    g_autoptr(GVariant) runs = g_settings_get_value(settings, "timer-runs");
-    g_autoptr(GVariant) persisted = g_variant_get_child_value(runs, 0);
-    GVariantDict old_run;
-    g_variant_dict_init(&old_run, persisted);
-    g_assert_true(g_variant_dict_remove(&old_run, "timer-id"));
-    GVariant *row_without_timer_id = g_variant_dict_end(&old_run);
-    g_assert_true(g_settings_set_value(settings, "timer-runs",
-        g_variant_new_array(G_VARIANT_TYPE_VARDICT, &row_without_timer_id, 1)));
-
-    model = time_model_new(settings, NULL, NULL);
-    saved = time_model_find(model, TIME_TIMER, id);
-    run = time_model_run(model, id);
-    g_assert_true(time_model_timer_has_runs(model, id));
-    g_assert_cmpint(run->snapshot.phase, ==, TIME_PAUSED);
-    g_assert_cmpint(time_run_remaining(run), ==, initial);
-    g_assert_true(saved->actions.sound);
-    g_assert_false(saved->actions.launch);
-    g_assert_true(time_model_delete(model, TIME_TIMER, id));
-    g_assert_true(time_model_run_toggle(model, id));
-    g_autoptr(GVariant) active_status = status(model);
-    g_assert_cmpuint(g_variant_n_children(active_status), ==, 1);
-    g_autoptr(GVariant) row = g_variant_get_child_value(active_status, 0);
-    gint row_id;
-    gint64 total, started;
-    const gchar *name;
-    g_assert_true(g_variant_lookup(row, "id", "i", &row_id));
-    g_assert_true(g_variant_lookup(row, "name", "&s", &name));
-    g_assert_true(g_variant_lookup(row, "total_seconds", "x", &total));
-    g_assert_true(g_variant_lookup(row, "started_at", "x", &started));
-    g_assert_cmpint(row_id, ==, id);
-    g_assert_cmpstr(name, ==, "Legacy timer");
-    g_assert_cmpint(total, ==, 120);
-    g_assert_cmpint(started, ==, now - 30);
-    g_assert_true(time_model_stop(model, id));
-    g_assert_null(time_model_find(model, TIME_TIMER, id));
-    time_model_free(model);
-}
-
 static void finish_once(void)
 {
     reset();
@@ -176,6 +96,7 @@ static void parallel_runs(void)
     TimeRun *first = time_model_start(model, timer_id);
     g_assert_nonnull(first);
     guint first_id = first->snapshot.id;
+    const time_t first_started = first->snapshot.started_at;
 
     draft.id = timer_id;
     draft.seconds = 180;
@@ -205,6 +126,25 @@ static void parallel_runs(void)
     g_assert_cmpint(second->snapshot.phase, ==, TIME_RUNNING);
     g_assert_true(time_model_run_toggle(model, first_id));
     g_assert_true(time_model_delete(model, TIME_TIMER, timer_id));
+    g_autoptr(GVariant) resumed = status(model);
+    g_assert_cmpuint(g_variant_n_children(resumed), ==, 2);
+    g_autoptr(GVariant) first_row = g_variant_get_child_value(resumed, 0);
+    gint status_id;
+    g_assert_true(g_variant_lookup(first_row, "id", "i", &status_id));
+    if (status_id != first_id) {
+        g_variant_unref(first_row);
+        first_row = g_variant_get_child_value(resumed, 1);
+    }
+    g_assert_true(g_variant_lookup(first_row, "id", "i", &status_id));
+    g_assert_cmpint(status_id, ==, first_id);
+    gint64 remaining, started_at, total, elapsed;
+    g_assert_true(g_variant_lookup(first_row, "remaining_seconds", "x", &remaining));
+    g_assert_true(g_variant_lookup(first_row, "started_at", "x", &started_at));
+    g_assert_true(g_variant_lookup(first_row, "total_seconds", "x", &total));
+    g_assert_true(g_variant_lookup(first_row, "elapsed_seconds", "x", &elapsed));
+    g_assert_cmpint(started_at, ==, first_started);
+    g_assert_cmpint(total, ==, 120);
+    g_assert_cmpint(elapsed + remaining, ==, total);
     g_assert_true(time_model_stop(model, first_id));
     g_assert_nonnull(time_model_run(model, second_id));
     g_assert_true(time_model_timer_has_runs(model, timer_id));
@@ -236,16 +176,23 @@ static void calendar(void)
     g_assert_cmpint(time_next_alarm(two_thirty, 0, first), ==, utc(10, 26, 1, 30));
 }
 
+static GSettings *alarm_settings(guint id)
+{
+    g_autofree gchar *path = g_strdup_printf(ALARM_SETTINGS_PATH "alarm-%u/", id);
+    return g_settings_new_with_path(ALARM_SETTINGS_ID ".alarm", path);
+}
+
 static GSettings *seed_alarm(guint32 id, gboolean enabled, gint64 seconds)
 {
-    g_autofree gchar *path = g_strdup_printf("/io/github/alarm-clock-applet/alarm-%u/", id);
-    GSettings *entry = g_settings_new_with_path(SCHEMA ".alarm", path);
+    GSettings *entry = alarm_settings(id);
     g_settings_set_enum(entry, "type", ALARM_TYPE_CLOCK);
     g_settings_set_string(entry, "message", "Daily alarm");
     g_settings_set_int64(entry, "time", seconds);
     g_settings_reset(entry, "clock-deliveries");
     g_settings_reset(entry, "clock-snooze");
-    g_settings_set(entry, "clock-state", "(xxb)", (gint64)0, (gint64)0, FALSE);
+    g_settings_reset(entry, "clock-event-at");
+    g_autofree gchar *generation = g_uuid_string_random();
+    g_settings_set(entry, "clock-generation", "(stsbss)", generation, (guint64)0, "", FALSE, "", "");
     g_settings_set_flags(entry, "repeat", 127);
     g_settings_set_boolean(entry, "active", enabled);
     g_settings_set_value(settings, "alarms",
@@ -275,6 +222,14 @@ static void timezone_on_restart(void)
     time_model_free(model);
 }
 
+static guint64 delivery_marker(time_t timestamp, guint seconds)
+{
+    g_autoptr(GDateTime) date = g_date_time_new_from_unix_local(timestamp);
+    guint64 day = g_date_time_get_year(date) * 10000 + g_date_time_get_month(date) * 100 +
+        g_date_time_get_day_of_month(date);
+    return day * 86400 + seconds;
+}
+
 static void calendar_rollback(void)
 {
     reset();
@@ -287,7 +242,9 @@ static void calendar_rollback(void)
     g_settings_set_string(alarm, "clock-zone", "TZ=Europe/Paris");
 
     /* After a clock change, the next alarm date can precede the last delivered alarm. */
-    g_settings_set(alarm, "clock-state", "(xxb)", (gint64)later, (gint64)0, FALSE);
+    guint64 delivered = delivery_marker(later, seconds);
+    g_settings_set_value(alarm, "clock-deliveries",
+        g_variant_new_fixed_array(G_VARIANT_TYPE_UINT64, &delivered, 1, sizeof(delivered)));
     TimeModel *model = time_model_new(settings, count_event, NULL);
     g_assert_true(time_model_enable(model, id, TRUE));
     g_assert_cmpint(time_model_find(model, TIME_ALARM, id)->deadline, ==, next);
@@ -295,20 +252,13 @@ static void calendar_rollback(void)
     time_model_free(model);
 
     /* If the date matches, the alarm for that day has already been delivered. */
-    g_settings_set(alarm, "clock-state", "(xxb)", (gint64)next, (gint64)0, FALSE);
-    g_settings_reset(alarm, "clock-deliveries");
+    delivered = delivery_marker(next, seconds);
+    g_settings_set_value(alarm, "clock-deliveries",
+        g_variant_new_fixed_array(G_VARIANT_TYPE_UINT64, &delivered, 1, sizeof(delivered)));
     model = time_model_new(settings, count_event, NULL);
     g_assert_true(time_model_enable(model, id, TRUE));
     g_assert_cmpint(time_model_find(model, TIME_ALARM, id)->deadline, ==, later);
     time_model_free(model);
-}
-
-static guint64 delivery_marker(time_t timestamp, guint seconds)
-{
-    g_autoptr(GDateTime) date = g_date_time_new_from_unix_local(timestamp);
-    guint64 day = g_date_time_get_year(date) * 10000 + g_date_time_get_month(date) * 100 +
-        g_date_time_get_day_of_month(date);
-    return day * 86400 + seconds;
 }
 
 static void delivered_dates_on_restart(void)
@@ -452,13 +402,17 @@ static void assert_alarm_countdown(TimeModel *model, const TimeEntry *alarm, gin
     g_assert_cmpuint(g_variant_n_children(result), ==, 1);
     g_autoptr(GVariant) row = g_variant_get_child_value(result, 0);
     gint actual_id;
-    gint64 actual_remaining, actual_total;
+    gint64 actual_remaining, actual_total, started_at, elapsed;
     g_assert_true(g_variant_lookup(row, "id", "i", &actual_id));
     g_assert_true(g_variant_lookup(row, "remaining_seconds", "x", &actual_remaining));
     g_assert_true(g_variant_lookup(row, "total_seconds", "x", &actual_total));
+    g_assert_true(g_variant_lookup(row, "started_at", "x", &started_at));
+    g_assert_true(g_variant_lookup(row, "elapsed_seconds", "x", &elapsed));
     g_assert_cmpuint(actual_id, ==, alarm->id);
     g_assert_cmpint(actual_remaining, ==, remaining);
     g_assert_cmpint(actual_total, ==, total);
+    g_assert_cmpint(started_at, >, 0);
+    g_assert_cmpint(elapsed + actual_remaining, ==, actual_total);
     g_assert_true(time_model_nearest(model, &actual_remaining) == alarm);
     g_assert_cmpint(actual_remaining, ==, remaining);
 }
@@ -565,29 +519,26 @@ static void snooze_disabled_and_restart(void)
     end_snooze_test(model);
 }
 
-static void snooze_legacy_and_reboot(void)
+static void snooze_after_reboot(void)
 {
     start_snooze_test();
-    const guint32 id = 31;
-    g_autoptr(GSettings) config = seed_alarm(id, TRUE, 10 * 3600);
-    g_settings_set_flags(config, "repeat", 0);
-    g_settings_set_string(config, "clock-zone", "TZ=Europe/Paris");
-    g_settings_set_int64(config, "timestamp", wall_seconds + 240);
-    g_settings_set_int64(config, "started-at", wall_seconds - 300);
-    g_settings_set(config, "clock-state", "(xxb)", (gint64)wall_seconds - 3600, (gint64)0, TRUE);
-
     TimeModel *model = time_model_new(settings, count_event, NULL);
-    TimeEntry *alarm = time_model_find(model, TIME_ALARM, id);
+    TimeEntry *alarm = fire_alarm(model, 0);
+    const guint id = alarm->id;
+    time_model_clear_events(model, TRUE);
     g_assert_false(alarm->enabled);
     g_assert_cmpint(alarm->deadline, ==, 0);
-    assert_alarm_countdown(model, alarm, 240, 9 * 60);
+    assert_alarm_countdown(model, alarm, 9 * 60, 9 * 60);
     time_model_free(model);
 
     /* A different boot discards the saved CLOCK_BOOTTIME value. */
-    g_settings_set(config, "clock-snooze", "(xxxs)", (gint64)wall_seconds - 300,
-        (gint64)(wall_seconds + 240) * G_USEC_PER_SEC, (gint64)1, "previous-boot");
-    wall_seconds += 60;
+    g_autoptr(GSettings) config = alarm_settings(id);
+    g_settings_set(config, "clock-snooze", "(xxxs)", (gint64)wall_seconds,
+        (gint64)(wall_seconds + 9 * 60) * G_USEC_PER_SEC, (boot_seconds + 9 * 60) * G_USEC_PER_SEC,
+        "previous-boot");
+    wall_seconds += 6 * 60;
     boot_seconds = 30;
+    events = 0;
     model = time_model_new(settings, count_event, NULL);
     alarm = time_model_find(model, TIME_ALARM, id);
     g_assert_false(alarm->enabled);
@@ -600,45 +551,18 @@ static void snooze_legacy_and_reboot(void)
     end_snooze_test(model);
 }
 
-static void snooze_legacy_repeating(void)
-{
-    start_snooze_test();
-    const guint32 id = 32;
-    const time_t calendar = wall_seconds + 60;
-    g_autoptr(GSettings) config = seed_alarm(id, TRUE, 10 * 3600);
-    g_settings_set_string(config, "clock-zone", "TZ=Europe/Paris");
-    g_settings_set_int64(config, "timestamp", calendar + 240);
-    g_settings_set_int64(config, "started-at", calendar - 300);
-    g_settings_set(config, "clock-state", "(xxb)", (gint64)calendar - 86400, (gint64)0, TRUE);
-
-    TimeModel *model = time_model_new(settings, count_event, NULL);
-    TimeEntry *alarm = time_model_find(model, TIME_ALARM, id);
-    g_assert_true(alarm->enabled);
-    g_assert_cmpint(alarm->deadline, ==, calendar);
-    assert_alarm_countdown(model, alarm, 60, 300);
-    advance(model, 60, 60);
-    g_assert_cmpuint(events, ==, 1);
-    g_assert_cmpint(alarm->event.at, ==, calendar);
-    advance(model, 240, 240);
-    g_assert_cmpuint(events, ==, 2);
-    g_assert_cmpint(alarm->event.at, ==, calendar + 240);
-    g_assert_cmpint(alarm->deadline, ==, calendar + 86400);
-    end_snooze_test(model);
-}
-
 int main(int argc, char **argv)
 {
     g_autoptr(GError) error = NULL;
     g_autofree gchar *config_home = g_dir_make_tmp("alarm-clock-model-XXXXXX", &error);
     g_assert_no_error(error);
     g_setenv("XDG_CONFIG_HOME", config_home, TRUE);
-    g_autofree gchar *journal_dir = g_build_filename(config_home, "alarm-clock-applet", NULL);
+    g_autofree gchar *journal_dir = g_build_filename(config_home, ALARM_PROFILE_DIR, NULL);
     journal_path = g_build_filename(journal_dir, "event-journal", NULL);
     g_setenv("TZ", "Europe/Paris", TRUE);
     g_setenv("GSETTINGS_BACKEND", "memory", TRUE);
     g_test_init(&argc, &argv, NULL);
-    settings = g_settings_new(SCHEMA);
-    g_test_add_func("/time/legacy-snapshot", import_timer);
+    settings = g_settings_new(ALARM_SETTINGS_ID);
     g_test_add_func("/time/completion-once", finish_once);
     g_test_add_func("/time/parallel-runs", parallel_runs);
     g_test_add_func("/time/saved-timer-order", saved_timer_order);
@@ -650,8 +574,7 @@ int main(int argc, char **argv)
     g_test_add_func("/time/alarm-snooze-overlap", snooze_overlap);
     g_test_add_func("/time/alarm-snooze-batch-order", snooze_batch_order);
     g_test_add_func("/time/alarm-snooze-disabled-and-restart", snooze_disabled_and_restart);
-    g_test_add_func("/time/alarm-snooze-legacy-and-reboot", snooze_legacy_and_reboot);
-    g_test_add_func("/time/alarm-snooze-legacy-repeating", snooze_legacy_repeating);
+    g_test_add_func("/time/alarm-snooze-after-reboot", snooze_after_reboot);
     int result = g_test_run();
     g_object_unref(settings);
     g_unlink(journal_path);

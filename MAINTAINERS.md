@@ -3,6 +3,7 @@
 ## Application development
 
 - Use the [Time design system](docs/design-system/README.md) as the source of truth for the interface. The [original UX specification](docs/ux/timer-ux-spec.md) provides background.
+- Use the fork's [storage format](docs/design-system/implementation.md#time-and-storage) as the baseline for future releases. Keep settings, saved entries, and active runs readable across updates.
 - To update a per-user installation at `~/.local/opt/alarm-clock-applet`, use the [command in the README](README.md#update-a-per-user-installation). It updates the application and the per-user GNOME extension in one run.
 - Write source strings, comments, and project documentation in English. Keep Russian text in localization resources and localized pages. Add a Russian translation for each new user-facing string and verify it in both locales.
 

@@ -8,7 +8,7 @@ The Time design system records the approved Alarm Clock interface as implemented
 | [Components](components.md) | Anatomy, sizes, states, and interaction contracts |
 | [Screens and transitions](patterns.md) | Layout and complete flows for timers, stopwatches, alarms, and settings |
 | [Handoff and acceptance](handoff.md) | Mockup references, Linux implementation, accessibility, and acceptance scenarios |
-| [GTK 3 implementation](implementation.md) | Storage, migration, and verification for the desktop app |
+| [GTK 3 implementation](implementation.md) | Storage and verification for the desktop app |
 | [Tokens 1.0.0](tokens.json) | Numeric values and semantic colors for GTK 3 and the visual catalog |
 | [Visual examples](preview.html) | Approved screens and states in light, dark, and high contrast. [Tray panel](preview.html#tray) · [Ringing timer card](preview.html#timer-finished) |
 | [Historical UX specification](../ux/timer-ux-spec.md) | Original project flows and rationale |

@@ -12,11 +12,11 @@
 #include "prefs.h"
 
 #define DESKTOP_GROUP "Desktop Entry"
-#define DESKTOP_FILE PACKAGE ".desktop"
+#define AUTOSTART_FILE ALARM_PROFILE_DIR ".desktop"
 
 static gchar *autostart_path(const gchar *config_dir)
 {
-    return g_build_filename(config_dir, "autostart", DESKTOP_FILE, NULL);
+    return g_build_filename(config_dir, "autostart", AUTOSTART_FILE, NULL);
 }
 
 static gchar *current_autostart_path(void)
@@ -132,7 +132,7 @@ gboolean prefs_show_label_set(AlarmApplet *applet, gboolean enabled)
 
 static gchar *language_path(void)
 {
-    return g_build_filename(g_get_user_config_dir(), PACKAGE, "interface-language", NULL);
+    return g_build_filename(g_get_user_config_dir(), ALARM_PROFILE_DIR, "interface-language", NULL);
 }
 
 gchar *prefs_language_get(void)

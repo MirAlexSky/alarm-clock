@@ -2,9 +2,8 @@
 #include <glib/gstdio.h>
 #include <unistd.h>
 
+#include "config.h"
 #include "time-model.h"
-
-#define SCHEMA "io.github.alarm-clock-applet"
 
 static GSettings *settings;
 static gchar *profile;
@@ -132,8 +131,8 @@ static TimeEntry *start_alarm(TimeModel *model)
     g_assert_true(time_model_save(model, &alarm, TRUE, &id));
     TimeEntry *entry = time_model_find(model, TIME_ALARM, id);
     entry->deadline = time(NULL) - 1;
-    g_autofree gchar *path = g_strdup_printf("/io/github/alarm-clock-applet/alarm-%u/", id);
-    g_autoptr(GSettings) config = g_settings_new_with_path(SCHEMA ".alarm", path);
+    g_autofree gchar *path = g_strdup_printf(ALARM_SETTINGS_PATH "alarm-%u/", id);
+    g_autoptr(GSettings) config = g_settings_new_with_path(ALARM_SETTINGS_ID ".alarm", path);
     g_assert_true(g_settings_set_int64(config, "timestamp", entry->deadline));
     return entry;
 }
@@ -295,8 +294,8 @@ int main(int argc, char **argv)
     g_setenv("GSETTINGS_BACKEND", "memory", TRUE);
     g_setenv("TZ", "Europe/Paris", TRUE);
     g_test_init(&argc, &argv, NULL);
-    settings = g_settings_new(SCHEMA);
-    g_autofree gchar *directory = g_build_filename(profile, "alarm-clock-applet", NULL);
+    settings = g_settings_new(ALARM_SETTINGS_ID);
+    g_autofree gchar *directory = g_build_filename(profile, ALARM_PROFILE_DIR, NULL);
     g_assert_cmpint(g_mkdir(directory, 0700), ==, 0);
     journal_path = g_build_filename(directory, "event-journal", NULL);
     launch_log = g_build_filename(profile, "launched", NULL);

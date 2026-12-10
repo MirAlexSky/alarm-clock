@@ -111,13 +111,7 @@ static void init_sounds(AlarmApplet *applet)
     const gchar *alarm_uri = soft_chime ? soft_chime->data : system_sound ? system_sound->data : NULL;
     const gchar *timer_uri = blip ? blip->data : alarm_uri;
     const gchar *done_uri = standard ? standard->data : classic_blip ? classic_blip->data : timer_uri;
-
-    /* The old form stored the bundled sound URI even when the default was selected. */
-    g_autoptr(GFile) chime_file = soft_chime ? g_file_new_for_uri(soft_chime->data) : NULL;
-    g_autoptr(GFile) directory = chime_file ? g_file_get_parent(chime_file) : NULL;
-    g_autoptr(GFile) legacy_file = directory ? g_file_get_child(directory, "time-signal.wav") : NULL;
-    g_autofree gchar *legacy_uri = legacy_file ? g_file_get_uri(legacy_file) : NULL;
-    time_model_set_sound_defaults(applet->model, timer_uri, alarm_uri, done_uri, legacy_uri);
+    time_model_set_sound_defaults(applet->model, timer_uri, alarm_uri, done_uri);
 }
 
 gboolean alarm_applet_indicator_supports_label(AlarmApplet *applet)
@@ -594,9 +588,7 @@ static GVariant *tray_timers(TimeModel *model)
                               entry->name && *entry->name ? entry->name : _("Untitled"),
                               _(statuses[timer->group]), digits, timer->group == TRAY_SOUNDING);
     }
-    /* The extension needs the old labels until GNOME reloads it. */
-    return g_variant_new("(sss" TRAY_TIMER_ARRAY ")", _("Running timers"), _("No running timers"),
-                         _("Open timers"), &rows);
+    return g_variant_new("(s" TRAY_TIMER_ARRAY ")", _("Running timers"), &rows);
 }
 
 static void status_method_call(GDBusConnection *connection, const gchar *sender, const gchar *object_path,
@@ -613,7 +605,7 @@ static void status_method_call(GDBusConnection *connection, const gchar *sender,
         gint64 started_at;
         g_variant_get(parameters, "(ux)", &id, &started_at);
         const TimeRun *run = time_model_run(applet->model, id);
-        /* Selecting the legacy row opens the list of timer runs. */
+        /* Open the timer list if the selected run has already disappeared. */
         time_window_open_event(applet->window, TIME_TIMER,
                                run && run->snapshot.started_at == started_at ? id : G_MAXUINT);
         g_dbus_method_invocation_return_value(invocation, NULL);
@@ -639,8 +631,6 @@ static void register_status(AlarmApplet *applet)
         "<method name='GetActiveTimers'><arg name='timers' type='aa{sv}' direction='out'/></method>"
         "<method name='GetTrayTimers'>"
         "<arg name='title' type='s' direction='out'/>"
-        "<arg name='empty' type='s' direction='out'/>"
-        "<arg name='open' type='s' direction='out'/>"
         "<arg name='runs' type='" TRAY_TIMER_ARRAY "' direction='out'/>"
         "</method>"
         "<method name='OpenTrayTimer'>"
@@ -663,14 +653,9 @@ static void startup(GApplication *application, gpointer data)
     AlarmApplet *applet = data;
     g_application_hold(application);
 
-#ifdef ENABLE_GCONF_MIGRATION
-    if(!g_spawn_command_line_sync("alarm-clock-applet-gconf-migration", NULL, NULL, NULL, NULL))
-        g_spawn_command_line_sync("./gconf-migration/alarm-clock-applet-gconf-migration", NULL, NULL, NULL, NULL);
-#endif
-
     gst_init(NULL, NULL);
     init_notifications(applet);
-    applet->settings_global = g_settings_new(APP_ID);
+    applet->settings_global = g_settings_new(ALARM_SETTINGS_ID);
     applet->model = time_model_new(applet->settings_global, show_event, applet);
     init_sounds(applet);
     time_style_init(applet->settings_global);

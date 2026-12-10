@@ -6,4 +6,4 @@ src/event-journal.c
 src/time-style.c
 src/time-window.c
 scripts/update-user-installation.py
-data/io.github.alarm-clock-applet.gschema.xml
+data/io.github.miralexsky.AlarmClock.gschema.xml

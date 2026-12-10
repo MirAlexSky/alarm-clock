@@ -8,6 +8,8 @@
 #include <string.h>
 #include <unistd.h>
 
+#include "config.h"
+
 #define JOURNAL_TYPE G_VARIANT_TYPE("a{sa{sv}}")
 
 typedef struct {
@@ -110,7 +112,7 @@ static void write_snapshot(gpointer data, gpointer user_data)
 EventJournal *event_journal_new(void)
 {
     EventJournal *journal = g_new0(EventJournal, 1);
-    journal->directory = g_build_filename(g_get_user_config_dir(), "alarm-clock-applet", NULL);
+    journal->directory = g_build_filename(g_get_user_config_dir(), ALARM_PROFILE_DIR, NULL);
     journal->path = g_build_filename(journal->directory, "event-journal", NULL);
     journal->records = g_hash_table_new_full(g_str_hash, g_str_equal, g_free, (GDestroyNotify)g_variant_unref);
     journal->results = g_async_queue_new_full(write_done);

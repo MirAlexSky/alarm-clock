@@ -8,10 +8,9 @@
 #include <string.h>
 
 #include "alarm-enums.h"
+#include "config.h"
 #include "event-journal.h"
 
-#define APP_SCHEMA "io.github.alarm-clock-applet"
-#define ENTRY_SCHEMA APP_SCHEMA ".alarm"
 #define SECOND ((gint64) G_USEC_PER_SEC)
 #define SOUND_LIMIT (20 * 60)
 #define ALARM_SNOOZE_SECONDS (9 * 60)
@@ -26,7 +25,6 @@ struct _TimeModel {
     gchar *default_timer_sound;
     gchar *default_alarm_sound;
     gchar *default_done_sound;
-    gchar *legacy_signal;
     TimeEvent done_sound;
     gchar *boot_id;
     gchar *zone;
@@ -59,8 +57,8 @@ static gchar *calendar_zone(void)
 
 static GSettings *entry_settings(guint id)
 {
-    g_autofree gchar *path = g_strdup_printf("/io/github/alarm-clock-applet/alarm-%u/", id);
-    return g_settings_new_with_path(ENTRY_SCHEMA, path);
+    g_autofree gchar *path = g_strdup_printf(ALARM_SETTINGS_PATH "alarm-%u/", id);
+    return g_settings_new_with_path(ALARM_SETTINGS_ID ".alarm", path);
 }
 
 static void event_stop_sound(TimeEvent *event)
@@ -448,8 +446,6 @@ static gboolean replay_run(TimeModel *model, TimeRun *run)
         entry->event.launch_pending = FALSE;
         entry->event.launch_attempted = TRUE;
     }
-    if (entry->event.at && !entry->event.id)
-        entry->event.id = g_strdup_printf("%s:%" G_GINT64_FORMAT, entry->generation, (gint64)entry->event.at);
     return TRUE;
 }
 
@@ -488,13 +484,14 @@ static void read_runs(TimeModel *model)
     g_autoptr(GVariant) list = g_settings_get_value(model->settings, "timer-runs");
     for (gsize i = 0; i < g_variant_n_children(list); i++) {
         g_autoptr(GVariant) row = g_variant_get_child_value(list, i);
-        guint id;
-        if (!g_variant_lookup(row, "id", "u", &id) || time_model_run(model, id))
+        guint id, timer_id;
+        const gchar *generation = get_string(row, "generation");
+        if (!g_variant_lookup(row, "id", "u", &id) || time_model_run(model, id) ||
+            !g_variant_lookup(row, "timer-id", "u", &timer_id) || !*generation)
             continue;
 
         TimeRun *run = g_new0(TimeRun, 1);
-        if (!g_variant_lookup(row, "timer-id", "u", &run->timer_id))
-            run->timer_id = id;
+        run->timer_id = timer_id;
         TimeEntry *entry = &run->snapshot;
         entry->kind = TIME_TIMER;
         entry->id = id;
@@ -503,9 +500,7 @@ static void read_runs(TimeModel *model)
             run_free(run);
             continue;
         }
-        const gchar *generation = get_string(row, "generation");
-        entry->generation = *generation ? g_strdup(generation) :
-            g_strdup_printf("legacy-run-%u-%" G_GINT64_FORMAT, id, (gint64)entry->started_at);
+        entry->generation = g_strdup(generation);
         g_variant_lookup(row, "revision", "t", &entry->revision);
         entry->event.id = read_event_id(row);
         g_variant_lookup(row, "launch-pending", "b", &entry->event.launch_pending);
@@ -520,7 +515,7 @@ static void read_runs(TimeModel *model)
         g_variant_lookup(row, "options", "(bbb)", &entry->actions.sound,
             &entry->actions.loop, &entry->actions.launch);
         g_variant_lookup(row, "done-sound", "(bs)", &entry->actions.done_sound_disabled, &entry->actions.done_sound_uri);
-        if (entry->event.launch_pending && entry->event.at) {
+        if (entry->event.launch_pending && entry->event.at && entry->event.id) {
             entry->event.launch_app_id = g_strdup(entry->actions.app_id);
             entry->event.launch_command = g_strdup(entry->actions.command);
             entry->event.write_pending = TRUE;
@@ -629,9 +624,8 @@ static void record_alarm(TimeModel *model, TimeEntry *entry, gboolean deleted)
     if (deleted) {
         g_variant_builder_add(&state, "{sv}", "deleted", g_variant_new_boolean(TRUE));
     } else {
-        g_variant_builder_add(&state, "{sv}", "calendar", g_variant_new("(bxxxx)", entry->enabled,
-            (gint64)entry->started_at, (gint64)entry->deadline, (gint64)entry->delivered_at,
-            (gint64)entry->event.at));
+        g_variant_builder_add(&state, "{sv}", "calendar", g_variant_new("(bxxx)", entry->enabled,
+            (gint64)entry->started_at, (gint64)entry->deadline, (gint64)entry->event.at));
         g_variant_builder_add(&state, "{sv}", "snooze", snooze_state(model, entry));
         g_variant_builder_add(&state, "{sv}", "deliveries", write_deliveries(entry));
         add_string(&state, "zone", model->zone);
@@ -639,8 +633,7 @@ static void record_alarm(TimeModel *model, TimeEntry *entry, gboolean deleted)
     event_journal_record(model->journal, TIME_ALARM, entry->id, g_variant_builder_end(&state));
 }
 
-static gboolean replay_alarm(TimeModel *model, TimeEntry *entry, gboolean *legacy_snooze,
-                             GVariant **snooze, gchar **previous_zone)
+static gboolean replay_alarm(TimeModel *model, TimeEntry *entry, GVariant **snooze, gchar **previous_zone)
 {
     GVariant *transition = matching_record(model, entry);
     if (newer_record(transition, entry)) {
@@ -649,16 +642,13 @@ static gboolean replay_alarm(TimeModel *model, TimeEntry *entry, gboolean *legac
         if (deleted)
             return FALSE;
 
-        gint64 started, deadline, delivered, at;
-        if (g_variant_lookup(transition, "calendar", "(bxxxx)", &entry->enabled, &started, &deadline,
-                             &delivered, &at)) {
+        gint64 started, deadline, at;
+        if (g_variant_lookup(transition, "calendar", "(bxxx)", &entry->enabled, &started, &deadline, &at)) {
             entry->started_at = started;
             entry->deadline = deadline;
-            entry->delivered_at = delivered;
             event_clear(&entry->event);
             entry->event.at = at;
             entry->event.id = read_event_id(transition);
-            *legacy_snooze = FALSE;
             g_clear_pointer(previous_zone, g_free);
             *previous_zone = g_strdup(get_string(transition, "zone"));
             g_clear_pointer(snooze, g_variant_unref);
@@ -672,8 +662,6 @@ static gboolean replay_alarm(TimeModel *model, TimeEntry *entry, gboolean *legac
         entry->event.launch_pending = FALSE;
         entry->event.launch_attempted = TRUE;
     }
-    if (entry->event.at && !entry->event.id)
-        entry->event.id = g_strdup_printf("%s:%" G_GINT64_FORMAT, entry->generation, (gint64)entry->event.at);
     return TRUE;
 }
 
@@ -683,8 +671,7 @@ static gboolean write_clock_state(TimeModel *model, GSettings *config, const Tim
     return g_settings_set_boolean(config, "active", entry->enabled) &&
         g_settings_set_int64(config, "timestamp", entry->deadline) &&
         g_settings_set_int64(config, "started-at", entry->started_at) &&
-        g_settings_set(config, "clock-state", "(xxb)", (gint64)entry->delivered_at,
-            (gint64)entry->event.at, FALSE) &&
+        g_settings_set_int64(config, "clock-event-at", entry->event.at) &&
         g_settings_set(config, "clock-generation", "(stsbss)", entry->generation ? entry->generation : "",
             entry->revision, event->id ? event->id : "", event->launch_pending,
             event->launch_pending && event->launch_app_id ? event->launch_app_id : "",
@@ -725,85 +712,39 @@ static gboolean write_definitions(TimeModel *model, const TimeEntry *omit, const
     return g_settings_set_value(model->settings, "alarms", g_variant_builder_end(&ids));
 }
 
-static TimeEntry *read_definition(guint id, GSettings *config, gboolean *legacy_snooze)
+static TimeEntry *read_definition(guint id, GSettings *config)
 {
     TimeEntry *entry = g_new0(TimeEntry, 1);
     entry->id = id;
     entry->kind = g_settings_get_enum(config, "type") == ALARM_TYPE_TIMER ? TIME_TIMER : TIME_ALARM;
     entry->name = g_settings_get_string(config, "message");
     entry->seconds = g_settings_get_int64(config, "time");
+    entry->actions.sound_uri = g_settings_get_string(config, "sound-file");
+    entry->actions.loop = g_settings_get_boolean(config, "sound-repeat");
+    entry->actions.command = g_settings_get_string(config, "command");
+    g_settings_get(config, "completion-actions", "(bbs)",
+        &entry->actions.sound, &entry->actions.launch, &entry->actions.app_id);
+    if (entry->kind == TIME_TIMER) {
+        g_settings_get(config, "done-sound", "(bs)", &entry->actions.done_sound_disabled, &entry->actions.done_sound_uri);
+        return entry;
+    }
+
+    g_settings_get(config, "clock-generation", "(stsbss)", &entry->generation, &entry->revision,
+        &entry->event.id, &entry->event.launch_pending, &entry->event.launch_app_id, &entry->event.launch_command);
+    if (!*entry->generation) {
+        entry_free(entry);
+        return NULL;
+    }
     entry->days = g_settings_get_flags(config, "repeat");
     entry->enabled = g_settings_get_boolean(config, "active");
     entry->deadline = g_settings_get_int64(config, "timestamp");
     entry->started_at = g_settings_get_int64(config, "started-at");
-    entry->actions.sound_uri = g_settings_get_string(config, "sound-file");
-    entry->actions.loop = g_settings_get_boolean(config, "sound-repeat");
-    entry->actions.command = g_settings_get_string(config, "command");
-    if (entry->kind == TIME_TIMER)
-        g_settings_get(config, "done-sound", "(bs)", &entry->actions.done_sound_disabled, &entry->actions.done_sound_uri);
-
-    g_autoptr(GVariant) options = g_settings_get_user_value(config, "completion-actions");
-    if (options) {
-        g_variant_get(options, "(bbs)", &entry->actions.sound, &entry->actions.launch, &entry->actions.app_id);
-    } else {
-        const gint old = g_settings_get_enum(config, "notify-type");
-        entry->actions.sound = old == ALARM_NOTIFY_SOUND;
-        entry->actions.launch = old == ALARM_NOTIFY_COMMAND;
-        entry->actions.app_id = g_strdup("");
-        g_settings_set(config, "completion-actions", "(bbs)", entry->actions.sound, entry->actions.launch, "");
-    }
-
-    if (entry->kind == TIME_ALARM) {
-        gint64 last, pending;
-        g_settings_get(config, "clock-state", "(xxb)", &last, &pending, legacy_snooze);
-        entry->delivered_at = last;
-        entry->event.at = pending;
-        g_settings_get(config, "clock-generation", "(stsbss)", &entry->generation, &entry->revision,
-            &entry->event.id, &entry->event.launch_pending, &entry->event.launch_app_id, &entry->event.launch_command);
-        if (!*entry->generation) {
-            g_free(entry->generation);
-            entry->generation = g_strdup_printf("legacy-alarm-%u", id);
-        }
-        if (!*entry->event.id)
-            g_clear_pointer(&entry->event.id, g_free);
-        g_autoptr(GVariant) deliveries = g_settings_get_value(config, "clock-deliveries");
-        restore_deliveries(entry, deliveries);
-    }
+    entry->event.at = g_settings_get_int64(config, "clock-event-at");
+    if (!*entry->event.id)
+        g_clear_pointer(&entry->event.id, g_free);
+    g_autoptr(GVariant) deliveries = g_settings_get_value(config, "clock-deliveries");
+    restore_deliveries(entry, deliveries);
     return entry;
-}
-
-static gint by_start(gconstpointer first, gconstpointer second)
-{
-    const TimeRun *a = first, *b = second;
-    return (a->snapshot.started_at < b->snapshot.started_at) - (a->snapshot.started_at > b->snapshot.started_at);
-}
-
-static void import_run(TimeModel *model, const TimeEntry *entry)
-{
-    const gint64 deadline = entry->deadline;
-    gint64 started = entry->started_at;
-    if (!started && entry->seconds > 0 && entry->seconds < deadline)
-        started = deadline - entry->seconds;
-    if (deadline <= 0 || started <= 0 || started >= deadline ||
-        deadline - started > G_MAXINT64 / SECOND || time_model_run(model, entry->id) ||
-        time_model_timer_has_runs(model, entry->id))
-        return;
-
-    TimeRun *run = g_new0(TimeRun, 1);
-    run->timer_id = entry->id;
-    copy_settings(&run->snapshot, entry);
-    run->snapshot.seconds = deadline - started;
-    run->snapshot.generation = g_strdup_printf("legacy-run-%u-%" G_GINT64_FORMAT, entry->id, started);
-    run->snapshot.started_at = started;
-    run->snapshot.phase = TIME_RUNNING;
-    const gint64 wall = g_get_real_time();
-    const gint64 left = CLAMP(deadline - wall / SECOND, 0, run->snapshot.seconds);
-    run->due_us = boot_now() + MAX(0, left * SECOND - wall % SECOND);
-    if (!replay_run(model, run)) {
-        run_free(run);
-        return;
-    }
-    model->runs = g_list_insert_sorted(model->runs, run, by_start);
 }
 
 TimeModel *time_model_new(GSettings *settings, TimeEventFunc event, gpointer data)
@@ -830,28 +771,19 @@ TimeModel *time_model_new(GSettings *settings, TimeEventFunc event, gpointer dat
         if (time_model_find(model, TIME_TIMER, values[i]) || time_model_find(model, TIME_ALARM, values[i]))
             continue;
         g_autoptr(GSettings) config = entry_settings(values[i]);
-        gboolean legacy_snooze = FALSE;
-        TimeEntry *entry = read_definition(values[i], config, &legacy_snooze);
+        TimeEntry *entry = read_definition(values[i], config);
+        if (!entry)
+            continue;
         model->entries = g_list_append(model->entries, entry);
-        if (entry->kind == TIME_TIMER && entry->enabled) {
-            import_run(model, entry);
-            if (write_runs(model)) {
-                g_settings_sync();
-                g_settings_set_boolean(config, "active", FALSE);
-            }
-            entry->enabled = FALSE;
-        } else if (entry->kind == TIME_ALARM) {
+        if (entry->kind == TIME_ALARM) {
             g_autofree gchar *previous_zone = g_settings_get_string(config, "clock-zone");
             g_autoptr(GVariant) snooze = g_settings_get_value(config, "clock-snooze");
-            if (!replay_alarm(model, entry, &legacy_snooze, &snooze, &previous_zone)) {
+            if (!replay_alarm(model, entry, &snooze, &previous_zone)) {
                 model->entries = g_list_remove(model->entries, entry);
                 entry_free(entry);
                 continue;
             }
             const gboolean zone_changed = g_strcmp0(previous_zone, model->zone) != 0;
-            const gboolean legacy = !*previous_zone;
-            if (!entry->deliveries && entry->delivered_at)
-                remember_delivery(entry, delivery_key(entry, zone, entry->delivered_at));
             gint64 started = 0, wall_due = 0, due = 0;
             const gchar *boot_id = "";
             if (snooze)
@@ -860,26 +792,15 @@ TimeModel *time_model_new(GSettings *settings, TimeEventFunc event, gpointer dat
 
             gboolean changed = zone_changed || (wall_due > 0 &&
                 (g_strcmp0(model->boot_id, boot_id) != 0 || llabs(entry->snooze.wall_due_us - wall_due) > SECOND));
-            if (legacy_snooze) {
-                /* The old deadline was the snooze. A one-time calendar event had already fired. */
-                if (!entry->snooze.wall_due_us && entry->deadline > 0 && entry->deadline <= G_MAXINT64 / SECOND)
-                    restore_snooze(model, entry, entry->deadline - ALARM_SNOOZE_SECONDS,
-                        entry->deadline * SECOND, 0, NULL);
-                entry->enabled = entry->enabled && entry->days != 0;
-                entry->started_at = entry->enabled
-                    ? (entry->started_at > 0 ? MIN(entry->started_at, now) : now) : 0;
-                entry->deadline = entry->enabled ? next_unfired(entry, zone, entry->started_at) : 0;
-                changed = TRUE;
-            } else if (entry->enabled) {
+            if (entry->enabled) {
                 time_t next = next_unfired(entry, zone, now);
-                if (entry->deadline <= 0 ||
-                    (!legacy && (zone_changed || (next && next < entry->deadline)))) {
+                if (entry->deadline <= 0 || zone_changed || (next && next < entry->deadline)) {
                     entry->started_at = now;
                     entry->deadline = next;
                     changed = TRUE;
                 }
             }
-            if (entry->event.launch_pending && entry->event.at) {
+            if (entry->event.launch_pending && entry->event.at && entry->event.id) {
                 entry->event.write_pending = TRUE;
                 record_alarm(model, entry, FALSE);
                 save_clock_state(model, entry);
@@ -892,21 +813,19 @@ TimeModel *time_model_new(GSettings *settings, TimeEventFunc event, gpointer dat
 }
 
 void time_model_set_sound_defaults(TimeModel *model, const gchar *timer, const gchar *alarm,
-                                   const gchar *done, const gchar *legacy_signal)
+                                   const gchar *done)
 {
     g_free(model->default_timer_sound);
     g_free(model->default_alarm_sound);
     g_free(model->default_done_sound);
-    g_free(model->legacy_signal);
     model->default_timer_sound = g_strdup(timer);
     model->default_alarm_sound = g_strdup(alarm);
     model->default_done_sound = g_strdup(done);
-    model->legacy_signal = g_strdup(legacy_signal);
 }
 
 const gchar *time_model_signal_uri(const TimeModel *model, TimeKind kind, const gchar *uri)
 {
-    if (uri && *uri && g_strcmp0(uri, model->legacy_signal) != 0)
+    if (uri && *uri)
         return uri;
     return kind == TIME_TIMER ? model->default_timer_sound : model->default_alarm_sound;
 }
@@ -930,7 +849,6 @@ void time_model_free(TimeModel *model)
     g_free(model->default_timer_sound);
     g_free(model->default_alarm_sound);
     g_free(model->default_done_sound);
-    g_free(model->legacy_signal);
     event_clear(&model->done_sound);
     g_free(model->boot_id);
     g_free(model->zone);
@@ -953,19 +871,19 @@ static guint available_id(TimeModel *model, TimeKind kind)
 static gboolean write_definition(TimeModel *model, GSettings *config, const TimeEntry *entry)
 {
     const TimeActions *actions = &entry->actions;
-    return g_settings_set_enum(config, "type", entry->kind == TIME_TIMER ? ALARM_TYPE_TIMER : ALARM_TYPE_CLOCK) &&
-        g_settings_set_string(config, "message", entry->name) &&
-        g_settings_set_int64(config, "time", entry->seconds) &&
-        g_settings_set_flags(config, "repeat", entry->days) &&
-        g_settings_set_string(config, "sound-file", actions->sound_uri ? actions->sound_uri : "") &&
-        g_settings_set_boolean(config, "sound-repeat", actions->loop) &&
-        g_settings_set_string(config, "command", actions->command ? actions->command : "") &&
-        g_settings_set_enum(config, "notify-type", actions->launch && !actions->sound ? ALARM_NOTIFY_COMMAND : ALARM_NOTIFY_SOUND) &&
-        g_settings_set(config, "completion-actions", "(bbs)", actions->sound, actions->launch,
-            actions->app_id ? actions->app_id : "") &&
-        (entry->kind != TIME_TIMER || g_settings_set(config, "done-sound", "(bs)",
-            actions->done_sound_disabled, actions->done_sound_uri ? actions->done_sound_uri : "")) &&
-        write_clock_state(model, config, entry);
+    if (!(g_settings_set_enum(config, "type", entry->kind == TIME_TIMER ? ALARM_TYPE_TIMER : ALARM_TYPE_CLOCK) &&
+          g_settings_set_string(config, "message", entry->name) &&
+          g_settings_set_int64(config, "time", entry->seconds) &&
+          g_settings_set_string(config, "sound-file", actions->sound_uri ? actions->sound_uri : "") &&
+          g_settings_set_boolean(config, "sound-repeat", actions->loop) &&
+          g_settings_set_string(config, "command", actions->command ? actions->command : "") &&
+          g_settings_set(config, "completion-actions", "(bbs)", actions->sound, actions->launch,
+              actions->app_id ? actions->app_id : "")))
+        return FALSE;
+    if (entry->kind == TIME_TIMER)
+        return g_settings_set(config, "done-sound", "(bs)", actions->done_sound_disabled,
+            actions->done_sound_uri ? actions->done_sound_uri : "");
+    return g_settings_set_flags(config, "repeat", entry->days) && write_clock_state(model, config, entry);
 }
 
 gboolean time_model_save(TimeModel *model, const TimeEntry *draft, gboolean create, guint *id)
@@ -1004,7 +922,6 @@ gboolean time_model_save(TimeModel *model, const TimeEntry *draft, gboolean crea
         if (old) {
             value.enabled = old->enabled;
             value.event = old->event;
-            value.delivered_at = old->delivered_at;
             value.deliveries = old->deliveries;
             value.deadline = old->deadline;
             value.started_at = old->started_at;
@@ -1012,13 +929,10 @@ gboolean time_model_save(TimeModel *model, const TimeEntry *draft, gboolean crea
         } else if (value.kind == TIME_ALARM) {
             value.enabled = TRUE;
         }
-        if (value.kind == TIME_ALARM &&
+        if (value.kind == TIME_ALARM && value.enabled &&
             (!old || old->seconds != value.seconds || old->days != value.days)) {
-            value.delivered_at = 0;
-            if (value.enabled) {
-                value.started_at = time(NULL);
-                value.deadline = time_next_alarm_for_entry(&value, value.seconds, value.days, value.started_at);
-            }
+            value.started_at = time(NULL);
+            value.deadline = time_next_alarm_for_entry(&value, value.seconds, value.days, value.started_at);
         }
 
         g_autoptr(GSettings) config = entry_settings(value.id);
@@ -1038,7 +952,6 @@ gboolean time_model_save(TimeModel *model, const TimeEntry *draft, gboolean crea
         old->deadline = value.deadline;
         old->started_at = value.started_at;
         old->snooze = value.snooze;
-        old->delivered_at = value.delivered_at;
         if (!create && old->kind == TIME_ALARM && matching_record(model, old))
             checkpoint_alarm(model, old);
     }
@@ -1479,7 +1392,6 @@ static void expire_calendar_alarm(TimeModel *model, TimeEntry *entry, GTimeZone 
         checkpoint_alarm(model, entry);
         return;
     }
-    entry->delivered_at = at;
     remember_delivery(entry, delivery_key(entry, zone, at));
     deliver_alarm_event(model, entry, at);
 }
@@ -1567,11 +1479,9 @@ static void add_status(GVariantBuilder *result, const TimeEntry *entry,
     add_string(&row, "name", entry->name);
     add_string(&row, "type", entry->kind == TIME_TIMER ? "timer" : "clock");
     g_variant_builder_add(&row, "{sv}", "remaining_seconds", g_variant_new_int64(remaining));
-    if (started_at > 0) {
-        g_variant_builder_add(&row, "{sv}", "started_at", g_variant_new_int64(started_at));
-        g_variant_builder_add(&row, "{sv}", "total_seconds", g_variant_new_int64(total));
-        g_variant_builder_add(&row, "{sv}", "elapsed_seconds", g_variant_new_int64(elapsed));
-    }
+    g_variant_builder_add(&row, "{sv}", "started_at", g_variant_new_int64(started_at));
+    g_variant_builder_add(&row, "{sv}", "total_seconds", g_variant_new_int64(total));
+    g_variant_builder_add(&row, "{sv}", "elapsed_seconds", g_variant_new_int64(elapsed));
     g_variant_builder_add_value(result, g_variant_builder_end(&row));
 }
 

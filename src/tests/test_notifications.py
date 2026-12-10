@@ -19,6 +19,7 @@ from gi.repository import Gio, GLib
 
 APP = "io.github.alarm-clock-applet"
 APP_PATH = "/io/github/alarm_clock_applet"
+SETTINGS = "io.github.miralexsky.AlarmClock"
 STATUS = "io.github.alarm_clock_applet.TimerStatus"
 SERVICE = "org.freedesktop.Notifications"
 SERVICE_PATH = "/org/freedesktop/Notifications"
@@ -145,13 +146,23 @@ class Notifications(unittest.TestCase):
 
     def start(self, *timers):
         now = time.time_ns() // 1000
+        boot = time.clock_gettime_ns(time.CLOCK_BOOTTIME) // 1000
+        boot_id = Path("/proc/sys/kernel/random/boot_id").read_text().strip()
         runs = []
         for index, (name, seconds) in enumerate(timers, 1):
-            runs.append(f"{{'id': <uint32 {index}>, 'name': <'{name}'>, "
-                        f"'state': <(uint32 1, int64 {now // 1000000}, int64 {max(1, seconds)}, "
-                        f"int64 {seconds * 1000000}, int64 0, int64 {now}, int64 0)>}}")
+            remaining = seconds * 1_000_000
+            runs.append({
+                "id": GLib.Variant("u", index),
+                "timer-id": GLib.Variant("u", index),
+                "name": GLib.Variant("s", name),
+                "boot-id": GLib.Variant("s", boot_id),
+                "generation": GLib.Variant("s", f"notification-test-{index}"),
+                "state": GLib.Variant("(uxxxxxx)", (
+                    1, now // 1_000_000, max(1, seconds), remaining, boot + remaining, now, 0,
+                )),
+            })
         subprocess.run(
-            ["gsettings", "set", APP, "timer-runs", "[" + ", ".join(runs) + "]"],
+            ["gsettings", "set", SETTINGS, "timer-runs", GLib.Variant("aa{sv}", runs).print_(True)],
             env=self.env, check=True, timeout=2,
         )
         with self.log.open("w") as log:
@@ -198,7 +209,8 @@ class Notifications(unittest.TestCase):
         return call(self.connection, APP, APP_PATH, STATUS, "GetActiveTimers")[0]
 
     def tray(self):
-        return call(self.connection, APP, APP_PATH, STATUS, "GetTrayTimers")[3]
+        _, rows = call(self.connection, APP, APP_PATH, STATUS, "GetTrayTimers")
+        return rows
 
     def window_mapped(self):
         tree = subprocess.run(["xwininfo", "-root", "-tree"], env=self.env,

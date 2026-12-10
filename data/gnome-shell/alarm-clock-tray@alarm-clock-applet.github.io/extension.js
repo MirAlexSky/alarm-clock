@@ -66,7 +66,7 @@ class TrayTimerMenu {
         const request = new Gio.Cancellable();
         this._request = request;
         Gio.DBus.session.call(BUS_NAME, OBJECT_PATH, STATUS_INTERFACE, 'GetTrayTimers', null,
-            new GLib.VariantType('(sssa(uxsssb))'), Gio.DBusCallFlags.NO_AUTO_START, BUS_TIMEOUT_MS,
+            new GLib.VariantType('(sa(uxsssb))'), Gio.DBusCallFlags.NO_AUTO_START, BUS_TIMEOUT_MS,
             request, (connection, result) => {
                 let reply;
                 try {
@@ -83,7 +83,7 @@ class TrayTimerMenu {
 
                 if (this._request === request) {
                     this._request = null;
-                    const [title, , , timers] = reply.deep_unpack();
+                    const [title, timers] = reply.deep_unpack();
                     this._update(title, timers);
                 }
             });

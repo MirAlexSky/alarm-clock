@@ -4,5 +4,7 @@
 #define PACKAGE_NAME PACKAGE
 #define ALARM_CLOCK_PKGDATADIR "${CMAKE_INSTALL_FULL_DATAROOTDIR}/" PACKAGE
 #define ALARM_CLOCK_DESKTOP_FILE "${CMAKE_INSTALL_FULL_DATAROOTDIR}/applications/" PACKAGE ".desktop"
+#define ALARM_SETTINGS_ID "io.github.miralexsky.AlarmClock"
+#define ALARM_SETTINGS_PATH "/io/github/miralexsky/alarm-clock/"
+#define ALARM_PROFILE_DIR "miralexsky-alarm-clock"
 #define VERSION "${PROJECT_VERSION}"
-#cmakedefine ENABLE_GCONF_MIGRATION

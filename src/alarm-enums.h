@@ -21,9 +21,3 @@ typedef enum {
     ALARM_REPEAT_FRI = 1 << 5,
     ALARM_REPEAT_SAT = 1 << 6,
 } AlarmRepeat;
-
-typedef enum {
-    ALARM_NOTIFY_INVALID = 0,
-    ALARM_NOTIFY_SOUND,   /* Notification by sound */
-    ALARM_NOTIFY_COMMAND, /* Notification by command */
-} AlarmNotifyType;

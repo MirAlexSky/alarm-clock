@@ -53,7 +53,6 @@ typedef struct {
     guint64 revision;
     time_t deadline;
     time_t started_at;
-    time_t delivered_at;
     GHashTable *deliveries;
     TimeSnooze snooze;
     TimePhase phase;
@@ -73,7 +72,7 @@ typedef void (*TimeEventFunc)(TimeKind kind, guint id, const gchar *name, gpoint
 
 TimeModel *time_model_new(GSettings *settings, TimeEventFunc event, gpointer data);
 void time_model_set_sound_defaults(TimeModel *model, const gchar *timer, const gchar *alarm,
-                                   const gchar *done, const gchar *legacy_signal);
+                                   const gchar *done);
 const gchar *time_model_signal_uri(const TimeModel *model, TimeKind kind, const gchar *uri);
 const gchar *time_model_default_done_sound(const TimeModel *model);
 void time_model_free(TimeModel *model);

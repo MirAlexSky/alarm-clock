@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-08 20:11+0100\n"
+"POT-Creation-Date: 2026-12-10 13:16+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -18,303 +18,240 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=INTEGER; plural=EXPRESSION;\n"
 
-#: data/alarm-clock-applet.desktop.in:3 src/alarm-applet.c:310
-#: src/alarm-applet.c:372 src/alarm-applet.c:506
+#: data/alarm-clock-applet.desktop.in:3 src/alarm-applet.c:309
+#: src/alarm-applet.c:458 src/alarm-applet.c:532
 msgid "Alarm Clock"
-msgstr ""
-
-#: src/time-style.c:166
-#, c-format
-msgid "Could not apply the Alarm Clock theme: %s"
-msgstr ""
-
-#: src/time-style.c:190
-#, c-format
-msgid "Could not load the Alarm Clock theme: %s"
 msgstr ""
 
 #: data/alarm-clock-applet.desktop.in:4
 msgid "Wake up in the morning"
 msgstr ""
 
-#: src/alarm-applet.c:83
+#: src/alarm-applet.c:98
+msgid "Classic blip"
+msgstr ""
+
+#: src/alarm-applet.c:99
 msgid "Soft chime"
 msgstr ""
 
-#: src/alarm-applet.c:245
+#: src/alarm-applet.c:100
+msgid "Standard"
+msgstr ""
+
+#: src/alarm-applet.c:101
+msgid "Blip"
+msgstr ""
+
+#: src/alarm-applet.c:298 src/time-form.c:566
+msgid "Open"
+msgstr ""
+
+#: src/alarm-applet.c:395
 #, c-format
 msgid "Time is up · %s"
 msgstr ""
 
-#: src/alarm-applet.c:245
+#: src/alarm-applet.c:395
 #, c-format
 msgid "Alarm rang · %s"
 msgstr ""
 
-#: src/alarm-applet.c:246 src/alarm-applet.c:428 src/time-window.c:159
+#: src/alarm-applet.c:396 src/alarm-applet.c:588 src/time-window.c:162
 msgid "Untitled"
 msgstr ""
 
-#: src/alarm-applet.c:256 src/time-form.c:572
-msgid "Open"
-msgstr ""
-
-#: src/alarm-applet.c:329
+#: src/alarm-applet.c:453
 msgid "Timers, stopwatches, and alarms for Linux."
 msgstr ""
 
-#: src/alarm-applet.c:330
+#: src/alarm-applet.c:454
 msgid "AI-assisted development"
 msgstr ""
 
-#: src/alarm-applet.c:338
+#: src/alarm-applet.c:462
 msgid "Project website"
 msgstr ""
 
-#: src/alarm-applet.c:348
+#: src/alarm-applet.c:472
 msgid "Source code on GitHub"
 msgstr ""
 
-#: src/alarm-applet.c:360 src/alarm-applet.c:590
+#: src/alarm-applet.c:520 src/alarm-applet.c:738
 msgid "Snooze all alarms"
 msgstr ""
 
-#: src/alarm-applet.c:361 src/alarm-applet.c:589
+#: src/alarm-applet.c:521 src/alarm-applet.c:737
 msgid "Stop all alarms"
 msgstr ""
 
-#: src/alarm-applet.c:363
+#: src/alarm-applet.c:523
 msgctxt "tray menu"
 msgid "Open"
 msgstr ""
 
-#: src/alarm-applet.c:364 src/time-window.c:1800 src/time-window.c:1803
-#: src/time-window.c:1878 src/time-window.c:1879 src/time-window.c:1882
+#: src/alarm-applet.c:524 src/time-window.c:1990 src/time-window.c:1993
+#: src/time-window.c:2072 src/time-window.c:2073 src/time-window.c:2076
 msgid "Settings"
 msgstr ""
 
-#: src/alarm-applet.c:366
+#: src/alarm-applet.c:526
 msgid "Quit"
 msgstr ""
 
-#: src/alarm-applet.c:407 src/time-window.c:1150
+#: src/alarm-applet.c:567 src/time-window.c:1206
 msgid "Signal is playing"
 msgstr ""
 
-#: src/alarm-applet.c:408 src/time-window.c:204
+#: src/alarm-applet.c:568 src/time-window.c:207
 msgid "Time is up"
 msgstr ""
 
-#: src/alarm-applet.c:409 src/time-window.c:202
+#: src/alarm-applet.c:569 src/time-window.c:205
 msgid "Counting down"
 msgstr ""
 
-#: src/alarm-applet.c:410 src/time-window.c:203 src/time-window.c:1212
+#: src/alarm-applet.c:570 src/time-window.c:206 src/time-window.c:1268
 msgid "Paused"
 msgstr ""
 
-#. The extension needs the old labels until GNOME reloads it.
-#: src/alarm-applet.c:432
+#: src/alarm-applet.c:591
 msgid "Running timers"
 msgstr ""
 
-#: src/alarm-applet.c:432
-msgid "No running timers"
-msgstr ""
-
-#: src/alarm-applet.c:433
-msgid "Open timers"
-msgstr ""
-
-#: src/alarm-applet.c:588
+#: src/alarm-applet.c:736
 msgid "Start hidden"
 msgstr ""
 
-#: src/alarm-applet.c:591
+#: src/alarm-applet.c:739
 msgid "Display version information"
 msgstr ""
 
-#: src/time-form.c:65
+#: src/time-form.c:67
 msgid "hours"
 msgstr ""
 
-#: src/time-form.c:65
+#: src/time-form.c:67
 msgid "minutes"
 msgstr ""
 
-#: src/time-form.c:65
+#: src/time-form.c:67
 msgid "seconds"
 msgstr ""
 
-#: src/time-form.c:207 src/time-form.c:216
+#: src/time-form.c:210 src/time-form.c:219
 msgid "Enter a valid time."
 msgstr ""
 
-#: src/time-form.c:209
+#: src/time-form.c:212
 msgid "Choose at least one day."
 msgstr ""
 
-#: src/time-form.c:214
+#: src/time-form.c:217
 #, c-format
 msgid "Next alarm if enabled: %s"
 msgstr ""
 
-#: src/time-form.c:214
+#: src/time-form.c:217
 #, c-format
 msgid "Next alarm: %s"
 msgstr ""
 
-#: src/time-form.c:291 src/time-form.c:873
+#: src/time-form.c:294 src/time-form.c:923
 msgid "Duration"
 msgstr ""
 
-#: src/time-form.c:291 src/time-form.c:873
+#: src/time-form.c:294 src/time-form.c:923
 msgid "Alarm time"
 msgstr ""
 
-#: src/time-form.c:302
+#: src/time-form.c:305
 #, c-format
 msgid "%1$s, %2$s"
 msgstr ""
 
-#: src/time-form.c:338
+#: src/time-form.c:341
 msgid "Type a number or scroll over a field."
 msgstr ""
 
-#: src/time-form.c:366
+#: src/time-form.c:354
 msgid "Sun"
 msgstr ""
 
-#: src/time-form.c:366
+#: src/time-form.c:354
 msgid "Mon"
 msgstr ""
 
-#: src/time-form.c:366
+#: src/time-form.c:354
 msgid "Tue"
 msgstr ""
 
-#: src/time-form.c:366
+#: src/time-form.c:354
 msgid "Wed"
 msgstr ""
 
-#: src/time-form.c:366
+#: src/time-form.c:354
 msgid "Thu"
 msgstr ""
 
-#: src/time-form.c:366
+#: src/time-form.c:354
 msgid "Fri"
 msgstr ""
 
-#: src/time-form.c:366
+#: src/time-form.c:354
 msgid "Sat"
 msgstr ""
 
-#: src/time-form.c:369
+#: src/time-form.c:357
 msgid "Sunday"
 msgstr ""
 
-#: src/time-form.c:369
+#: src/time-form.c:357
 msgid "Monday"
 msgstr ""
 
-#: src/time-form.c:369
+#: src/time-form.c:357
 msgid "Tuesday"
 msgstr ""
 
-#: src/time-form.c:369
+#: src/time-form.c:357
 msgid "Wednesday"
 msgstr ""
 
-#: src/time-form.c:369
+#: src/time-form.c:357
 msgid "Thursday"
 msgstr ""
 
-#: src/time-form.c:369
+#: src/time-form.c:357
 msgid "Friday"
 msgstr ""
 
-#: src/time-form.c:369
+#: src/time-form.c:357
 msgid "Saturday"
 msgstr ""
 
-#: src/time-form.c:372 src/time-window.c:1228
+#: src/time-form.c:360 src/time-window.c:1284
 msgid "Weekdays"
 msgstr ""
 
-#: src/time-form.c:373 src/time-window.c:1230
+#: src/time-form.c:361 src/time-window.c:1286
 msgid "Weekends"
 msgstr ""
 
-#: src/time-form.c:374 src/time-window.c:1232
+#: src/time-form.c:362 src/time-window.c:1288
 msgid "Every day"
 msgstr ""
 
-#: src/time-form.c:377 src/time-window.c:1226
+#: src/time-form.c:365 src/time-window.c:1282
 msgid "Once"
 msgstr ""
 
-#: src/time-form.c:378
+#: src/time-form.c:366
 msgid "On days of the week"
 msgstr ""
 
-#: src/time-form.c:389
+#: src/time-form.c:377
 msgid "Repeat"
-msgstr ""
-
-#: src/time-form.c:491 src/time-form.c:513
-msgid "Could not play this sound."
-msgstr ""
-
-#: src/time-form.c:504 src/time-form.c:560 src/time-form.c:895
-msgid "Choose a readable sound file."
-msgstr ""
-
-#: src/time-form.c:571
-msgid "Choose sound file"
-msgstr ""
-
-#: src/time-form.c:572 src/time-form.c:981 src/time-window.c:449
-msgid "Cancel"
-msgstr ""
-
-#: src/time-form.c:575
-msgid "Audio files"
-msgstr ""
-
-#: src/time-form.c:593 src/time-form.c:756
-msgid "Launch command"
-msgstr ""
-
-#: src/time-form.c:602
-msgid "Choose application…"
-msgstr ""
-
-#: src/time-form.c:611
-msgid "Choose application"
-msgstr ""
-
-#: src/time-form.c:612
-msgid "Choose what to launch."
-msgstr ""
-
-#: src/time-form.c:624
-msgid "Choose an installed application."
-msgstr ""
-
-#: src/time-form.c:460
-msgid "Stop completion sound preview"
-msgstr ""
-
-#: src/time-form.c:460
-msgid "Play completion sound preview"
-msgstr ""
-
-#: src/time-form.c:461
-msgid "Stop end signal preview"
-msgstr ""
-
-#: src/time-form.c:461
-msgid "Play end signal preview"
 msgstr ""
 
 #: src/time-form.c:456
@@ -325,11 +262,67 @@ msgstr ""
 msgid "Play alarm signal preview"
 msgstr ""
 
-#: src/time-form.c:720
+#: src/time-form.c:458
+msgid "Stop completion sound preview"
+msgstr ""
+
+#: src/time-form.c:458
+msgid "Play completion sound preview"
+msgstr ""
+
+#: src/time-form.c:460
+msgid "Stop end signal preview"
+msgstr ""
+
+#: src/time-form.c:460
+msgid "Play end signal preview"
+msgstr ""
+
+#: src/time-form.c:498 src/time-form.c:520
+msgid "Could not play this sound."
+msgstr ""
+
+#: src/time-form.c:511 src/time-form.c:553 src/time-form.c:945
+msgid "Choose a readable sound file."
+msgstr ""
+
+#: src/time-form.c:565
+msgid "Choose sound file"
+msgstr ""
+
+#: src/time-form.c:566 src/time-form.c:1035 src/time-window.c:452
+msgid "Cancel"
+msgstr ""
+
+#: src/time-form.c:569
+msgid "Audio files"
+msgstr ""
+
+#: src/time-form.c:612 src/time-form.c:795
+msgid "Launch command"
+msgstr ""
+
+#: src/time-form.c:621
+msgid "Choose application…"
+msgstr ""
+
+#: src/time-form.c:630
+msgid "Choose application"
+msgstr ""
+
+#: src/time-form.c:631
+msgid "Choose what to launch."
+msgstr ""
+
+#: src/time-form.c:643
+msgid "Choose an installed application."
+msgstr ""
+
+#: src/time-form.c:709
 msgid "Completion sound"
 msgstr ""
 
-#: src/time-form.c:720
+#: src/time-form.c:709
 msgid "End signal"
 msgstr ""
 
@@ -337,11 +330,11 @@ msgstr ""
 msgid "Alarm signal"
 msgstr ""
 
-#: src/time-form.c:721
+#: src/time-form.c:710
 msgid "Completion sound choice"
 msgstr ""
 
-#: src/time-form.c:721
+#: src/time-form.c:710
 msgid "End signal sound"
 msgstr ""
 
@@ -349,32 +342,54 @@ msgstr ""
 msgid "Alarm signal sound"
 msgstr ""
 
-#: src/time-form.c:726
+#: src/time-form.c:715
 msgid "When you press Done"
 msgstr ""
 
-#: src/time-form.c:736
+#: src/time-form.c:724
 msgid "Choose audio file…"
 msgstr ""
 
-#: src/time-form.c:794
+#: src/time-form.c:742
+msgid "Repeat until dismissed"
+msgstr ""
+
+#: src/time-form.c:771
 msgid "Launch application"
 msgstr ""
 
-#: src/time-form.c:821
+#: src/time-form.c:775
+msgid "Installed application"
+msgstr ""
+
+#: src/time-form.c:776
+msgid "Custom command…"
+msgstr ""
+
+#: src/time-form.c:777 src/time-window.c:1245
+msgid "Application"
+msgstr ""
+
+#: src/time-form.c:798
 msgid "Opens once when the timer expires."
 msgstr ""
 
-#: src/time-form.c:830
-msgid "About timer actions"
+#: src/time-form.c:798
+msgid "The application opens once per event."
 msgstr ""
 
-#: src/time-form.c:832
-msgid "The three actions work independently. The timer still shows an alert with all three turned off."
+#: src/time-form.c:808
+msgid "About timer actions"
 msgstr ""
 
 #: src/time-form.c:808
 msgid "About alarm actions"
+msgstr ""
+
+#: src/time-form.c:815
+msgid ""
+"The three actions work independently. The timer still shows an alert with "
+"all three turned off."
 msgstr ""
 
 #: src/time-form.c:816
@@ -383,112 +398,88 @@ msgid ""
 "turned off."
 msgstr ""
 
-#: src/time-window.c:1245
-msgid "Sound"
-msgstr ""
-
-#: src/time-form.c:697
-msgid "Repeat until dismissed"
-msgstr ""
-
-#: src/time-form.c:736
-msgid "Installed application"
-msgstr ""
-
-#: src/time-form.c:737
-msgid "Custom command…"
-msgstr ""
-
-#: src/time-form.c:738 src/time-window.c:1189
-msgid "Application"
-msgstr ""
-
-#: src/time-form.c:759
-msgid "The application opens once per event."
-msgstr ""
-
-#: src/time-form.c:876
+#: src/time-form.c:926
 #, c-format
 msgid "%1$s, %2$s: enter a number from 0 to %3$u."
 msgstr ""
 
-#: src/time-form.c:882
+#: src/time-form.c:932
 msgid "Duration: enter at least one second."
 msgstr ""
 
-#: src/time-form.c:887
+#: src/time-form.c:937
 msgid "Repeat: choose at least one day."
 msgstr ""
 
-#: src/time-form.c:906
+#: src/time-form.c:956
 msgid "Sound: choose a readable sound file."
 msgstr ""
 
-#: src/time-form.c:917
+#: src/time-form.c:970
 msgid "Application: choose an installed application."
 msgstr ""
 
-#: src/time-form.c:925
+#: src/time-form.c:978
 msgid "Launch command: enter a valid program and arguments."
 msgstr ""
 
-#: src/time-form.c:934
+#: src/time-form.c:987
 msgid "Name: enter a name."
 msgstr ""
 
-#: src/time-form.c:941
+#: src/time-form.c:994
 msgid "Done sound: choose a readable sound file."
 msgstr ""
 
-#: src/time-form.c:953
+#: src/time-form.c:1006
 msgid "New timer"
 msgstr ""
 
-#: src/time-form.c:953
+#: src/time-form.c:1006
 msgid "Edit timer"
 msgstr ""
 
-#: src/time-form.c:954
+#: src/time-form.c:1007
 msgid "New stopwatch"
 msgstr ""
 
-#: src/time-form.c:954
+#: src/time-form.c:1007
 msgid "Rename stopwatch"
 msgstr ""
 
-#: src/time-form.c:955
+#: src/time-form.c:1008
 msgid "New alarm"
 msgstr ""
 
-#: src/time-form.c:955
+#: src/time-form.c:1008
 msgid "Edit alarm"
 msgstr ""
 
-#: src/time-form.c:957
+#: src/time-form.c:1010
 msgid "Create timer"
 msgstr ""
 
-#: src/time-form.c:957
+#: src/time-form.c:1010
 msgid "Create stopwatch"
 msgstr ""
 
-#: src/time-form.c:957
+#: src/time-form.c:1010
 msgid "Create alarm"
 msgstr ""
 
-#: src/time-form.c:970
+#: src/time-form.c:1024
 msgid "For example, reading"
 msgstr ""
 
-#: src/time-form.c:982
+#: src/time-form.c:1036
 msgid "Save"
 msgstr ""
 
-#: src/time-form.c:1008
+#: src/time-form.c:1062
 msgid "Changes will apply on the next start."
 msgstr ""
 
-#: src/time-form.c:1010
+#: src/time-form.c:1064
 msgid "Measures elapsed time. No duration needed."
 msgstr ""
 
@@ -496,389 +487,436 @@ msgstr ""
 msgid "Alerts at the selected local time."
 msgstr ""
 
-#: src/time-form.c:1031
+#: src/time-form.c:1085
 msgid "Name"
 msgstr ""
 
-#: src/time-form.c:1131
+#: src/time-form.c:1185
 msgid "Could not save changes. Try again."
 msgstr ""
 
-#: src/time-model.c:223
+#: src/time-model.c:237
 msgid "today"
 msgstr ""
 
-#: src/time-model.c:226
+#: src/time-model.c:240
 msgid "tomorrow"
 msgstr ""
 
-#: src/time-model.c:228
+#: src/time-model.c:242
 msgid "%a, %d %b"
 msgstr ""
 
-#: src/time-model.c:229
+#: src/time-model.c:243
 #, c-format
 msgid "%s, %s"
 msgstr ""
 
-#: src/time-model.c:895
+#: src/time-model.c:1153
 msgid "Could not play the signal."
 msgstr ""
 
-#: src/time-model.c:920
+#: src/time-model.c:1178
 msgid "The selected sound is unavailable."
 msgstr ""
 
-#: src/time-model.c:960
+#: src/time-model.c:1212
 msgid "Could not launch the application."
 msgstr ""
 
-#: src/time-window.c:76
+#: src/event-journal.c:190
+msgid "Could not save the alert. Storage is full."
+msgstr ""
+
+#: src/event-journal.c:194
+msgid "Could not save the alert. Storage is read-only or access was denied."
+msgstr ""
+
+#: src/event-journal.c:197
+msgid "Could not save the alert. The storage path is blocked."
+msgstr ""
+
+#: src/event-journal.c:199
+msgid "Could not save the alert. The background writer is unavailable."
+msgstr ""
+
+#: src/event-journal.c:201
+msgid "Could not save the alert. A storage error occurred."
+msgstr ""
+
+#: src/time-style.c:230
+#, c-format
+msgid "Could not apply the Alarm Clock theme: %s"
+msgstr ""
+
+#: src/time-style.c:254
+#, c-format
+msgid "Could not load the Alarm Clock theme: %s"
+msgstr ""
+
+#: src/time-window.c:79
 msgid "Timers"
 msgstr ""
 
-#: src/time-window.c:76
+#: src/time-window.c:79
 msgid "Stopwatches"
 msgstr ""
 
-#: src/time-window.c:76
+#: src/time-window.c:79
 msgid "Alarms"
 msgstr ""
 
-#: src/time-window.c:164
+#: src/time-window.c:167
 #, c-format
 msgid "%u hour"
 msgid_plural "%u hours"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/time-window.c:165
+#: src/time-window.c:168
 #, c-format
 msgid "%d minute"
 msgid_plural "%d minutes"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/time-window.c:167
+#: src/time-window.c:170
 #, c-format
 msgid "%d second"
 msgid_plural "%d seconds"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/time-window.c:174
+#: src/time-window.c:177
 #, c-format
 msgid "%u h"
 msgstr ""
 
-#: src/time-window.c:175
+#: src/time-window.c:178
 #, c-format
 msgid "%d min"
 msgstr ""
 
-#: src/time-window.c:176
+#: src/time-window.c:179
 #, c-format
 msgid "%d sec"
 msgstr ""
 
-#: src/time-window.c:439 src/time-window.c:591
+#: src/time-window.c:442 src/time-window.c:623
 msgid "Delete timer"
 msgstr ""
 
-#: src/time-window.c:440 src/time-window.c:591
+#: src/time-window.c:443 src/time-window.c:623
 msgid "Delete alarm"
 msgstr ""
 
-#: src/time-window.c:440 src/time-window.c:588
+#: src/time-window.c:443 src/time-window.c:616
 msgid "Delete stopwatch"
 msgstr ""
 
-#: src/time-window.c:443
+#: src/time-window.c:446
 #, c-format
 msgid "Delete “%s”?"
 msgstr ""
 
-#: src/time-window.c:446
+#: src/time-window.c:449
 msgid "Current countdowns will continue."
 msgstr ""
 
-#: src/time-window.c:448
+#: src/time-window.c:451
 msgid "The current signal will stop."
 msgstr ""
 
-#: src/time-window.c:539
+#: src/time-window.c:495 src/time-window.c:567
 msgid "The change could not be saved."
 msgstr ""
 
-#: src/time-window.c:584
+#: src/time-window.c:612
 msgid "Stop countdown"
 msgstr ""
 
-#: src/time-window.c:586
+#: src/time-window.c:614
 msgid "Reset"
 msgstr ""
 
-#: src/time-window.c:587
+#: src/time-window.c:615
 msgid "Rename"
 msgstr ""
 
-#: src/time-window.c:590
+#: src/time-window.c:618
 msgid "Edit"
 msgstr ""
 
-#: src/time-window.c:622
+#: src/time-window.c:620
+msgid "Move up"
+msgstr ""
+
+#: src/time-window.c:621
+msgid "Move down"
+msgstr ""
+
+#: src/time-window.c:654
 msgid "The alarm schedule could not be saved."
 msgstr ""
 
-#: src/time-window.c:712
+#: src/time-window.c:722 src/time-window.c:723
+msgid "Drag to reorder timer"
+msgstr ""
+
+#: src/time-window.c:765
 msgid "Start timer"
 msgstr ""
 
-#: src/time-window.c:746 src/time-window.c:1160 src/time-window.c:1282
-#: src/time-window.c:1817
+#: src/time-window.c:786 src/time-window.c:1216 src/time-window.c:1340
+#: src/time-window.c:2011
 msgid "Done"
 msgstr ""
 
-#: src/time-window.c:978 src/time-window.c:979
+#: src/time-window.c:1018 src/time-window.c:1019
 msgid "Completed"
 msgstr ""
 
-#: src/time-window.c:1030
+#: src/time-window.c:1070
 msgid "Countdown progress"
 msgstr ""
 
-#: src/time-window.c:1112
+#: src/time-window.c:1165
 #, c-format
 msgid "Actions: %s"
 msgstr ""
 
-#: src/time-window.c:1140
+#: src/time-window.c:1196
 msgid "Time since completion"
 msgstr ""
 
-#: src/time-window.c:1141
+#: src/time-window.c:1197
 #, c-format
 msgid "Remaining out of %s"
 msgstr ""
 
-#: src/time-window.c:1141
+#: src/time-window.c:1197
 #, c-format
 msgid "Out of %s"
 msgstr ""
 
-#: src/time-window.c:1149
+#: src/time-window.c:1205
 msgid "Signal repeats until silenced"
 msgstr ""
 
-#: src/time-window.c:1150
+#: src/time-window.c:1206
 msgid "Waiting for confirmation"
 msgstr ""
 
-#: src/time-window.c:1152
+#: src/time-window.c:1208
 msgid "Resumes with the remaining time"
 msgstr ""
 
-#: src/time-window.c:1156
+#: src/time-window.c:1212
 #, c-format
 msgid "Ends at %s"
 msgstr ""
 
-#: src/time-window.c:1160 src/time-window.c:1216
+#: src/time-window.c:1216 src/time-window.c:1272
 msgid "Resume"
 msgstr ""
 
-#: src/time-window.c:1160 src/time-window.c:1216
+#: src/time-window.c:1216 src/time-window.c:1272
 msgid "Pause"
 msgstr ""
 
-#: src/time-window.c:1188
+#: src/time-window.c:1244
 msgid "Sound and application"
 msgstr ""
 
-#: src/time-window.c:1189
+#: src/time-window.c:1245
+msgid "Sound"
+msgstr ""
+
+#: src/time-window.c:1245
 msgid "Visual signal only"
 msgstr ""
 
-#: src/time-window.c:1200
+#: src/time-window.c:1256
 #, c-format
 msgid "%u countdown"
 msgid_plural "%u countdowns"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/time-window.c:1212
+#: src/time-window.c:1268
 msgid "Measuring"
 msgstr ""
 
-#: src/time-window.c:1212
+#: src/time-window.c:1268
 msgid "Ready to start"
 msgstr ""
 
-#: src/time-window.c:1214
+#: src/time-window.c:1270
 msgid "Time since starting"
 msgstr ""
 
-#: src/time-window.c:1215
+#: src/time-window.c:1271
 msgid "Measured time is saved"
 msgstr ""
 
-#: src/time-window.c:1215
+#: src/time-window.c:1271
 msgid "Start when ready"
 msgstr ""
 
-#: src/time-window.c:1216
+#: src/time-window.c:1272
 msgid "Start"
 msgstr ""
 
-#: src/time-window.c:1262
+#: src/time-window.c:1320
 #, c-format
 msgid "Next: %s"
 msgstr ""
 
-#: src/time-window.c:1264
+#: src/time-window.c:1322
 msgid "Disabled"
 msgstr ""
 
-#: src/time-window.c:1272
+#: src/time-window.c:1330
 msgid "On"
 msgstr ""
 
-#: src/time-window.c:1272
+#: src/time-window.c:1330
 msgid "Off"
 msgstr ""
 
-#: src/time-window.c:1273
+#: src/time-window.c:1331
 #, c-format
 msgid "Schedule: %s"
 msgstr ""
 
-#: src/time-window.c:1280
+#: src/time-window.c:1338
 msgid "Alarm went off"
 msgstr ""
 
-#: src/time-window.c:1282
+#: src/time-window.c:1340
 msgid "Silence signal"
 msgstr ""
 
-#: src/time-window.c:1331 src/time-window.c:1571
+#: src/time-window.c:1410 src/time-window.c:1650
 msgid "Running"
 msgstr ""
 
-#: src/time-window.c:1331 src/time-window.c:1571
+#: src/time-window.c:1410 src/time-window.c:1650
 msgid "My timers"
 msgstr ""
 
-#: src/time-window.c:1426
+#: src/time-window.c:1505
 msgid "Stopwatch"
 msgstr ""
 
-#: src/time-window.c:1426
+#: src/time-window.c:1505
 msgid "Add alarm"
 msgstr ""
 
-#: src/time-window.c:1426
+#: src/time-window.c:1505
 msgid "Add timer"
 msgstr ""
 
-#: src/time-window.c:1444
+#: src/time-window.c:1523
 msgid "New measurement"
 msgstr ""
 
-#: src/time-window.c:1765 src/time-window.c:1784
+#: src/time-window.c:1873 src/time-window.c:1892 src/time-window.c:1915
+#: src/time-window.c:1936 src/time-window.c:1954 src/time-window.c:1973
 msgid "The setting could not be saved."
 msgstr ""
 
-#: src/time-window.c:1804
-msgid "General application preferences"
-msgstr ""
-
-#: src/time-window.c:1980
-msgid "Theme"
-msgstr ""
-
-#: src/time-window.c:1986
-msgid "System"
-msgstr ""
-
-#: src/time-window.c:1987
-msgid "Light"
-msgstr ""
-
-#: src/time-window.c:1988
-msgid "Dark"
-msgstr ""
-
-#: src/time-window.c:1989
-msgid "High contrast"
-msgstr ""
-
-#: src/time-window.c:1941
-msgid "Interface language"
-msgstr ""
-
-#: src/time-window.c:1935 src/time-window.c:1942
+#: src/time-window.c:1914 src/time-window.c:1921
 msgid "Restart Alarm Clock to apply the selected language."
 msgstr ""
 
-#: src/time-window.c:1949
+#: src/time-window.c:1920
+msgid "Interface language"
+msgstr ""
+
+#: src/time-window.c:1928
 msgid "System language"
 msgstr ""
 
-#: src/time-window.c:1951
+#: src/time-window.c:1930
 msgid "Russian"
 msgstr ""
 
-#: src/time-window.c:1807
+#: src/time-window.c:1959
+msgid "Theme"
+msgstr ""
+
+#: src/time-window.c:1965
+msgid "System"
+msgstr ""
+
+#: src/time-window.c:1966
+msgid "Light"
+msgstr ""
+
+#: src/time-window.c:1967
+msgid "Dark"
+msgstr ""
+
+#: src/time-window.c:1968
+msgid "High contrast"
+msgstr ""
+
+#: src/time-window.c:1994
+msgid "General application preferences"
+msgstr ""
+
+#: src/time-window.c:1999
 msgid "Start at login"
 msgstr ""
 
-#: src/time-window.c:1808
+#: src/time-window.c:2000
 msgid "Timers and alarms will be available after you log in."
 msgstr ""
 
-#: src/time-window.c:1810
+#: src/time-window.c:2002
 msgid "Show countdown in the indicator"
 msgstr ""
 
-#: src/time-window.c:1811
+#: src/time-window.c:2003
 msgid ""
 "Show the time until the next timer or alarm beside the icon in the system "
 "panel."
 msgstr ""
 
-#: src/time-window.c:1813
+#: src/time-window.c:2005
 msgid "This system panel does not support an indicator label."
 msgstr ""
 
-#: src/time-window.c:1854 src/time-window.c:1866
+#: src/time-window.c:2048 src/time-window.c:2060
 msgid "Time"
 msgstr ""
 
-#: src/time-window.c:1892 src/time-window.c:1893
+#: src/time-window.c:2086 src/time-window.c:2087
 msgid "About"
 msgstr ""
 
-#: src/time-window.c:1934
+#: src/time-window.c:2130
 msgid "No active countdowns"
 msgstr ""
 
-#: src/time-window.c:1935
+#: src/time-window.c:2131
 msgid "Finished timers stay here until you confirm them."
 msgstr ""
 
-#: src/time-window.c:1936
+#: src/time-window.c:2132
 msgid "No saved timers. Use the Add timer button to create one."
 msgstr ""
 
-#: src/time-window.c:1938
+#: src/time-window.c:2134
 msgid "Use the menu on each stopwatch to reset, rename or delete it."
 msgstr ""
 
-#: src/time-window.c:1939
+#: src/time-window.c:2135
 msgid "No alarms. Use the Add alarm button to create one."
 msgstr ""
 
-#: src/time-window.c:1940
+#: src/time-window.c:2136
 msgid ""
 "The switch controls the schedule. A one-time alarm turns off after it fires."
 msgstr ""
@@ -958,189 +996,146 @@ msgstr ""
 msgid "The Alarm Clock update was interrupted. {error}"
 msgstr ""
 
-#: data/io.github.alarm-clock-applet.gschema.xml:12
+#: data/io.github.miralexsky.AlarmClock.gschema.xml:12
 msgid "Application theme"
 msgstr ""
 
-#: data/io.github.alarm-clock-applet.gschema.xml:16
+#: data/io.github.miralexsky.AlarmClock.gschema.xml:16
 msgid "Show countdown label"
 msgstr ""
 
-#: data/io.github.alarm-clock-applet.gschema.xml:17
+#: data/io.github.miralexsky.AlarmClock.gschema.xml:17
 msgid ""
 "Whether to show a label on the right side of the icon with the time "
 "remaining to the next alarm."
 msgstr ""
 
-#: data/io.github.alarm-clock-applet.gschema.xml:21
+#: data/io.github.miralexsky.AlarmClock.gschema.xml:21
 msgid "List of alarm IDs that exist"
 msgstr ""
 
-#: data/io.github.alarm-clock-applet.gschema.xml:22
+#: data/io.github.miralexsky.AlarmClock.gschema.xml:22
 msgid ""
 "Contains a list of all the alarms that are currently stored in GSettings"
 msgstr ""
 
-#: data/io.github.alarm-clock-applet.gschema.xml:26
+#: data/io.github.miralexsky.AlarmClock.gschema.xml:26
 msgid "Snapshots of current timer runs"
 msgstr ""
 
-#: data/io.github.alarm-clock-applet.gschema.xml:30
+#: data/io.github.miralexsky.AlarmClock.gschema.xml:30
 msgid "Stopwatches and their state"
 msgstr ""
 
-#: data/io.github.alarm-clock-applet.gschema.xml:34
-msgid "Migrated from GConf"
-msgstr ""
-
-#: data/io.github.alarm-clock-applet.gschema.xml:35
-msgid "Whether a migration from GConf has been attempted."
-msgstr ""
-
-#: data/io.github.alarm-clock-applet.gschema.xml:43
+#: data/io.github.miralexsky.AlarmClock.gschema.xml:38
 msgid "Alarm Type"
 msgstr ""
 
-#: data/io.github.alarm-clock-applet.gschema.xml:44
+#: data/io.github.miralexsky.AlarmClock.gschema.xml:39
 msgid ""
 "The type of the alarm. Either \"clock\" for an alarm at a specific time of "
 "day, or \"timer\" for an alarm after a specified period of time."
 msgstr ""
 
-#: data/io.github.alarm-clock-applet.gschema.xml:48
+#: data/io.github.miralexsky.AlarmClock.gschema.xml:43
 msgid "Alarm Timestamp"
 msgstr ""
 
-#: data/io.github.alarm-clock-applet.gschema.xml:49
+#: data/io.github.miralexsky.AlarmClock.gschema.xml:44
 msgid ""
 "The UNIX timestamp for the alarm. Must be set before the alarm is activated."
 msgstr ""
 
-#: data/io.github.alarm-clock-applet.gschema.xml:53
+#: data/io.github.miralexsky.AlarmClock.gschema.xml:48
 msgid "Start of the current countdown as a Unix timestamp in seconds"
 msgstr ""
 
-#: data/io.github.alarm-clock-applet.gschema.xml:57
-msgid "Alarm Time"
+#: data/io.github.miralexsky.AlarmClock.gschema.xml:52
+msgid "Alarm time or timer duration"
 msgstr ""
 
-#: data/io.github.alarm-clock-applet.gschema.xml:58
+#: data/io.github.miralexsky.AlarmClock.gschema.xml:53
 msgid ""
-"The time for the alarm. Should be in GMT for \"clock\" alarms or length in "
-"seconds for \"timer\" alarms."
+"Seconds since local midnight for an alarm or the duration in seconds for a "
+"timer."
 msgstr ""
 
-#: data/io.github.alarm-clock-applet.gschema.xml:61
-msgctxt "message"
-msgid "'Alarm!'"
-msgstr ""
-
-#: data/io.github.alarm-clock-applet.gschema.xml:62
+#: data/io.github.miralexsky.AlarmClock.gschema.xml:57
 msgid "Alarm Message"
 msgstr ""
 
-#: data/io.github.alarm-clock-applet.gschema.xml:63
+#: data/io.github.miralexsky.AlarmClock.gschema.xml:58
 msgid "A short message which describes the alarm."
 msgstr ""
 
-#: data/io.github.alarm-clock-applet.gschema.xml:67
+#: data/io.github.miralexsky.AlarmClock.gschema.xml:62
 msgid "Alarm Running State"
 msgstr ""
 
-#: data/io.github.alarm-clock-applet.gschema.xml:68
+#: data/io.github.miralexsky.AlarmClock.gschema.xml:63
 msgid "Indicates whether the alarm has started."
 msgstr ""
 
-#: data/io.github.alarm-clock-applet.gschema.xml:72
+#: data/io.github.miralexsky.AlarmClock.gschema.xml:67
 msgid "Alarm Repeat"
 msgstr ""
 
-#: data/io.github.alarm-clock-applet.gschema.xml:73
+#: data/io.github.miralexsky.AlarmClock.gschema.xml:68
 msgid ""
 "A list of days when the alarm should be repeated. This setting is only "
 "applicable for \"clock\" alarms."
 msgstr ""
 
-#: data/io.github.alarm-clock-applet.gschema.xml:77
+#: data/io.github.miralexsky.AlarmClock.gschema.xml:72
 msgid "Sound and launch flags and the application ID"
 msgstr ""
 
-#: data/io.github.alarm-clock-applet.gschema.xml:81
+#: data/io.github.miralexsky.AlarmClock.gschema.xml:76
 msgid "Mute flag for the Done button sound and the selected file URI"
 msgstr ""
 
-#: data/io.github.alarm-clock-applet.gschema.xml:85
+#: data/io.github.miralexsky.AlarmClock.gschema.xml:80
+msgid ""
+"Alarm generation, event state revision, event ID, and pending launch "
+"configuration"
+msgstr ""
+
+#: data/io.github.miralexsky.AlarmClock.gschema.xml:84
 msgid "Time zone used to calculate the current deadline"
 msgstr ""
 
-#: data/io.github.alarm-clock-applet.gschema.xml:89
+#: data/io.github.miralexsky.AlarmClock.gschema.xml:88
 msgid "Calendar dates and scheduled times of delivered alarms"
 msgstr ""
 
-#: data/io.github.alarm-clock-applet.gschema.xml:93
-msgid "Last calendar deadline, open event, and legacy deferred signal flag"
+#: data/io.github.miralexsky.AlarmClock.gschema.xml:92
+msgid "Time of the open alarm event as a Unix timestamp in seconds"
 msgstr ""
 
-#: data/io.github.alarm-clock-applet.gschema.xml:97
-msgid "Notification Type"
-msgstr ""
-
-#: data/io.github.alarm-clock-applet.gschema.xml:98
-msgid ""
-"The type of notification to use when the alarm goes off. This can be one of "
-"the following: \"sound\" to play a sound (specified in the \"sound_file\" "
-"property.) \"command\" to run a command (specified in the \"command\" "
-"property.)"
-msgstr ""
-
-#: data/io.github.alarm-clock-applet.gschema.xml:102
-msgid "Sound File"
-msgstr ""
-
-#: data/io.github.alarm-clock-applet.gschema.xml:103
-msgid "The sound file to play for the \"sound\" notification type."
-msgstr ""
-
-#: data/io.github.alarm-clock-applet.gschema.xml:107
-msgid "Repeat Sound"
-msgstr ""
-
-#: data/io.github.alarm-clock-applet.gschema.xml:108
-msgid "Whether to repeat the alarm sound."
-msgstr ""
-
-#: data/io.github.alarm-clock-applet.gschema.xml:112
-msgid "Command"
-msgstr ""
-
-#: data/io.github.alarm-clock-applet.gschema.xml:113
-msgid "The command to run for the \"command\" notification type."
-msgstr ""
-
-#: data/io.github.alarm-clock-applet.gschema.xml:85
-msgid "Alarm generation, event state revision, event ID, and pending launch configuration"
-msgstr ""
-
-#: data/io.github.alarm-clock-applet.gschema.xml:101
+#: data/io.github.miralexsky.AlarmClock.gschema.xml:96
 msgid "Snooze start time, wall and boot deadlines in microseconds, and boot ID"
 msgstr ""
 
-#: src/event-journal.c:188
-msgid "Could not save the alert. Storage is full."
+#: data/io.github.miralexsky.AlarmClock.gschema.xml:100
+msgid "Sound File"
 msgstr ""
 
-#: src/event-journal.c:192
-msgid "Could not save the alert. Storage is read-only or access was denied."
+#: data/io.github.miralexsky.AlarmClock.gschema.xml:101
+msgid "The sound file to play when the sound action is enabled."
 msgstr ""
 
-#: src/event-journal.c:195
-msgid "Could not save the alert. The storage path is blocked."
+#: data/io.github.miralexsky.AlarmClock.gschema.xml:105
+msgid "Repeat Sound"
 msgstr ""
 
-#: src/event-journal.c:197
-msgid "Could not save the alert. The background writer is unavailable."
+#: data/io.github.miralexsky.AlarmClock.gschema.xml:106
+msgid "Whether to repeat the alarm sound."
 msgstr ""
 
-#: src/event-journal.c:199
-msgid "Could not save the alert. A storage error occurred."
+#: data/io.github.miralexsky.AlarmClock.gschema.xml:110
+msgid "Command"
+msgstr ""
+
+#: data/io.github.miralexsky.AlarmClock.gschema.xml:111
+msgid "The command to run when the launch action uses a custom command."
 msgstr ""

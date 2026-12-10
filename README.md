@@ -38,35 +38,43 @@ sudo apt install git build-essential cmake pkg-config gettext libglib2.0-dev \
   gstreamer1.0-plugins-base gstreamer1.0-plugins-good gnome-icon-theme perl gzip
 ```
 
-**2. Build and install** from this fork.
+**2. Build and install system-wide** from this fork.
 
 ```sh
 git clone https://github.com/MirAlexSky/alarm-clock.git
 cd alarm-clock
 mkdir -p build
 cd build
-cmake .. -DCMAKE_BUILD_TYPE=Release -DENABLE_GCONF_MIGRATION=OFF
+cmake .. -DCMAKE_BUILD_TYPE=Release
 cmake --build .
 ctest --output-on-failure
 sudo cmake --build . --target install
 ```
 
-<details>
-<summary>Migrate alarms from a release before 0.4.0</summary>
+### Update a system-wide installation
 
-Install the GConf development tools and `gconftool-2`, then configure the build with `-DENABLE_GCONF_MIGRATION=ON`.
+If you installed Alarm Clock using the steps above, choose **Quit** from its tray menu. From the repository root, fetch the latest changes and reuse your original build directory to keep the same installation settings.
 
-</details>
+```sh
+git pull --ff-only &&
+  cd build &&
+  cmake .. &&
+  cmake --build . &&
+  ctest --output-on-failure &&
+  sudo cmake --build . --target install
+```
+
+Open **Alarm Clock** again from your application menu. If you installed the GNOME extension separately, [update it from the same checkout](#timers-in-the-gnome-shell-42-panel).
 
 ### Update a per-user installation
 
-If Alarm Clock is already installed in `~/.local/opt/alarm-clock-applet`, run this command from the repository root in your graphical session.
+For an existing installation in `~/.local/opt/alarm-clock-applet`, run the updater as your own user from the repository root in your graphical session. It builds from your current checkout. To update the checkout first, run `git pull --ff-only`.
 
 ```sh
 python3 scripts/update-user-installation.py
 ```
 
-The script builds the application, runs the tests, backs up the previous build, and updates the GNOME extension. If Alarm Clock is running from that directory, the script shuts it down and starts the new version in the background. The installed extension keeps its enabled or disabled state.
+The script builds the application, runs the tests, backs up the previous build, and updates the GNOME extension. If Alarm Clock is running from that directory, the script shuts it down and starts the new version in the background. The installed extension keeps its enabled or disabled state. If you use the GNOME extension, sign out and back in to load the updated files.
 
 ## Run Alarm Clock
 
@@ -95,11 +103,11 @@ The **About** button next to **Settings** shows the version, copyright, license,
 
 The optional extension shows running timers in the Ubuntu AppIndicators menu on GNOME Shell 42. Select a timer to open its card. After a timer ends, the indicator shows how much time has passed, for example `+00:05`.
 
-Enable Ubuntu AppIndicators and **Alarm Clock — Timers in the Tray** in the GNOME Extensions app. If the Alarm Clock extension is missing, run these commands from the repository root.
+Enable Ubuntu AppIndicators and **Alarm Clock — Timers in the Tray** in the GNOME Extensions app. To install the Alarm Clock extension yourself or update a copy you installed separately, run these commands from the repository root.
 
 ```sh
-gnome-extensions pack data/gnome-shell/alarm-clock-tray@alarm-clock-applet.github.io
-gnome-extensions install alarm-clock-tray@alarm-clock-applet.github.io.shell-extension.zip
+gnome-extensions pack --force data/gnome-shell/alarm-clock-tray@alarm-clock-applet.github.io
+gnome-extensions install --force alarm-clock-tray@alarm-clock-applet.github.io.shell-extension.zip
 ```
 
 After installing or updating the extension, sign out of GNOME and sign back in. You can also enable it from the terminal.
@@ -121,17 +129,25 @@ gdbus call --session \
 
 The method returns an array of D-Bus dictionaries (`aa{sv}`) for running timers and alarms with a future calendar alert or snooze. Each alarm has one entry for its nearest deadline. An empty array indicates that there are no active countdowns. Use the lowest `remaining_seconds` value to find the next alert.
 
+Example output for a five-minute timer with four minutes left, wrapped for readability.
+
+```text
+([{'id': <1>, 'name': <'Tea break'>, 'type': <'timer'>,
+   'remaining_seconds': <int64 240>, 'started_at': <int64 1764597600>,
+   'total_seconds': <int64 300>, 'elapsed_seconds': <int64 60>}],)
+```
+
 | Field | D-Bus type | Meaning |
 | --- | --- | --- |
 | `id` | `i` | ID of the timer run or alarm entry |
 | `name` | `s` | Name displayed in the app |
 | `type` | `s` | `timer` for a timer or `clock` for an alarm |
-| `elapsed_seconds` | `x` | Seconds elapsed since the countdown started |
 | `remaining_seconds` | `x` | Seconds remaining before the alert |
-| `total_seconds` | `x` | Total countdown duration in seconds |
 | `started_at` | `x` | Countdown start time as a Unix timestamp in seconds |
+| `total_seconds` | `x` | Total countdown duration in seconds |
+| `elapsed_seconds` | `x` | Seconds elapsed since the countdown started |
 
-A timer uses the name and duration captured when the run began. Resuming a paused timer preserves its ID and start time. `elapsed_seconds` counts only time spent running. For an older saved alarm whose start time is unknown, `started_at`, `elapsed_seconds`, and `total_seconds` become available after the alarm is next started or its schedule is recalculated.
+A timer uses the name and duration captured when the run began. Resuming a paused timer preserves its ID and start time. For timers, `elapsed_seconds` counts only time spent running.
 
 ## Get involved
 

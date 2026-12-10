@@ -54,11 +54,6 @@ add_custom_target(uninstall
     COMMAND xargs -r -t rm -f < "${CMAKE_BINARY_DIR}/install_manifest.txt"
 )
 
-option(ENABLE_GCONF_MIGRATION "Enables GConf to GSettings migration for existing alarms (and adds a dependency to GConf)." ON)
-option(ALLOW_MISSING_GCONF "Allows the project to build with GConf missing. Useful for existing installations (AUR) that already had GConf." ON)
-if(ENABLE_GCONF_MIGRATION)
-    add_subdirectory("gconf-migration")
-endif()
 option(WITH_MANPAGE_COMPRESSION "Compresses the manpage with Gzip if installed." ON)
 
 add_compile_options("-Wshadow"

@@ -113,7 +113,7 @@ def build_package(work, prefix):
     build = work / "build"
     build.mkdir()
     subprocess.run(["cmake", SOURCE, "-DCMAKE_BUILD_TYPE=Release", "-DBUILD_TESTING=ON",
-                    "-DENABLE_GCONF_MIGRATION=OFF", f"-DCMAKE_INSTALL_PREFIX={prefix}"],
+                    f"-DCMAKE_INSTALL_PREFIX={prefix}"],
                    cwd=build, check=True)
     subprocess.run(["cmake", "--build", build, "--", "-j4"], check=True)
     subprocess.run(["ctest", "--output-on-failure"], cwd=build, check=True)

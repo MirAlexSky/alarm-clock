@@ -1088,14 +1088,6 @@ msgstr "Запущенные"
 msgid "Running timers"
 msgstr "Запущенные таймеры"
 
-#: src/alarm-applet.c
-msgid "No running timers"
-msgstr "Нет запущенных таймеров"
-
-#: src/alarm-applet.c
-msgid "Open timers"
-msgstr "Открыть таймеры"
-
 #: src/time-window.c:854 src/time-window.c:1231
 msgid "My timers"
 msgstr "Мои таймеры"
