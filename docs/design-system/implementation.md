@@ -37,6 +37,14 @@ after maximizing and restoring. The visible tab determines the page
 stack's minimum width. Opening a menu on Wayland preserves the header and
 button layout selected before opening.
 
+## Expired timer feedback
+
+Every expired timer keeps its warm surface, steady outline, and green Done button until acknowledgment. With animations enabled, GTK draws a 12 px halo around the card at up to 35% opacity. It rises over 480 ms with an ease-in curve, fades linearly until 1500 ms, and pauses for 300 ms. At the peak, the button starts five damped oscillations up to 4 px over 300 ms. The halo and button share a frame clock and an 1800 ms cycle. The halo holds peak brightness until the first button offset is drawn.
+
+Done uses a pointing-hand cursor. Acknowledgment stops the signal immediately, returns the cursor to normal, and shows Completed. The confirmation check mark appears over 140 ms. The card stays opaque for 250 ms and fades out by 700 ms. With system animations disabled, the card and button stay still, the check mark appears immediately, and the card is removed after the same confirmation interval.
+
+## Time and storage
+
 Each timer run stores a snapshot and its own ID. A legacy snapshot ID also
 becomes its configuration ID. Resuming preserves the original start time
 and excludes the pause from elapsed time. Stopwatches have separate storage
@@ -78,7 +86,7 @@ saved presets after migration. Background mode, bulk indicator commands,
 and the D-Bus name are preserved. Quit in the tray menu cancels open forms
 and ends the background process.
 Timer run snapshots include sound selections. An empty primary signal path
-means Blip for timers or Soft Signal for alarms. The old bundled
+means Blip for timers or Soft chime for alarms. The old bundled
 `time-signal.wav` path also maps to the default. If Done sound is enabled and
 its path is empty, play Standard.
 Send a notification if the main window is hidden, minimized, or inactive.

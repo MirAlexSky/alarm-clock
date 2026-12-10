@@ -57,7 +57,6 @@ def make_css(tokens):
             unit = "" if attribute == "weight" else "px"
             definitions.append(declaration("type", f"{name}-{attribute}", f"{value}{unit}"))
     definitions.extend(declaration("motion", name, f"{value}ms") for name, value in tokens["motion"].items())
-    definitions.extend(declaration("opacity", name, f"{value}%") for name, value in tokens["opacity"].items())
     palettes = {name: color_declarations(tokens["colors"][name]) for name in THEMES}
     system = {}
     for theme in ("dark", "contrast"):

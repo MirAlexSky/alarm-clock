@@ -174,11 +174,11 @@
       range("travel", "Side-to-side travel", "px", 1, 8, 4, 0.5),
       range("beats", "Oscillation count", "", 1, 5, 3)
     ], vibrate),
-    variant("Sway", "The card gently rocks around a point near the top.", 500, 1000, [
+    variant("Sway", "Rocks around a point near the top.", 500, 1000, [
       range("angle", "Tilt angle", "°", 0.2, 2.5, 1.3, 0.1),
       range("damping", "Damping", "%", 15, 85, 45, 5)
     ], rock),
-    variant("Spring bounce", "The card rises and settles softly.", 520, 1000, [
+    variant("Spring bounce", "Rises and settles softly.", 520, 1000, [
       range("height", "Bounce height", "px", 2, 14, 9),
       range("rebound", "Secondary rebound", "%", 0, 80, 40, 5)
     ], spring),
@@ -202,7 +202,7 @@
       range("travel", "Arc travel", "px", 2, 9, 7),
       range("length", "Arc length", "px", 14, 62, 38)
     ], sideLines),
-    variant("Halo", "A glow around the card with separate fade-in and fade-out curves.", 1060, 760, [
+    variant("Halo", "A glow with separate fade-in and fade-out curves.", 1060, 760, [
       range("radius", "Glow radius", "px", 8, 28, 20),
       range("brightness", "Glow brightness", "%", 15, 85, 55, 5),
       curve("appear", "Fade-in", "decelerate"),
@@ -222,16 +222,12 @@
     input.setAttribute("aria-valuetext", readout.value);
   }
 
-  function createMotionPreview({ scope, prefix, target, surface, decoration, pulseCard, initial = 0 }) {
+  function createMotionPreview({ scope, prefix, target, surface, decoration, initial = 0 }) {
     const selector = scope.querySelector(`#${prefix}-variant`);
-    const description = scope.querySelector(`#${prefix}-description`);
+    const description = scope.querySelector(".effect-description");
     const sliders = scope.querySelector(".motion-sliders");
-    const baseline = scope.querySelector(`#${prefix}-baseline`);
     const repetition = scope.querySelector(`#${prefix}-repeat`);
     const reset = scope.querySelector(`#${prefix}-reset`);
-    const pulseDuration = pulseCard
-      ? parseFloat(getComputedStyle(pulseCard).getPropertyValue("--motion-signal-pulse-ms"))
-      : 0;
     const effects = variants.map(effect => ({
       ...effect,
       values: Object.fromEntries(effect.parameters.map(({ key, initial }) => [key, initial]))
@@ -252,7 +248,6 @@
     function stop() {
       playing = false;
       clearMotion();
-      pulseCard?.classList.remove("is-pulsing");
     }
 
     function refreshMotion(keepPhase = false) {
@@ -263,28 +258,21 @@
       if (!playing || !active) return;
 
       const { duration, pause } = active.values;
-      cycle = loop ? duration + pause : Math.max(duration, pulseDuration);
-      if (!baseline?.checked) {
-        animations = active.tracks(active.values, { target, surface, decoration }).map(({ element, frames }) => {
-          const keyframes = frames.map(frame => ({ ...frame, offset: frame.offset * duration / cycle }));
-          if (duration < cycle) keyframes.push({ ...keyframes[keyframes.length - 1], offset: 1 });
-          const animation = element.animate(keyframes, { duration: cycle, iterations: loop ? Infinity : 1 });
-          animation.currentTime = phase * cycle;
-          return animation;
-        });
-      }
+      cycle = loop ? duration + pause : duration;
+      animations = active.tracks(active.values, { target, surface, decoration }).map(({ element, frames }) => {
+        const keyframes = frames.map(frame => ({ ...frame, offset: frame.offset * duration / cycle }));
+        if (duration < cycle) keyframes.push({ ...keyframes[keyframes.length - 1], offset: 1 });
+        const animation = element.animate(keyframes, { duration: cycle, iterations: loop ? Infinity : 1 });
+        animation.currentTime = phase * cycle;
+        return animation;
+      });
 
-      if (!loop) finishTimer = setTimeout(stop, baseline?.checked ? pulseDuration : cycle);
+      if (!loop) finishTimer = setTimeout(stop, cycle);
     }
 
     function play() {
       stop();
       playing = true;
-      if (pulseCard) {
-        pulseCard.style.setProperty("--signal-pulse-cycles", repetition.value === "loop" ? "infinite" : "1");
-        void pulseCard.offsetWidth;
-        pulseCard.classList.add("is-pulsing");
-      }
       refreshMotion();
     }
 
@@ -298,7 +286,7 @@
       const id = `${prefix}-${key}`;
       if (options) {
         const setting = document.createElement("label");
-        setting.className = "pulse-cycles";
+        setting.className = "animation-choice";
         setting.htmlFor = id;
         const select = document.createElement("select");
         select.id = id;
@@ -310,7 +298,7 @@
       }
 
       const setting = document.createElement("div");
-      setting.className = "pulse-setting";
+      setting.className = "animation-slider";
       const input = document.createElement("input");
       Object.assign(input, { id, type: "range", min, max, step, value: active.values[key] });
       input.disabled = key === "pause" && repetition.value === "once";
@@ -330,13 +318,14 @@
     }
 
     function renderControls() {
-      if (description) description.textContent = active?.description ?? "";
+      description.textContent = active?.description ?? "";
+      description.hidden = !active;
       reset.disabled = !active;
       sliders.replaceChildren(...(active?.parameters ?? []).map(renderParameter));
     }
 
     effects.forEach((effect, index) => selector.add(new Option(effect.name, index)));
-    if (!pulseCard) selector.add(new Option("No animation", "off"));
+    selector.add(new Option("No animation", "off"));
     selector.value = initial;
     selector.addEventListener("change", () => {
       active = effects[selector.value];
@@ -344,11 +333,6 @@
       if (playing) play();
     });
 
-    baseline?.addEventListener("change", () => {
-      if (!playing) return;
-      if (repetition.value === "loop") refreshMotion();
-      else play();
-    });
     repetition.addEventListener("change", () => {
       const pause = sliders.querySelector(`#${prefix}-pause`);
       if (pause) pause.disabled = repetition.value === "once";
@@ -368,20 +352,6 @@
     renderControls();
     return { play, stop };
   }
-
-  const sample = document.querySelector("#signal-motion");
-  const card = sample.querySelector("#motion-card");
-  const original = createMotionPreview({
-    scope: sample,
-    prefix: "motion",
-    target: sample.querySelector(".motion-target"),
-    surface: card,
-    decoration: sample.querySelector(".motion-decoration"),
-    pulseCard: card
-  });
-  sample.querySelector("#motion-play").addEventListener("click", original.play);
-  sample.querySelector("#motion-stop").addEventListener("click", original.stop);
-  sample.querySelector("#motion-dismiss").addEventListener("click", original.stop);
 
   const completion = document.querySelector("#signal-completion");
   const stage = completion.querySelector(".completion-target");

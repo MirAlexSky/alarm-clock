@@ -34,7 +34,6 @@
   --size-card-min: 234px;
   --size-stopwatch-card-min: 280px;
   --size-meter-height: 4px;
-  --size-signal-pulse-width: 5px;
   --size-time-panel-min: 112px;
   --size-time-slot: 68px;
   --size-popover-min: 184px;
@@ -90,9 +89,7 @@
   --motion-hover-ms: 100ms;
   --motion-reveal-ms: 160ms;
   --motion-entry-highlight-ms: 1600ms;
-  --motion-signal-pulse-ms: 600ms;
   --motion-reduced-ms: 0ms;
-  --opacity-signal-pulse-peak: 84%;
   --color-canvas: #F4F6F6;
   --color-surface: #FFFFFF;
   --color-subtle: #EBEDF0;

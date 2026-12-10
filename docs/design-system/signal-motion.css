@@ -1,41 +1,3 @@
-.motion-layout {
-  display: grid;
-  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
-  gap: var(--space-4);
-  max-inline-size: var(--layout-form-wide-max);
-}
-
-.motion-picker {
-  grid-column: 1 / -1;
-  display: flex;
-  align-items: end;
-  flex-wrap: wrap;
-  gap: var(--space-2) var(--space-5);
-}
-
-.motion-picker label {
-  display: grid;
-  flex: 0 1 16rem;
-  min-inline-size: 0;
-  gap: var(--space-1);
-  font-weight: var(--type-label-weight);
-}
-
-.motion-picker select {
-  min-block-size: var(--size-target);
-  inline-size: 100%;
-  padding-inline: var(--space-2);
-  border: var(--size-border) solid var(--color-control);
-  border-radius: var(--size-control-radius);
-  background: var(--color-surface);
-}
-
-.motion-picker p {
-  flex: 1 1 15rem;
-  padding-block: var(--space-2);
-  color: var(--color-muted);
-}
-
 .motion-stage {
   display: grid;
   place-items: center;
@@ -44,10 +6,6 @@
   border: var(--size-border) solid var(--color-line);
   border-radius: var(--size-container-radius);
   background: radial-gradient(circle, var(--color-line) 0.75px, transparent 0.9px) center / 16px 16px, var(--color-subtle);
-}
-
-@media (width >= 680px) {
-  .motion-layout > .motion-stage { align-self: start; min-block-size: 26rem; }
 }
 
 .motion-target {
@@ -59,30 +17,7 @@
   transform-origin: center 20%;
 }
 
-#motion-dismiss { cursor: pointer; }
-.motion-settings { align-content: start; }
 .motion-sliders { display: grid; gap: var(--space-1); }
-
-.motion-comparison {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 0 var(--space-2);
-  margin-block-start: var(--space-1);
-  border-block-start: var(--size-border) solid var(--color-line);
-}
-
-.motion-comparison label {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-  min-block-size: var(--size-target);
-  cursor: pointer;
-}
-
-.motion-comparison input { margin: 0; accent-color: var(--color-accent); }
-.motion-comparison button { background: transparent; cursor: pointer; }
 
 .motion-decoration {
   position: absolute;
@@ -157,9 +92,6 @@
 }
 
 @media (width < 680px) {
-  .motion-layout { grid-template-columns: minmax(0, 1fr); }
-  .motion-picker label { flex-basis: 100%; }
-  .motion-picker p { padding-block: 0; }
   .motion-stage { padding-block: var(--space-6); }
 }
 
@@ -176,7 +108,6 @@
 }
 
 .completion-stage { padding-inline: 24px; }
-.completion-target .signal-card::after { content: none; }
 .completion-actions { margin-block-start: var(--space-3); }
 
 .completion-settings legend {
@@ -283,7 +214,7 @@
   rotate: 45deg;
 }
 
-.completion-target.is-confirming { animation: completion-fade 700ms ease-in-out both; }
+:is(.completion-target, #timer-finished).is-confirming { animation: completion-fade 700ms ease-in-out both; }
 .completion-target.is-confirmed { visibility: hidden; }
 .is-confirming .completion-face { animation: completion-release 140ms ease-out both; }
 .is-confirming .completion-mark {
@@ -325,6 +256,7 @@
   .completion-button { --completion-hover-shift: 0px; --completion-press-shift: 0px; }
   .completion-button .completion-face { transition: none; }
   .is-confirming :is(.completion-face, .completion-mark) { animation: none; }
+  #timer-finished.is-confirming { animation-timing-function: step-end; }
 }
 
 @media (forced-colors: active) {

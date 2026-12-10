@@ -16,20 +16,20 @@ Show a scrollbar when the list and Add button exceed the available height at the
 
 ## Timers
 
-My timers shows one row per saved configuration. The duration sits on the left, followed by name, duration, and configured actions, for example “5 min · Sound.” Show the phase of a single active run or the count of concurrent runs. If both action options are off, show “Visual alert only.” Start is always available and creates a new run on every activation. The row menu contains Edit and Delete timer.
+My timers shows one row per saved configuration. A drag handle precedes the time, name, and metadata. The metadata includes the duration and configured expiry actions, such as “5 min · Sound,” plus the phase of a single active run or the count of concurrent runs. If both expiry actions are off, show “Visual signal only.” Start timer creates a new run on every activation.
 
-Drag a handle to reorder My timers. Drop on the upper half of another row to insert before it or the lower half to insert after it. Move up and Move down in the row menu move a timer one position. The order persists between launches.
+Drag a handle to reorder My timers. Drop on the upper half of another row to insert before it or the lower half to insert after it. The row menu offers Edit, Move up, Move down, and Delete timer. Each move command shifts the timer one position and is disabled at its respective boundary. The order persists between launches.
 
 Running shows timers awaiting acknowledgment first, oldest expiry first. Ticking timers follow in deadline order, then paused timers. When a run starts, focus stays on Start so another run can be started. A notification opens the corresponding card.
 
 | Phase | Time and label | Button | Menu and transition |
 | --- | --- | --- | --- |
-| Saved configuration | Each run gets a separate card | Start in the row | Create a run with a snapshot of current settings |
-| Running | Remaining time, “Counting down,” duration, and “Ends at {time}” | Pause | Stop countdown removes the card immediately. A saved configuration stays in the list if present. Pause freezes the remaining time |
-| Paused | Frozen remainder, “Paused,” duration summary, and “Resumes from the remaining time” | Resume | Stop countdown is available. Resume uses the remaining time |
-| Expired, sound playing | Time since expiry (`+00:05`), “Time is up,” and “Signal repeats until silenced” or “Ringing” | Done | Hide the menu. Acknowledgment stops the signal, removes the card, and plays the acknowledgment sound once when enabled |
-| Expired, sound finished | Time since expiry, “Time is up,” and “Waiting for acknowledgment” | Done | Hide the menu. Acknowledgment removes the card and plays the acknowledgment sound once when enabled |
-| Stopped or acknowledged | No card | Start if the timer is saved | A deleted configuration stays deleted |
+| Saved configuration | Each run gets a separate card | Start timer in the row | Create a run with a snapshot of current settings |
+| Running | Remaining time, “Counting down,” “Out of {duration},” and “Ends at {time}” | Pause | Stop countdown removes the card immediately. A saved configuration stays in the list if present. Pause freezes the remaining time |
+| Paused | Frozen remainder, “Paused,” “Remaining out of {duration},” and “Resumes with the remaining time” | Resume | Stop countdown is available. Resume uses the remaining time |
+| Expired, sound playing | “Time is up,” elapsed value such as `+00:05` with “Time since completion,” and “Signal repeats until silenced” or “Signal is playing” | Green Done with a check mark | Acknowledgment stops the signal, plays the enabled completion sound once, and shows Completed before removing the card |
+| Expired, silent or sound finished | Same outline, digits, and progress as the sound-playing state. The hint reads “Waiting for confirmation” | Green Done with a check mark | Acknowledgment plays the enabled completion sound once and shows Completed before removing the card |
+| Stopped or acknowledged | No card | Start timer if the timer is saved | A deleted configuration stays deleted |
 
 Each run gets its own ID and settings snapshot. Multiple runs of the same timer may be ticking, paused, or awaiting acknowledgment at the same time. Stop and acknowledge operate on the selected instance. Expiry occurs once at zero. Each expired card shows its own elapsed time in the indicator format, starting at `+00:00` and adding an hours field after `+59:59`.
 
@@ -62,8 +62,8 @@ A card shows name, status, time in 00:00:00 format, short context, and the prima
 | Phase | Status and time | Action |
 | --- | --- | --- |
 | New or reset | “Ready to start,” `00:00:00` | Start begins measuring from zero |
-| Running | “Running,” increasing time, and “Time since start” | Pause preserves the elapsed time |
-| Paused | “Paused,” fixed time, and “Elapsed time saved” | Resume adds new time to the stored total |
+| Running | “Measuring,” increasing time, and “Time since starting” | Pause preserves the elapsed time |
+| Paused | “Paused,” fixed time, and “Measured time is saved” | Resume adds new time to the stored total |
 
 The menu contains Reset, Rename, and Delete stopwatch. Reset stops the stopwatch, zeroes the time, and keeps the card. Disable Reset when the time is already zero. Rename shows the old name and preserves the measurement in every phase. Confirmed deletion stops the stopwatch and removes the card. New stopwatch has a name field, Cancel, and Create stopwatch. Rename stopwatch has Cancel and Save. A new card appears at zero with focus on Start.
 
@@ -117,7 +117,7 @@ If event storage fails, show a localized reason and keep acknowledgment availabl
 
 ## Settings
 
-Settings uses the subtitle “General application settings.” Separate setting rows with `line`.
+Settings uses the subtitle “General application preferences.” Separate setting rows with `line`.
 
 **Theme** offers System, Light, Dark, and High contrast. System is the default and follows desktop high contrast and light or dark appearance. An explicit choice selects an app palette independently of the desktop theme. Apply a theme after successfully saving it and keep it across launches.
 

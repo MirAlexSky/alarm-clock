@@ -32,9 +32,6 @@
   <nav class="catalog-nav" aria-label="Example catalog">
     <a href="#tray">Tray</a>
     <a href="#timers">Timers</a>
-    <a href="#signal-pulse">Pulse</a>
-    <a href="#signal-motion">Variant 1</a>
-    <a href="#signal-completion">Variant 2</a>
     <a href="#timer-form">Timer form</a>
     <a href="#timer-menu">Context menu</a>
     <a href="#stopwatches">Stopwatches</a>
@@ -44,6 +41,7 @@
     <a href="#settings">Settings</a>
     <a href="#states">Additional states</a>
     <a href="#controls">Control variants</a>
+    <a href="#signal-completion">Variant 2 experiment</a>
   </nav>
 
   <main id="samples">
@@ -62,7 +60,7 @@
               <ul class="tray-list">
                 <li>
                   <a class="tray-entry tray-entry-ringing" href="#timer-finished" data-tray-indicator>
-                    <span class="tray-entry-copy"><strong title="Short break">Short break</strong><span class="status">Ringing</span></span>
+                    <span class="tray-entry-copy"><strong title="Short break">Short break</strong><span class="status">Signal is playing</span></span>
                     <time class="tray-readout" datetime="PT5S">+00:05</time>
                   </a>
                 </li>
@@ -109,13 +107,23 @@
             <h3 class="list-heading" id="active" tabindex="-1">Running <span class="counter" id="active-example-count">3</span><span class="empty-running" id="active-example-empty" hidden><span aria-hidden="true">·</span> No active countdowns</span></h3>
             <span id="timer-running-stopped" class="sr-only"></span>
             <span id="timer-paused-stopped" class="sr-only"></span>
-            <span id="timer-finished-stopped" class="sr-only"></span>
             <div class="cards">
+              <article class="card signal-card" id="timer-finished" tabindex="-1">
+                <div class="card-top"><h4>Short break</h4></div>
+                <p class="status">Time is up</p>
+                <time class="display-time" datetime="PT5S">+00:05</time>
+                <p class="card-meta">Time since completion</p>
+                <progress value="1" max="1" aria-hidden="true">100%</progress>
+                <p class="card-note">Signal repeats until silenced</p>
+                <button class="completion-button card-button" data-color="green" type="button">
+                  <span class="completion-face"><span class="completion-mark" aria-hidden="true"></span><span class="completion-button-label">Done</span></span>
+                </button>
+              </article>
               <article class="card" id="timer-running" tabindex="-1">
                 <div class="card-top"><h4>Focus</h4><details class="context-menu"><summary class="menu-mark" aria-label="Actions for Focus">⋯</summary><ul class="menu-panel"><li class="danger-text"><a href="#timer-running-stopped">Stop countdown</a></li></ul></details></div>
                 <p class="status is-running">Counting down</p>
                 <time class="display-time" datetime="PT18M42S">18:42</time>
-                <p class="card-meta">of 25 min</p>
+                <p class="card-meta">Out of 25 min</p>
                 <progress value="378" max="1500" aria-hidden="true">25%</progress>
                 <p class="card-note">Ends at 15:19</p>
                 <span class="button neutral card-button">Pause</span>
@@ -124,57 +132,55 @@
                 <div class="card-top"><h4>Long break</h4><details class="context-menu"><summary class="menu-mark" aria-label="Actions for Long break">⋯</summary><ul class="menu-panel"><li class="danger-text"><a href="#timer-paused-stopped">Stop countdown</a></li></ul></details></div>
                 <p class="status">Paused</p>
                 <time class="display-time" datetime="PT8M15S">08:15</time>
-                <p class="card-meta">Remaining of 10 min</p>
+                <p class="card-meta">Remaining out of 10 min</p>
                 <progress value="105" max="600" aria-hidden="true">17,5%</progress>
-                <p class="card-note">Resumes from the remaining time</p>
+                <p class="card-note">Resumes with the remaining time</p>
                 <span class="button primary card-button">Resume</span>
               </article>
-              <article class="card signal-card" id="timer-finished" tabindex="-1">
-                <div class="card-top"><h4>Short break</h4></div>
-                <p class="status">Time is up</p>
-                <time class="display-time" datetime="PT5S">+00:05</time>
-                <p class="card-meta">Since expiry</p>
-                <progress value="1" max="1" aria-hidden="true">100%</progress>
-                <p class="card-note">Signal repeats until silenced</p>
-                <a class="button primary card-button" href="#timer-finished-stopped">Done</a>
-              </article>
             </div>
-            <p class="window-note" id="active-example-note">An expired timer stays here until acknowledged.</p>
+            <p class="window-note" id="active-example-note">Finished timers stay here until you confirm them.</p>
             <h3 class="list-heading" id="saved">My timers <span class="counter">5</span></h3>
-            <ul class="rows">
+            <ul class="rows saved-timer-rows">
               <li class="row">
+                <span class="timer-grip" aria-hidden="true"></span>
                 <time class="row-time" datetime="PT5M">05:00</time>
                 <div class="row-copy"><strong>Short break</strong><p>5 min<span data-sample-phase="timer-finished"> · Time is up</span> · Sound</p></div>
-                <div class="row-actions"><span class="button outline">Start</span><span class="menu-mark" aria-hidden="true">⋯</span></div>
+                <div class="row-actions"><span class="button outline">Start timer</span><span class="menu-mark" aria-hidden="true">⋯</span></div>
               </li>
               <li class="row">
+                <span class="timer-grip" aria-hidden="true"></span>
                 <time class="row-time" datetime="PT10M">10:00</time>
-                <div class="row-copy"><strong>Long break</strong><p>10 min<span data-sample-phase="timer-paused"> · Paused</span> · Visual alert only</p></div>
+                <div class="row-copy"><strong>Long break</strong><p>10 min<span data-sample-phase="timer-paused"> · Paused</span> · Visual signal only</p></div>
                 <div class="row-actions">
-                  <span class="button outline">Start</span>
+                  <span class="button outline">Start timer</span>
                   <details class="context-menu" id="timer-menu">
                     <summary class="menu-mark" aria-label="Actions for Long break">⋯</summary>
                     <ul class="menu-panel">
                       <li><a href="#timer-form" aria-label="Edit — timer form example">Edit</a></li>
+                      <li><button type="button" data-move-timer="-1">Move up</button></li>
+                      <li><button type="button" data-move-timer="1">Move down</button></li>
                       <li><a class="danger-text" href="#delete-timer">Delete timer</a></li>
                     </ul>
                   </details>
                 </div>
               </li>
               <li class="row">
+                <span class="timer-grip" aria-hidden="true"></span>
                 <time class="row-time" datetime="PT15M">15:00</time>
                 <div class="row-copy"><strong>Long break</strong><p>15 min · Sound</p></div>
-                <div class="row-actions"><span class="button outline">Start</span><span class="menu-mark" aria-hidden="true">⋯</span></div>
+                <div class="row-actions"><span class="button outline">Start timer</span><span class="menu-mark" aria-hidden="true">⋯</span></div>
               </li>
               <li class="row">
+                <span class="timer-grip" aria-hidden="true"></span>
                 <time class="row-time" datetime="PT25M">25:00</time>
                 <div class="row-copy"><strong>Focus</strong><p>25 min<span data-sample-phase="timer-running"> · Counting down</span> · Sound and application</p></div>
-                <div class="row-actions"><span class="button outline">Start</span><span class="menu-mark" aria-hidden="true">⋯</span></div>
+                <div class="row-actions"><span class="button outline">Start timer</span><span class="menu-mark" aria-hidden="true">⋯</span></div>
               </li>
               <li class="row is-new">
+                <span class="timer-grip" aria-hidden="true"></span>
                 <time class="row-time" datetime="PT50M">50:00</time>
                 <div class="row-copy"><strong>Focus</strong><p>50 min · Sound</p></div>
-                <div class="row-actions"><span class="button outline">Start</span><span class="menu-mark" aria-hidden="true">⋯</span></div>
+                <div class="row-actions"><span class="button outline">Start timer</span><span class="menu-mark" aria-hidden="true">⋯</span></div>
               </li>
             </ul>
           </div>
@@ -184,174 +190,7 @@
         </div>
       </div>
       <p class="sample-note" id="active-example-reset" hidden><a href="#active">Restore the example</a></p>
-      <p class="sample-note">The last row shows the highlight after creation. Select ⋯ to open the second row's menu.</p>
-    </section>
-
-    <section class="sample" id="signal-pulse" aria-labelledby="signal-pulse-title">
-      <h2 id="signal-pulse-title">Card pulse</h2>
-      <div class="pulse-layout">
-        <article class="card signal-card" id="pulse-card" data-manual-pulse>
-          <div class="card-top"><h3>Short break</h3></div>
-          <p class="status">Time is up</p>
-          <time class="display-time" datetime="PT5S">+00:05</time>
-          <p class="card-meta">Since expiry</p>
-          <progress value="1" max="1" aria-hidden="true">100%</progress>
-          <p class="card-note">Waiting for acknowledgment</p>
-          <span class="button primary card-button">Done</span>
-        </article>
-        <fieldset class="pulse-settings" hidden>
-          <legend class="sr-only">Pulse settings</legend>
-          <div class="pulse-actions">
-            <button class="button primary" id="pulse-play" type="button">Replay</button>
-            <button class="button neutral" id="pulse-stop" type="button">Stop</button>
-            <button class="button text-button" id="pulse-reset" type="button">Reset</button>
-          </div>
-          <p class="pulse-motion-note">Reduced motion is on. Select Replay to start the example manually.</p>
-          <div class="pulse-setting">
-            <label for="pulse-duration">Cycle duration</label>
-            <output for="pulse-duration" aria-hidden="true"></output>
-            <input id="pulse-duration" type="range" min="400" max="4000" step="100" data-css-property="--signal-pulse-duration" data-css-unit="ms" data-display-unit="ms">
-          </div>
-          <div class="pulse-setting">
-            <label for="pulse-opacity">Peak opacity</label>
-            <output for="pulse-opacity" aria-hidden="true"></output>
-            <input id="pulse-opacity" type="range" min="0" max="100" data-css-property="--signal-pulse-opacity" data-css-unit="%" data-display-unit="%">
-          </div>
-          <div class="pulse-setting">
-            <label for="pulse-width">Pulse width</label>
-            <output for="pulse-width" aria-hidden="true"></output>
-            <input id="pulse-width" type="range" min="1" max="16" data-css-property="--signal-pulse-width" data-css-unit="px" data-display-unit="px">
-          </div>
-          <label class="pulse-cycles" for="pulse-cycles">Cycle count
-            <select id="pulse-cycles">
-              <option value="1">1</option>
-              <option value="2">2</option>
-              <option value="3">3</option>
-              <option value="4">4</option>
-              <option value="5">5</option>
-              <option value="6">6</option>
-              <option value="infinite">Continuous</option>
-            </select>
-          </label>
-        </fieldset>
-      </div>
-    </section>
-
-    <section class="sample" id="signal-motion" aria-labelledby="signal-motion-title">
-      <h2 id="signal-motion-title">Variant 1 · Motion and pulse <a class="source" href="#signal-completion">Go to Variant 2</a></h2>
-      <div class="motion-layout">
-        <div class="motion-picker">
-          <label for="motion-variant">Animation variant
-            <select id="motion-variant" aria-describedby="motion-description"></select>
-          </label>
-          <p id="motion-description"></p>
-        </div>
-        <div class="motion-stage">
-          <div class="motion-target">
-            <article class="card signal-card" id="motion-card" data-manual-pulse>
-              <div class="card-top"><h3>Short break</h3></div>
-              <p class="status">Time is up</p>
-              <time class="display-time" datetime="PT5S">+00:05</time>
-              <p class="card-meta">Since expiry</p>
-              <progress value="1" max="1" aria-hidden="true">100%</progress>
-              <p class="card-note">Signal repeats until silenced</p>
-              <button class="button primary card-button" type="button" id="motion-dismiss">Done</button>
-            </article>
-            <div class="motion-decoration" aria-hidden="true"></div>
-          </div>
-        </div>
-        <fieldset class="pulse-settings motion-settings">
-          <legend class="sr-only">Card motion settings</legend>
-          <div class="pulse-actions">
-            <button class="button primary" id="motion-play" type="button">Replay</button>
-            <button class="button neutral" id="motion-stop" type="button">Stop</button>
-          </div>
-          <p class="pulse-motion-note">Reduced motion is on. Select Replay to start the example manually.</p>
-          <div class="motion-sliders"></div>
-          <label class="pulse-cycles" for="motion-repeat">Playback
-            <select id="motion-repeat">
-              <option value="loop">Repeat</option>
-              <option value="once">Single pulse</option>
-            </select>
-          </label>
-          <div class="motion-comparison">
-            <label><input id="motion-baseline" type="checkbox">Pulse only</label>
-            <button class="button text-button" id="motion-reset" type="button">Reset variant</button>
-          </div>
-        </fieldset>
-      </div>
-    </section>
-
-    <section class="sample" id="signal-completion" aria-labelledby="signal-completion-title">
-      <h2 id="signal-completion-title">Variant 2 · Card with Done button <a class="source" href="#signal-motion">Go to Variant 1</a></h2>
-      <div class="completion-layout">
-        <div class="completion-preview">
-          <div class="motion-stage completion-stage">
-            <div class="motion-target completion-target">
-              <article class="card signal-card" id="completion-card" data-manual-pulse>
-                <div class="card-top"><h3>Short break</h3></div>
-                <p class="status">Time is up</p>
-                <time class="display-time" datetime="PT5S">+00:05</time>
-                <p class="card-meta">Since expiry</p>
-                <progress value="1" max="1" aria-hidden="true">100%</progress>
-                <p class="card-note">Signal repeats until acknowledged</p>
-                <button class="completion-button card-button" id="completion-confirm" type="button" lang="en">
-                  <span class="completion-attention">
-                    <span class="completion-face">
-                      <span class="completion-mark" aria-hidden="true"></span>
-                      <span class="completion-button-label">Done</span>
-                    </span>
-                    <span class="motion-decoration" aria-hidden="true"></span>
-                  </span>
-                </button>
-              </article>
-              <div class="motion-decoration completion-card-decoration" aria-hidden="true"></div>
-            </div>
-            <p class="sr-only" id="completion-status" role="status"></p>
-          </div>
-          <div class="pulse-actions completion-actions">
-            <button class="button primary" id="completion-play" type="button">Replay</button>
-            <button class="button neutral" id="completion-stop" type="button">Stop</button>
-          </div>
-          <p class="pulse-motion-note">Reduced motion is on. Select Replay to start the example manually.</p>
-        </div>
-
-        <fieldset class="pulse-settings completion-settings" id="completion-card-controls">
-          <legend>Card</legend>
-          <label class="completion-effect" for="completion-card-variant">Card animation
-            <select id="completion-card-variant"></select>
-          </label>
-          <div class="motion-sliders"></div>
-          <label class="pulse-cycles" for="completion-card-repeat">Playback
-            <select id="completion-card-repeat">
-              <option value="loop">Repeat</option>
-              <option value="once">Single pulse</option>
-            </select>
-          </label>
-          <button class="button text-button completion-reset" id="completion-card-reset" type="button" aria-label="Reset card settings">Reset</button>
-        </fieldset>
-
-        <fieldset class="pulse-settings completion-settings" id="completion-button-controls">
-          <legend>Button</legend>
-          <label class="completion-effect" for="completion-button-variant">Button animation
-            <select id="completion-button-variant"></select>
-          </label>
-          <div class="motion-sliders"></div>
-          <label class="pulse-cycles" for="completion-button-repeat">Playback
-            <select id="completion-button-repeat">
-              <option value="loop">Repeat</option>
-              <option value="once">Single pulse</option>
-            </select>
-          </label>
-          <label class="pulse-cycles" for="completion-color">Button color
-            <select id="completion-color">
-              <option value="blue">Blue</option>
-              <option value="green">Green</option>
-            </select>
-          </label>
-          <button class="button text-button completion-reset" id="completion-button-reset" type="button" aria-label="Reset button animation settings">Reset</button>
-        </fieldset>
-      </div>
+      <p class="sample-note">The highlighted row shows feedback after creation. The Long break menu demonstrates the move commands.</p>
     </section>
 
     <section class="sample" id="timer-new" aria-labelledby="timer-new-title">
@@ -503,16 +342,16 @@
           <div class="cards stopwatch-cards">
             <article class="card">
               <div class="card-top"><h3>Task time</h3><span class="menu-mark" aria-hidden="true">⋯</span></div>
-              <p class="status is-running">Running</p>
+              <p class="status is-running">Measuring</p>
               <time class="display-time stopwatch-time" datetime="PT3M18S">00:03:18</time>
-              <p class="card-note">Time since start</p>
+              <p class="card-note">Time since starting</p>
               <span class="button neutral card-button">Pause</span>
             </article>
             <article class="card">
               <div class="card-top"><h3>Reading</h3><span class="menu-mark" aria-hidden="true">⋯</span></div>
               <p class="status">Paused</p>
               <time class="display-time stopwatch-time" datetime="PT12M43S">00:12:43</time>
-              <p class="card-note">Elapsed time saved</p>
+              <p class="card-note">Measured time is saved</p>
               <span class="button primary card-button">Resume</span>
             </article>
             <a class="card create-card" href="#stopwatch-form">
@@ -521,7 +360,7 @@
               <span>New measurement</span>
             </a>
           </div>
-          <p class="window-note">Reset, rename, and delete from each stopwatch menu.</p>
+          <p class="window-note">Use the menu on each stopwatch to reset, rename or delete it.</p>
         </div>
       </div>
     </section>
@@ -529,8 +368,8 @@
     <section class="sample" id="stopwatch-form" aria-labelledby="stopwatch-form-title">
       <h2 id="stopwatch-form-title">Stopwatch form</h2>
       <article class="form-panel compact-form">
-        <header><h3>New stopwatch</h3><p>Measures elapsed time. No duration is needed.</p></header>
-        <label class="field">Name <input placeholder="For example, Reading" readonly></label>
+        <header><h3>New stopwatch</h3><p>Measures elapsed time. No duration needed.</p></header>
+        <label class="field">Name <input placeholder="For example, reading" readonly></label>
         <footer class="form-actions"><a class="button quiet" href="#stopwatches">Cancel</a><span class="button primary">Create stopwatch</span></footer>
       </article>
     </section>
@@ -555,7 +394,7 @@
         </header>
         <div class="list-scroll">
           <div class="window-body alarm-body">
-            <p class="window-note">The switch enables the schedule. One-time alarms switch off after firing.</p>
+            <p class="window-note">The switch controls the schedule. A one-time alarm turns off after it fires.</p>
             <ul class="rows alarm-rows">
               <li class="row">
                 <time class="row-time" datetime="07:30">07:30</time>
@@ -709,7 +548,7 @@
     <section class="sample" id="settings" aria-labelledby="settings-title">
       <h2 id="settings-title">General settings</h2>
       <article class="form-panel compact-form">
-        <header><h3>Settings</h3><p>General application settings</p></header>
+        <header><h3>Settings</h3><p>General application preferences</p></header>
         <div class="setting-group field">
           <label for="settings-theme">Theme</label>
           <select id="settings-theme">
@@ -720,12 +559,12 @@
           </select>
         </div>
         <div class="setting-group">
-          <div class="check is-checked">Start at login<span class="sr-only"> — enabled</span></div>
-          <p class="field-note">Timers and alarms will be available after login.</p>
+          <label class="timer-settings-repeat"><input type="checkbox" checked> Start at login</label>
+          <p class="field-note">Timers and alarms will be available after you log in.</p>
         </div>
         <div class="setting-group">
-          <div class="check is-checked">Show countdown in the indicator<span class="sr-only"> — enabled</span></div>
-          <p class="field-note">Time until the next timer or alarm beside the system tray icon.</p>
+          <label class="timer-settings-repeat"><input type="checkbox"> Show countdown in the indicator</label>
+          <p class="field-note">Show the time until the next timer or alarm beside the icon in the system panel.</p>
         </div>
         <div class="setting-group field">
           <label for="interface-language">Interface language</label>
@@ -746,7 +585,7 @@
         <header><h3>Alarm Clock</h3></header>
         <p>AI-assisted development</p>
         <p>GNU General Public License 2.0</p>
-        <a href="https://alarm-clock-applet.github.io/">Project website</a>
+        <a href="https://miralexsky.github.io/alarm-clock/">Project website</a>
       </article>
     </section>
 
@@ -757,16 +596,18 @@
           <div class="card-top"><h3>Quiet break</h3></div>
           <p class="status">Time is up</p>
           <time class="display-time" datetime="PT5S">+00:05</time>
-          <p class="card-meta">Since expiry</p>
+          <p class="card-meta">Time since completion</p>
           <progress value="1" max="1" aria-hidden="true">100%</progress>
-          <p class="card-note">Waiting for acknowledgment</p>
-          <span class="button primary card-button">Done</span>
+          <p class="card-note">Waiting for confirmation</p>
+          <span class="completion-button card-button" data-color="green">
+            <span class="completion-face"><span class="completion-mark" aria-hidden="true"></span>Done</span>
+          </span>
         </article>
         <article class="card">
           <div class="card-top"><h3>Reading</h3><span class="menu-mark" aria-hidden="true">⋯</span></div>
           <p class="status">Ready to start</p>
           <time class="display-time stopwatch-time" datetime="PT0S">00:00:00</time>
-          <p class="card-note">New measurement</p>
+          <p class="card-note">Start when ready</p>
           <span class="button primary card-button">Start</span>
         </article>
       </div>
@@ -791,25 +632,22 @@
       </article>
       <div class="state-grid">
         <article class="form-panel" id="timer-invalid">
-          <header><h3>New timer</h3><p>Example duration validation.</p></header>
+          <header><h3>New timer</h3></header>
           <label class="field">Name <input value="Break" readonly></label>
           <fieldset class="time-field">
             <legend>Duration</legend>
             <div class="time-digits">
               <label><input value="00" readonly aria-label="Duration, hours" aria-invalid="true" aria-describedby="duration-error">hours</label><span aria-hidden="true">:</span>
-              <label><input value="00" readonly aria-label="Duration, minutes" aria-invalid="true" aria-describedby="duration-error">minutes</label><span aria-hidden="true">:</span>
-              <label><input value="00" readonly aria-label="Duration, seconds" aria-invalid="true" aria-describedby="duration-error">seconds</label>
+              <label><input value="00" readonly aria-label="Duration, minutes">minutes</label><span aria-hidden="true">:</span>
+              <label><input value="00" readonly aria-label="Duration, seconds">seconds</label>
             </div>
           </fieldset>
-          <h4>When time is up</h4>
-          <div class="check">Play a sound<span class="sr-only"> — disabled</span></div>
-          <div class="check">Launch an application<span class="sr-only"> — disabled</span></div>
-          <p class="error-message" id="duration-error">Duration must be greater than zero.</p>
+          <p class="error-message" id="duration-error">Duration: enter at least one second.</p>
           <footer class="form-actions"><a class="button quiet" href="#saved">Cancel</a><span class="button primary">Create timer</span></footer>
         </article>
       </div>
       <article class="form-panel compact-form confirmation" id="delete-timer">
-        <header><h3>Delete timer?</h3><p>“Long break” will be removed from My timers. Its current countdown will continue.</p></header>
+        <header><h3>Delete “Long break”?</h3><p>Current countdowns will continue.</p></header>
         <footer class="form-actions"><a class="button quiet focus-example" href="#timer-menu">Cancel</a><span class="button danger">Delete timer</span></footer>
       </article>
     </section>
@@ -823,10 +661,84 @@
         <li><span class="button primary focus-example">Save</span><p>Focused</p></li>
         <li><span class="button outline">Start</span><p>Outlined</p></li>
         <li><span class="button neutral">Pause</span><p>Neutral</p></li>
-        <li><span class="button text-button">Choose a custom file…</span><p>Text</p></li>
+        <li><span class="button text-button">Choose audio file…</span><p>Text</p></li>
         <li><span class="button is-disabled">Save</span><p>Disabled</p></li>
         <li><span class="button danger">Delete timer</span><p>Destructive</p></li>
       </ul>
+    </section>
+
+    <section class="sample" id="signal-completion" aria-labelledby="signal-completion-title">
+      <h2 id="signal-completion-title">Variant 2 · Animation experiment</h2>
+      <div class="completion-layout">
+        <div class="completion-preview">
+          <div class="motion-stage completion-stage">
+            <div class="motion-target completion-target">
+              <article class="card signal-card" id="completion-card">
+                <div class="card-top"><h3>Short break</h3></div>
+                <p class="status">Time is up</p>
+                <time class="display-time" datetime="PT5S">+00:05</time>
+                <p class="card-meta">Time since completion</p>
+                <progress value="1" max="1" aria-hidden="true">100%</progress>
+                <p class="card-note">Signal repeats until silenced</p>
+                <button class="completion-button card-button" id="completion-confirm" type="button" lang="en">
+                  <span class="completion-attention">
+                    <span class="completion-face">
+                      <span class="completion-mark" aria-hidden="true"></span>
+                      <span class="completion-button-label">Done</span>
+                    </span>
+                    <span class="motion-decoration" aria-hidden="true"></span>
+                  </span>
+                </button>
+              </article>
+              <div class="motion-decoration completion-card-decoration" aria-hidden="true"></div>
+            </div>
+            <p class="sr-only" id="completion-status" role="status"></p>
+          </div>
+          <div class="animation-actions completion-actions">
+            <button class="button primary" id="completion-play" type="button">Replay</button>
+            <button class="button neutral" id="completion-stop" type="button">Stop</button>
+          </div>
+          <p class="reduced-motion-note">Reduced motion is on. Select Replay to start the example manually.</p>
+        </div>
+
+        <fieldset class="animation-settings completion-settings" id="completion-card-controls">
+          <legend>Card</legend>
+          <label class="completion-effect" for="completion-card-variant">Card animation
+            <select id="completion-card-variant" aria-describedby="completion-card-effect-description"></select>
+          </label>
+          <p class="effect-description field-note" id="completion-card-effect-description" hidden></p>
+          <div class="motion-sliders"></div>
+          <label class="animation-choice" for="completion-card-repeat">Playback
+            <select id="completion-card-repeat">
+              <option value="loop">Repeat</option>
+              <option value="once">Single pulse</option>
+            </select>
+          </label>
+          <button class="button text-button completion-reset" id="completion-card-reset" type="button" aria-label="Reset card settings">Reset</button>
+        </fieldset>
+
+        <fieldset class="animation-settings completion-settings" id="completion-button-controls">
+          <legend>Button</legend>
+          <label class="completion-effect" for="completion-button-variant">Button animation
+            <select id="completion-button-variant" aria-describedby="completion-button-effect-description"></select>
+          </label>
+          <p class="effect-description field-note" id="completion-button-effect-description" hidden></p>
+          <div class="motion-sliders"></div>
+          <label class="animation-choice" for="completion-button-repeat">Playback
+            <select id="completion-button-repeat">
+              <option value="loop">Repeat</option>
+              <option value="once">Single pulse</option>
+            </select>
+          </label>
+          <label class="animation-choice" for="completion-color">Button color
+            <select id="completion-color">
+              <option value="blue">Blue</option>
+              <option value="green">Green</option>
+            </select>
+          </label>
+          <button class="button text-button completion-reset" id="completion-button-reset" type="button" aria-label="Reset button animation settings">Reset</button>
+        </fieldset>
+      </div>
     </section>
   </main>
 </body>

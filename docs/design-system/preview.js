@@ -3,6 +3,9 @@ const themeSelectors = document.querySelectorAll("#theme, #settings-theme");
 const timerMenu = document.querySelector("#timer-menu");
 const activeExample = document.querySelector("#timers");
 const activeCards = [...activeExample.querySelectorAll(".cards > .card")];
+const ringingCard = document.querySelector("#timer-finished");
+const confirmTimer = ringingCard.querySelector("button");
+const confirmLabel = confirmTimer.querySelector(".completion-button-label");
 const activeCount = document.querySelector("#active-example-count");
 const activeHeading = document.querySelector("#active");
 const activeReset = document.querySelector("#active-example-reset");
@@ -47,51 +50,6 @@ for (const { control, slider } of fadeControls) {
   slider.addEventListener("input", () => updateFadeHeight(slider.valueAsNumber));
 }
 
-const pulseCard = document.querySelector("#pulse-card");
-const pulseSettings = document.querySelector(".pulse-settings");
-const pulseCycles = document.querySelector("#pulse-cycles");
-const defaultPulseStyle = getComputedStyle(pulseCard);
-const defaultPulseCycles = defaultPulseStyle.getPropertyValue("--signal-pulse-cycles").trim();
-const pulseSliders = [...pulseSettings.querySelectorAll(".pulse-setting input")].map(slider => ({
-  slider,
-  readout: pulseSettings.querySelector(`output[for="${slider.id}"]`),
-  initial: Number.parseFloat(defaultPulseStyle.getPropertyValue(slider.dataset.cssProperty))
-}));
-
-function updatePulseSettings() {
-  for (const { slider, readout } of pulseSliders) {
-    const { cssProperty, cssUnit, displayUnit } = slider.dataset;
-    pulseCard.style.setProperty(cssProperty, `${slider.value}${cssUnit}`);
-    readout.value = `${slider.value} ${displayUnit}`;
-    slider.setAttribute("aria-valuetext", readout.value);
-  }
-  pulseCard.style.setProperty("--signal-pulse-cycles", pulseCycles.value);
-}
-
-function stopPulseSample() {
-  pulseCard.classList.remove("is-pulsing");
-}
-
-function resetPulseSettings() {
-  stopPulseSample();
-  for (const { slider, initial } of pulseSliders) slider.value = initial;
-  pulseCycles.value = defaultPulseCycles;
-  updatePulseSettings();
-}
-
-pulseSettings.addEventListener("input", updatePulseSettings);
-document.querySelector("#pulse-play").addEventListener("click", () => {
-  stopPulseSample();
-  // Flush the class change before restarting the same CSS animation.
-  void pulseCard.offsetWidth;
-  pulseCard.classList.add("is-pulsing");
-});
-document.querySelector("#pulse-stop").addEventListener("click", stopPulseSample);
-document.querySelector("#pulse-reset").addEventListener("click", resetPulseSettings);
-pulseCard.addEventListener("animationend", stopPulseSample);
-resetPulseSettings();
-pulseSettings.hidden = false;
-
 function revealMenuSample() {
   if (location.hash === "#timer-menu") timerMenu.open = true;
 }
@@ -118,19 +76,35 @@ function updateActiveSample() {
   trayRingingIcon.hidden = ringingCard.hidden;
 }
 
-function updateStopSample() {
-  const stopped = activeCards.find(card => location.hash === `#${card.id}-stopped`);
-  if (!stopped || stopped.hidden) return;
-
-  stopped.querySelector("details")?.removeAttribute("open");
-  stopped.hidden = true;
+function removeActiveCard(card) {
+  card.querySelector("details")?.removeAttribute("open");
+  card.hidden = true;
   updateActiveSample();
 
-  const nextControl = activeExample.querySelector(".cards > .card:not([hidden]) :is(summary, a.card-button)");
+  const nextControl = activeExample.querySelector(".cards > .card:not([hidden]) :is(summary, button.card-button)");
   (nextControl ?? activeHeading).focus();
 }
 
+function updateStopSample() {
+  const stopped = activeCards.find(card => location.hash === `#${card.id}-stopped`);
+  if (stopped && !stopped.hidden) removeActiveCard(stopped);
+}
+
+confirmTimer.addEventListener("click", () => {
+  if (confirmTimer.getAttribute("aria-disabled") === "true") return;
+  confirmTimer.setAttribute("aria-disabled", "true");
+  confirmLabel.textContent = "Completed";
+  ringingCard.classList.add("is-confirming");
+});
+
+ringingCard.addEventListener("animationend", (event) => {
+  if (event.target === ringingCard) removeActiveCard(ringingCard);
+});
+
 activeReset.querySelector("a").addEventListener("click", () => {
+  ringingCard.classList.remove("is-confirming");
+  confirmTimer.removeAttribute("aria-disabled");
+  confirmLabel.textContent = "Done";
   for (const card of activeCards) card.hidden = false;
   updateActiveSample();
   activeHeading.focus({ preventScroll: true });
@@ -156,21 +130,12 @@ document.addEventListener("click", (event) => {
   }
 });
 
-const pulseObserver = new IntersectionObserver(entries => {
-  for (const { target, intersectionRatio } of entries) {
-    target.classList.toggle("is-in-view", intersectionRatio >= 0.25);
-  }
-}, { threshold: 0.25 });
-for (const card of document.querySelectorAll(".signal-card:not([data-manual-pulse])")) {
-  pulseObserver.observe(card);
-}
-
 for (const menu of document.querySelectorAll(".context-menu")) {
   const trigger = menu.querySelector("summary");
-  const items = [...menu.querySelectorAll(".menu-panel a[href]")];
+  const menuItems = ".menu-panel :is(a[href], button:enabled)";
 
   menu.addEventListener("toggle", () => {
-    if (menu.open) items[0]?.focus();
+    if (menu.open) menu.querySelector(menuItems)?.focus();
   });
 
   menu.addEventListener("keydown", (event) => {
@@ -183,6 +148,7 @@ for (const menu of document.querySelectorAll(".context-menu")) {
       return;
     }
 
+    const items = [...menu.querySelectorAll(menuItems)];
     const isForward = event.key === "ArrowDown";
     if ((!isForward && event.key !== "ArrowUp") || items.length === 0) return;
 
@@ -192,6 +158,23 @@ for (const menu of document.querySelectorAll(".context-menu")) {
       : (current <= 0 ? items.length - 1 : current - 1);
     items[next].focus();
     event.preventDefault();
+  });
+}
+
+const movableRow = timerMenu.closest(".row");
+const moveTimerButtons = [...timerMenu.querySelectorAll("[data-move-timer]")];
+function updateMoveButtons() {
+  moveTimerButtons[0].disabled = !movableRow.previousElementSibling;
+  moveTimerButtons[1].disabled = !movableRow.nextElementSibling;
+}
+
+for (const button of moveTimerButtons) {
+  button.addEventListener("click", () => {
+    if (button.dataset.moveTimer === "-1") movableRow.previousElementSibling.before(movableRow);
+    else movableRow.nextElementSibling.after(movableRow);
+    timerMenu.open = false;
+    updateMoveButtons();
+    timerMenu.querySelector("summary").focus();
   });
 }
 

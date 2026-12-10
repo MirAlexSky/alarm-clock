@@ -9,6 +9,7 @@
 | `canvas`, `surface`, `subtle` | Canvas and time display · header, rows, cards, and forms (white in the light theme) · neutral fill for the selected section, Pause button, counters, and unselected days |
 | `text`, `muted` | Heading, value, or field label · help text, metadata, or secondary state |
 | `accent`, `onAccent` | Create, confirm, resume, selected days, and switches that are on · contrasting text or check mark over the accent. Accent text also marks navigation and supporting actions on `surface` or `canvas` |
+| `success`, `successHover`, `successPressed`, `onSuccess` | Expired timer's Done button and its label and check mark |
 | `accentHover`, `accentPressed`, `hover`, `pressed` | Hover and pressed states for accent and neutral buttons, respectively |
 | `danger`, `dangerHover`, `dangerPressed`, `onDanger` | Errors, destructive actions, destructive button states, and the text inside those buttons |
 | `signalBg`, `signal` | Warm event surface, text, marker, and completion indicator |
@@ -32,7 +33,7 @@ Body text inherits the system UI font. Use Noto Sans for visual comparisons and 
 | `title`, `dialogTitle` | Section heading and form heading | 22 / 30 / 700, 26 / 34 / 700 |
 | `rowTime`, `timeField`, `displayTime` | Row time, editable time, and card time | 22 / 30 / 400, 40 / 48 / 400, 44 / 54 / 400 |
 
-- Use tabular figures for numeric displays and fields. Fall back to DejaVu Sans Mono or the system monospace font in the numeric area. Allocate space for separators and reserve width for the full value range so that buttons and metadata stay in place as time changes.
+- Use DejaVu Sans Mono for numeric displays and fields, with the system monospace font as fallback. Allocate space for separators and reserve width for the full value range so that buttons and metadata stay in place as time changes.
 - The timer card and saved row show `MM:SS` for a duration below one hour and `HH:MM:SS` for longer durations. Preserve the format throughout a run. The timer hours field supports 0–99 hours, as in the existing form. Stopwatches always show `HH:MM:SS` and expand the hours slot as needed. Increase the slot for each new digit, keep the number on one line, and display every hour digit.
 - The Russian locale uses 24-hour time. Alarm rows and next-occurrence captions show `HH:MM` or `HH:MM:SS` when seconds are nonzero. Forms always show all three parts. Provide a localized phrase with units for assistive technology.
 - English is the source and fallback language. The interface follows the system language by default, with English and Russian available in Settings. Translate short action and entity labels as full phrases. Supply plural forms for counters. The short On and Off labels in alarm rows have full accessible equivalents. For RTL, reverse the order of row regions and the action bar, and isolate numeric displays and commands by direction. Start the week on the day specified by the system calendar in both the form and the alarm list. The Russian system locale starts on Monday.
@@ -80,11 +81,13 @@ When a theme lacks a symbol, use the visible `+` and `⋯` for creation and menu
 
 Allow up to 100 ms for hover and up to 160 ms to open a menu or details. Card digits update immediately and leave card positions stable between ticks. Use 0 ms when system animations are disabled. Feedback and focus appear immediately. [GNOME accessibility guidelines](https://developer.gnome.org/hig/guidelines/accessibility.html) · [Scaling and adaptive layouts](https://developer.gnome.org/hig/guidelines/adaptive.html)
 
-Variant 1 retains the original pulsing inset outline. It is 5 px wide, reaches 84% opacity, and uses a 600 ms cycle. Adjust these values in the experimental catalog. With reduced motion, start the preview manually. [Pulse controls in the catalog](preview.html#signal-pulse)
-
 ### Ringing card motion
 
-In Variant 1, the inset outline pulses using the current design values. The additional effect plays when requested or when the variant changes during playback. Adjust pulse duration and the delay between pulses for each effect. Single Pulse stops playback after the first effect. Done on the card stops the preview.
+The approved expired timer card uses a steady outline and a green Done button. The [visual catalog](preview.html#timer-finished) shows the steady card state. The [GTK implementation](implementation.md#expired-timer-feedback) specifies the timing of the desktop effects.
+
+### Variant 2 animation experiment
+
+Use [Variant 2](preview.html#signal-completion) to try effects on the card and Done button independently. Both targets offer the following effects and No animation. Each has its own duration, pause, playback mode, and effect parameters. Settings persist when changing effects or replaying. Replay also restores the card after acknowledgment.
 
 | Variant | Motion | Variant parameters |
 | --- | --- | --- |
@@ -101,16 +104,8 @@ In Variant 1, the inset outline pulses using the current design values. The addi
 
 Physical variants return to the starting position. Text and buttons stay stationary during decorative variants. Short damped oscillations and particles use techniques from game feedback. [Juicing Your Cameras with Math](https://media.gdcvault.com/gdc2016/Presentations/Eiserloh_Squirrel_JuicingYourCameras.pdf#page=11) · [Juice It or Lose It](https://gdcvault.com/play/1016789/Juice-It-or-Lose)
 
-Tune the halo fade-in and fade-out independently in each example. Options are sharp, smooth, linear, ease-in, and ease-out. The initial effect uses an ease-out fade-in and a smooth fade-out.
+Halo offers sharp, smooth, linear, ease-in, and ease-out curves for each fade. Its defaults are ease-out for fade-in and smooth for fade-out.
 
-### Variant 2 · On-card acknowledgment
-
-The card shows a steady outline. The card and button each offer the same ten effects with independent duration, pause, repeat, and effect parameters. Both sets offer No Animation. Replay restores the card and starts the selected effects. Settings persist when changing effects or replaying.
-
-Done uses the blue accent or the green `success`, `successHover`, `successPressed`, and `onSuccess` roles for each theme. The thin check mark occupies `1em`. The bottom edge adds depth. When hovered, the face brightens and rises 1 px. When pressed, it moves down 2 px from rest or 3 px from hover.
+The experiment offers the blue accent and the green success palette for Done. The thin check mark occupies `1em`. The bottom edge adds depth. On hover the face brightens and rises 1 px. On press it moves down 2 px from rest or 3 px from hover.
 
 Acknowledgment stops the selected effects. The text changes to Completed immediately and the thin check mark transitions to an accent check mark over 140 ms. The card stays opaque for the first 250 ms and fades out completely by 700 ms. With reduced motion, the check mark appears immediately and the card fades without spatial movement. Keyboard focus moves to Replay after the card disappears.
-
-GTK uses the agreed combination of a steady outline and green button. The halo has a radius of 12 px and a peak opacity of 35%. It rises over 480 ms with an ease-in curve, fades linearly until 1500 ms, and pauses for 300 ms. At its peak the button starts shaking with five damped oscillations up to 4 px over 300 ms. The button pauses for 1500 ms. Both phases use the same frame clock and 1800 ms period. The halo holds its peak brightness at the first frame of button movement.
-
-The active Done button shows a pointing-hand cursor. On acknowledgment, GTK stops the signal immediately and shows Completed with an accent check mark and the normal cursor. The card disappears in 700 ms. With system animations disabled, omit the halo, shake, and fade. The acknowledgment text remains visible before the card is removed.
