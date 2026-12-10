@@ -25,4 +25,6 @@ In the Card Pulse example, adjust the cycle duration, peak opacity, pulse width,
 
 In Variant 1, compare 10 effects layered over the current pulse. Each effect has its own sliders and retains its settings for the session. The Pulse Only switch shows the original signal. In Variant 2, configure the card and button independently, pick a button color, and select Done to see the completion. [Variant 1](preview.html#signal-motion) · [Variant 2](preview.html#signal-completion) · [Effect parameters](foundations.md#ringing-card-motion)
 
+Try the action switches, sound menus, and preview buttons in the settings examples. [Timer form](preview.html#timer-form) · [Alarm form](preview.html#alarm-form)
+
 See the [mockup mapping](handoff.md#mockup-mapping) for screen-by-screen verification. The visual examples cover scaling, target sizes, dark and high-contrast themes, compact layouts, and keyboard behavior.

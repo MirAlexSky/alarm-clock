@@ -60,6 +60,57 @@ static GSettings *accessibility_settings;
 static gchar *component_css;
 static gint applied_palette = -1;
 
+static gboolean switch_released(GtkWidget *area, GdkEventButton *event, GtkWidget *toggle)
+{
+    if(event->button != GDK_BUTTON_PRIMARY || gtk_get_event_widget((GdkEvent *)event) != area ||
+       event->x < 0 || event->x >= gtk_widget_get_allocated_width(area) ||
+       event->y < 0 || event->y >= gtk_widget_get_allocated_height(area))
+        return GDK_EVENT_PROPAGATE;
+
+    gtk_widget_grab_focus(toggle);
+    gtk_switch_set_active(GTK_SWITCH(toggle), !gtk_switch_get_active(GTK_SWITCH(toggle)));
+    return GDK_EVENT_STOP;
+}
+
+static gboolean draw_switch_focus(GtkWidget *frame, cairo_t *cr, GtkWidget *toggle)
+{
+    gint x, y;
+    if(!gtk_widget_has_visible_focus(toggle) || !gtk_widget_translate_coordinates(toggle, frame, 0, 0, &x, &y))
+        return GDK_EVENT_PROPAGATE;
+
+    GtkStyleContext *context = gtk_widget_get_style_context(frame);
+    gtk_style_context_save(context);
+    gtk_style_context_add_class(context, "time-switch-focus");
+    gtk_render_focus(context, cr, x, y, gtk_widget_get_allocated_width(toggle), gtk_widget_get_allocated_height(toggle));
+    gtk_style_context_restore(context);
+    return GDK_EVENT_PROPAGATE;
+}
+
+static void redraw_switch(GtkWidget *widget G_GNUC_UNUSED, GtkStateFlags previous G_GNUC_UNUSED, GtkWidget *frame)
+{
+    gtk_widget_queue_draw(frame);
+}
+
+GtkWidget *time_style_switch_target(GtkWidget *toggle)
+{
+    gtk_widget_set_valign(toggle, GTK_ALIGN_CENTER);
+    GtkWidget *area = gtk_event_box_new();
+    gtk_event_box_set_visible_window(GTK_EVENT_BOX(area), FALSE);
+    gtk_widget_set_size_request(area, 36, 36);
+    gtk_widget_set_valign(area, GTK_ALIGN_CENTER);
+    gtk_widget_set_margin_start(area, 6);
+    gtk_widget_set_margin_end(area, 6);
+    gtk_widget_add_events(area, GDK_BUTTON_RELEASE_MASK);
+    g_signal_connect(area, "button-release-event", G_CALLBACK(switch_released), toggle);
+    gtk_container_add(GTK_CONTAINER(area), toggle);
+
+    GtkWidget *frame = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 0);
+    gtk_box_pack_start(GTK_BOX(frame), area, FALSE, FALSE, 0);
+    g_signal_connect_after(frame, "draw", G_CALLBACK(draw_switch_focus), toggle);
+    g_signal_connect_object(toggle, "state-flags-changed", G_CALLBACK(redraw_switch), frame, 0);
+    return frame;
+}
+
 static GSettings *desktop_setting(const gchar *schema_id, const gchar *key)
 {
     GSettingsSchemaSource *source = g_settings_schema_source_get_default();

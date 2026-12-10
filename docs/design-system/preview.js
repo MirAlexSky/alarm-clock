@@ -202,3 +202,122 @@ for (const link of document.querySelectorAll('a[href="#timer-menu"]')) {
 }
 revealMenuSample();
 updateStopSample();
+
+for (const kind of ["timer", "alarm"]) {
+  const editActions = document.querySelector(`#${kind}-form .timer-settings-groups`);
+  const newActions = editActions.cloneNode(true);
+  const controlReferences = ["id", "for", "aria-labelledby", "aria-controls"];
+  for (const element of newActions.querySelectorAll("[id], [for], [aria-labelledby], [aria-controls]")) {
+    for (const attribute of controlReferences) {
+      if (element.hasAttribute(attribute)) element.setAttribute(attribute, `${element.getAttribute(attribute)}-new`);
+    }
+  }
+  document.querySelector(`#${kind}-new .timer-settings-groups`).replaceWith(newActions);
+}
+let stopSoundPreview;
+
+for (const toggle of document.querySelectorAll('.timer-settings-switch input')) {
+  const track = toggle.nextElementSibling;
+  const fields = document.getElementById(toggle.getAttribute("aria-controls"));
+  function updateActionGroup() {
+    if (!toggle.checked && fields.querySelector(".timer-sound-preview[data-playing]")) {
+      stopSoundPreview?.();
+    }
+    fields.hidden = !toggle.checked;
+    track.classList.toggle("is-on", toggle.checked);
+  }
+  toggle.addEventListener("change", updateActionGroup);
+  updateActionGroup();
+}
+
+for (const row of document.querySelectorAll(".timer-sound-row")) {
+  const select = row.querySelector("select");
+  const filePicker = row.querySelector('input[type="file"]');
+  const customOption = select.querySelector('option[value="custom"]');
+  const button = row.querySelector("button");
+  const message = row.nextElementSibling;
+  let selected = select.value;
+  let customUrl;
+
+  function resetSoundPreview() {
+    if (button.hasAttribute("data-playing")) stopSoundPreview?.();
+    message.hidden = true;
+  }
+
+  function showPlaybackState(playing) {
+    const label = `${playing ? "Stop" : "Play"} ${button.dataset.sound} preview`;
+    button.toggleAttribute("data-playing", playing);
+    button.setAttribute("aria-label", label);
+    button.title = label;
+  }
+
+  select.addEventListener("change", () => {
+    if (select.value === "choose") {
+      select.value = selected;
+      filePicker.click();
+      return;
+    }
+    resetSoundPreview();
+    selected = select.value;
+    select.title = select.selectedOptions[0].title;
+  });
+
+  filePicker.addEventListener("change", () => {
+    const [file] = filePicker.files;
+    if (!file) return;
+    resetSoundPreview();
+    if (customUrl) URL.revokeObjectURL(customUrl);
+    customUrl = URL.createObjectURL(file);
+    customOption.textContent = file.name.replace(/\.[^.]+$/, "") || file.name;
+    customOption.title = file.name;
+    customOption.hidden = false;
+    customOption.disabled = false;
+    select.value = selected = "custom";
+    select.title = file.name;
+    filePicker.value = "";
+  });
+
+  button.addEventListener("click", () => {
+    const wasPlaying = button.hasAttribute("data-playing");
+    stopSoundPreview?.();
+    if (wasPlaying) return;
+
+    message.hidden = true;
+    const player = new Audio(selected === "custom" ? customUrl : selected);
+    function stop() {
+      if (stopSoundPreview !== stop) return;
+      stopSoundPreview = undefined;
+      player.pause();
+      showPlaybackState(false);
+    }
+    function showError() {
+      if (stopSoundPreview !== stop) return;
+      stop();
+      message.textContent = "This sound could not be played. Choose another sound or audio file.";
+      message.hidden = false;
+    }
+    stopSoundPreview = stop;
+    showPlaybackState(true);
+    player.addEventListener("ended", stop, { once: true });
+    player.addEventListener("error", showError, { once: true });
+    player.play().catch(showError);
+  });
+}
+
+for (const groups of document.querySelectorAll(".timer-settings-groups")) {
+  const mode = groups.querySelector("[data-launch-mode]");
+  const appButton = groups.querySelector("[data-installed-application]");
+  const desktopCommand = groups.querySelector('[data-launch-command="desktop"]');
+  const customCommand = groups.querySelector('[data-launch-command="custom"]');
+  function updateLaunchCommand() {
+    const custom = mode.value === "custom";
+    appButton.hidden = custom;
+    desktopCommand.hidden = custom;
+    customCommand.hidden = !custom;
+  }
+  mode.addEventListener("change", updateLaunchCommand);
+  updateLaunchCommand();
+  groups.closest(".form-panel").querySelector(".form-actions a").addEventListener("click", () => stopSoundPreview?.());
+}
+window.addEventListener("hashchange", () => stopSoundPreview?.());
+window.addEventListener("pagehide", () => stopSoundPreview?.());

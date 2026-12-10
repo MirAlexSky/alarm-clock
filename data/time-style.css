@@ -120,13 +120,16 @@
 
 .time-ui button.time-quiet { background: transparent; }
 .time-ui button.time-outline,
+.time-ui .time-action-group combobox button,
 .time-ui .time-theme-choice button {
     background: @time_surface;
     border-color: @time_control;
 }
 .time-ui button.time-outline:hover,
+.time-ui .time-action-group combobox button:hover,
 .time-ui .time-theme-choice button:hover { background: @time_hover; }
 .time-ui button.time-outline:active,
+.time-ui .time-action-group combobox button:active,
 .time-ui .time-theme-choice button:active { background: @time_pressed; }
 
 .time-theme-choice menu {
@@ -469,6 +472,32 @@
 .time-menu menuitem:disabled { color: @time_disabledText; }
 
 .time-ui .time-form { background: @time_surface; }
+
+.time-ui .time-action-group {
+    background: mix(@time_surface, @time_subtle, 0.55);
+    border: 1px solid @time_line;
+    border-radius: 12px;
+    padding: 12px;
+}
+
+.time-ui .time-action-group combobox button { padding: 4px 12px; }
+.time-ui .time-action-group combobox.time-error button { border-color: @time_danger; }
+
+.time-ui button.time-sound-preview {
+    min-width: 34px;
+    padding: 4px 0;
+}
+
+.time-ui .time-action-help > title {
+    min-height: 36px;
+    padding: 0 8px;
+    border-radius: 8px;
+    color: @time_muted;
+    font-size: 0.9rem;
+}
+
+.time-ui .time-action-help > title:hover { background: @time_hover; }
+.time-ui .time-action-help:focus > title { outline: 2px solid @time_focus; }
 
 .time-ui entry {
     padding: 4px 12px;

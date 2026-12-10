@@ -354,8 +354,33 @@
       </div>
     </section>
 
+    <section class="sample" id="timer-new" aria-labelledby="timer-new-title">
+      <h2 id="timer-new-title">Create a timer</h2>
+      <div class="form-shell">
+        <article class="form-panel">
+          <header><h3>New timer</h3></header>
+          <div class="form-grid">
+            <div class="form-column">
+              <label class="field">Name <input placeholder="For example, Break" readonly></label>
+              <fieldset class="time-field">
+                <legend>Duration</legend>
+                <div class="time-digits">
+                  <label><input value="00" readonly aria-label="Duration, hours">hours</label><span aria-hidden="true">:</span>
+                  <label><input value="05" readonly aria-label="Duration, minutes">minutes</label><span aria-hidden="true">:</span>
+                  <label><input value="00" readonly aria-label="Duration, seconds">seconds</label>
+                </div>
+                <p class="field-note">Enter a number or scroll over a field.</p>
+              </fieldset>
+            </div>
+            <div class="form-column timer-settings-groups"></div>
+          </div>
+          <footer class="form-actions"><a class="button quiet" href="#saved">Cancel</a><span class="button primary">Create timer</span></footer>
+        </article>
+      </div>
+    </section>
+
     <section class="sample" id="timer-form" aria-labelledby="timer-form-title">
-      <h2 id="timer-form-title">Timer form</h2>
+      <h2 id="timer-form-title"><span id="timer-settings">Timer form</span></h2>
       <div class="form-shell">
         <article class="form-panel">
           <header><h3>Edit timer</h3><p>Changes apply to future runs.</p></header>
@@ -372,64 +397,91 @@
                 <p class="field-note">Enter a number or scroll over a field.</p>
               </fieldset>
             </div>
-            <div class="form-column completion">
-              <h4>When time is up</h4>
-              <div class="check is-checked">Play a sound<span class="sr-only"> — enabled</span></div>
-              <div class="indented">
-                <div class="select-row"><div class="select-look">Blip</div><span class="button quiet">Preview</span></div>
-                <span class="text-option">Choose a custom file…</span>
-                <div class="check is-checked">Repeat until dismissed<span class="sr-only"> — enabled</span></div>
-              </div>
-              <div class="check is-checked next-option">Launch an application<span class="sr-only"> — enabled</span></div>
-              <div class="indented app-fields">
-                <div class="field">Application <div class="select-look">Rhythmbox Music Player</div></div>
-                <label class="field">Launch command <input value="rhythmbox-client --play" readonly></label>
-                <p class="field-note">Opens once when the alert fires.</p>
-              </div>
-              <p class="field-note">You can enable both options. The visual alert remains available when both are off.</p>
-              <div class="check is-checked next-option">Play a sound when Done is pressed<span class="sr-only"> — enabled</span></div>
-              <div class="indented">
-                <div class="select-row"><div class="select-look">Standard</div><span class="button quiet">Preview</span></div>
-                <span class="text-option">Choose a custom file…</span>
-              </div>
+            <div class="form-column timer-settings-groups">
+              <section class="timer-settings-group" aria-labelledby="timer-settings-end">
+                <header>
+                  <h4 id="timer-settings-end">End signal</h4>
+                  <label class="timer-settings-switch">
+                    <input class="sr-only" type="checkbox" role="switch" aria-labelledby="timer-settings-end" aria-controls="timer-settings-end-fields" checked>
+                    <span class="switch is-on" aria-hidden="true"></span>
+                  </label>
+                </header>
+                <div class="timer-settings-fields" id="timer-settings-end-fields">
+                  <div class="field timer-sound-row">
+                    <select aria-label="End signal sound">
+                      <option value="../../data/blip.ogg" selected>Blip</option>
+                      <option value="../../data/standard.ogg">Standard</option>
+                      <option value="../../data/time-soft-chime.wav">Soft chime</option>
+                      <option value="../../data/time-done-blip.wav">Classic blip</option>
+                      <option value="custom" hidden disabled></option>
+                      <option value="choose">Choose audio file…</option>
+                    </select>
+                    <button class="button outline timer-sound-preview" type="button" data-sound="end signal" aria-label="Play end signal preview" title="Play end signal preview"></button>
+                    <input type="file" accept="audio/*" aria-label="Choose end signal audio file" hidden>
+                  </div>
+                  <p class="field-note danger-text timer-sound-error" role="status" hidden></p>
+                  <label class="timer-settings-repeat"><input type="checkbox" checked> Repeat until dismissed</label>
+                </div>
+              </section>
+
+              <section class="timer-settings-group" aria-labelledby="timer-settings-launch">
+                <header>
+                  <h4 id="timer-settings-launch">Launch application</h4>
+                  <label class="timer-settings-switch">
+                    <input class="sr-only" type="checkbox" role="switch" aria-labelledby="timer-settings-launch" aria-controls="timer-settings-launch-fields">
+                    <span class="switch" aria-hidden="true"></span>
+                  </label>
+                </header>
+                <div class="timer-settings-fields" id="timer-settings-launch-fields" hidden>
+                  <div class="field">
+                    <label for="timer-settings-application">Application</label>
+                    <select id="timer-settings-application" data-launch-mode>
+                      <option value="desktop">Installed application</option>
+                      <option value="custom">Custom command…</option>
+                    </select>
+                  </div>
+                  <span class="button quiet" data-installed-application>Choose application…</span>
+                  <label class="field" data-launch-command="desktop">Launch command <input readonly></label>
+                  <label class="field" data-launch-command="custom" hidden>Launch command <input></label>
+                  <p class="field-note">Opens once when the timer expires.</p>
+                </div>
+              </section>
+
+              <section class="timer-settings-group" aria-labelledby="timer-settings-completion">
+                <header>
+                  <div>
+                    <h4 id="timer-settings-completion">Completion sound</h4>
+                    <p class="field-note">When you press Done</p>
+                  </div>
+                  <label class="timer-settings-switch">
+                    <input class="sr-only" type="checkbox" role="switch" aria-labelledby="timer-settings-completion" aria-controls="timer-settings-completion-fields" checked>
+                    <span class="switch is-on" aria-hidden="true"></span>
+                  </label>
+                </header>
+                <div class="timer-settings-fields" id="timer-settings-completion-fields">
+                  <div class="field timer-sound-row">
+                    <select aria-label="Completion sound choice">
+                      <option value="../../data/blip.ogg">Blip</option>
+                      <option value="../../data/standard.ogg" selected>Standard</option>
+                      <option value="../../data/time-soft-chime.wav">Soft chime</option>
+                      <option value="../../data/time-done-blip.wav">Classic blip</option>
+                      <option value="custom" hidden disabled></option>
+                      <option value="choose">Choose audio file…</option>
+                    </select>
+                    <button class="button outline timer-sound-preview" type="button" data-sound="completion sound" aria-label="Play completion sound preview" title="Play completion sound preview"></button>
+                    <input type="file" accept="audio/*" aria-label="Choose completion sound audio file" hidden>
+                  </div>
+                  <p class="field-note danger-text timer-sound-error" role="status" hidden></p>
+                </div>
+              </section>
+
+              <details class="timer-settings-help">
+                <summary>About timer actions</summary>
+                <p class="field-note">The three actions work independently. The timer still shows an alert with all three turned off.</p>
+              </details>
             </div>
           </div>
           <footer class="form-actions"><a class="button quiet" href="#saved">Cancel</a><span class="button primary">Save</span></footer>
-        </article>
-      </div>
-    </section>
-
-    <section class="sample" id="timer-new" aria-labelledby="timer-new-title">
-      <h2 id="timer-new-title">Create a timer</h2>
-      <div class="form-shell">
-        <article class="form-panel">
-          <header><h3>New timer</h3></header>
-          <div class="form-grid">
-            <div class="form-column">
-              <label class="field">Name <input placeholder="For example, Break" readonly></label>
-              <fieldset class="time-field">
-                <legend>Duration</legend>
-                <div class="time-digits">
-                  <label><input value="00" readonly aria-label="Duration, hours">hours</label><span aria-hidden="true">:</span>
-                  <label><input value="25" readonly aria-label="Duration, minutes">minutes</label><span aria-hidden="true">:</span>
-                  <label><input value="00" readonly aria-label="Duration, seconds">seconds</label>
-                </div>
-                <p class="field-note">Enter a number or scroll over a field.</p>
-              </fieldset>
-            </div>
-            <div class="form-column completion">
-              <h4>When time is up</h4>
-              <div class="check">Play a sound<span class="sr-only"> — disabled</span></div>
-              <div class="check">Launch an application<span class="sr-only"> — disabled</span></div>
-              <p class="field-note">You can enable both options. The visual alert remains available when both are off.</p>
-              <div class="check is-checked next-option">Play a sound when Done is pressed<span class="sr-only"> — enabled</span></div>
-              <div class="indented">
-                <div class="select-row"><div class="select-look">Standard</div><span class="button quiet">Preview</span></div>
-                <span class="text-option">Choose a custom file…</span>
-              </div>
-            </div>
-          </div>
-          <footer class="form-actions"><a class="button quiet" href="#saved">Cancel</a><span class="button primary">Create timer</span></footer>
         </article>
       </div>
     </section>
@@ -564,24 +616,92 @@
                 <p class="field-note">Next alarm: tomorrow, 07:30</p>
               </fieldset>
             </div>
-            <div class="form-column completion">
-              <h4>When the alarm rings</h4>
-              <div class="check is-checked">Play a sound<span class="sr-only"> — enabled</span></div>
-              <div class="indented">
-                <div class="select-row"><div class="select-look">Soft Signal</div><span class="button quiet">Preview</span></div>
-                <span class="text-option">Choose a custom file…</span>
-                <div class="check is-checked">Repeat until dismissed<span class="sr-only"> — enabled</span></div>
-              </div>
-              <div class="check is-checked next-option">Launch an application<span class="sr-only"> — enabled</span></div>
-              <div class="indented app-fields">
-                <div class="field">Application <div class="select-look">Rhythmbox Music Player</div></div>
-                <label class="field">Launch command <input value="rhythmbox-client --play" readonly></label>
-                <p class="field-note">Opens once when the alert fires.</p>
-              </div>
-              <p class="field-note">You can enable both options. The visual alert remains available when both are off.</p>
+            <div class="form-column timer-settings-groups">
+              <section class="timer-settings-group" aria-labelledby="alarm-settings-signal">
+                <header>
+                  <h4 id="alarm-settings-signal">Alarm signal</h4>
+                  <label class="timer-settings-switch">
+                    <input class="sr-only" type="checkbox" role="switch" aria-labelledby="alarm-settings-signal" aria-controls="alarm-settings-signal-fields" checked>
+                    <span class="switch is-on" aria-hidden="true"></span>
+                  </label>
+                </header>
+                <div class="timer-settings-fields" id="alarm-settings-signal-fields">
+                  <div class="field timer-sound-row">
+                    <select aria-label="Alarm signal sound">
+                      <option value="../../data/blip.ogg">Blip</option>
+                      <option value="../../data/standard.ogg">Standard</option>
+                      <option value="../../data/time-soft-chime.wav" selected>Soft chime</option>
+                      <option value="../../data/time-done-blip.wav">Classic blip</option>
+                      <option value="custom" hidden disabled></option>
+                      <option value="choose">Choose audio file…</option>
+                    </select>
+                    <button class="button outline timer-sound-preview" type="button" data-sound="alarm signal" aria-label="Play alarm signal preview" title="Play alarm signal preview"></button>
+                    <input type="file" accept="audio/*" aria-label="Choose alarm signal audio file" hidden>
+                  </div>
+                  <p class="field-note danger-text timer-sound-error" role="status" hidden></p>
+                  <label class="timer-settings-repeat"><input type="checkbox" checked> Repeat until dismissed</label>
+                </div>
+              </section>
+
+              <section class="timer-settings-group" aria-labelledby="alarm-settings-launch">
+                <header>
+                  <h4 id="alarm-settings-launch">Launch application</h4>
+                  <label class="timer-settings-switch">
+                    <input class="sr-only" type="checkbox" role="switch" aria-labelledby="alarm-settings-launch" aria-controls="alarm-settings-launch-fields">
+                    <span class="switch" aria-hidden="true"></span>
+                  </label>
+                </header>
+                <div class="timer-settings-fields" id="alarm-settings-launch-fields" hidden>
+                  <div class="field">
+                    <label for="alarm-settings-application">Application</label>
+                    <select id="alarm-settings-application" data-launch-mode>
+                      <option value="desktop">Installed application</option>
+                      <option value="custom">Custom command…</option>
+                    </select>
+                  </div>
+                  <span class="button quiet" data-installed-application>Choose application…</span>
+                  <label class="field" data-launch-command="desktop">Launch command <input readonly></label>
+                  <label class="field" data-launch-command="custom" hidden>Launch command <input></label>
+                  <p class="field-note">The application opens once per event.</p>
+                </div>
+              </section>
+
+              <details class="timer-settings-help">
+                <summary>About alarm actions</summary>
+                <p class="field-note">Both actions work independently. The alarm still shows an alert with both turned off.</p>
+              </details>
             </div>
           </div>
           <footer class="form-actions"><a class="button quiet" href="#alarms">Cancel</a><span class="button primary">Save</span></footer>
+        </article>
+      </div>
+    </section>
+
+    <section class="sample" id="alarm-new" aria-labelledby="alarm-new-title">
+      <h2 id="alarm-new-title">Create an alarm</h2>
+      <div class="form-shell">
+        <article class="form-panel">
+          <header><h3>New alarm</h3><p>Alerts at the selected local time.</p></header>
+          <div class="form-grid">
+            <div class="form-column">
+              <label class="field">Name <input value="Break" readonly></label>
+              <fieldset class="time-field">
+                <legend>Alarm time</legend>
+                <div class="time-digits">
+                  <label><input value="07" readonly aria-label="Alarm time, hours">hours</label><span aria-hidden="true">:</span>
+                  <label><input value="00" readonly aria-label="Alarm time, minutes">minutes</label><span aria-hidden="true">:</span>
+                  <label><input value="00" readonly aria-label="Alarm time, seconds">seconds</label>
+                </div>
+              </fieldset>
+              <fieldset class="repeat">
+                <legend>Repeat</legend>
+                <div class="repeat-options"><span class="check radio is-checked">Once<span class="sr-only"> — selected</span></span><span class="check radio">On selected days</span></div>
+                <p class="field-note">Next alarm: tomorrow, 07:00</p>
+              </fieldset>
+            </div>
+            <div class="form-column timer-settings-groups"></div>
+          </div>
+          <footer class="form-actions"><a class="button quiet" href="#alarms">Cancel</a><span class="button primary">Create alarm</span></footer>
         </article>
       </div>
     </section>
@@ -686,27 +806,6 @@
           <div class="check">Launch an application<span class="sr-only"> — disabled</span></div>
           <p class="error-message" id="duration-error">Duration must be greater than zero.</p>
           <footer class="form-actions"><a class="button quiet" href="#saved">Cancel</a><span class="button primary">Create timer</span></footer>
-        </article>
-        <article class="form-panel" id="alarm-new">
-          <header><h3>New alarm</h3><p>Alerts at the selected local time.</p></header>
-          <label class="field">Name <input value="Break" readonly></label>
-          <fieldset class="time-field">
-            <legend>Alarm time</legend>
-            <div class="time-digits">
-              <label><input value="18" readonly aria-label="Alarm time, hours">hours</label><span aria-hidden="true">:</span>
-              <label><input value="00" readonly aria-label="Alarm time, minutes">minutes</label><span aria-hidden="true">:</span>
-              <label><input value="00" readonly aria-label="Alarm time, seconds">seconds</label>
-            </div>
-          </fieldset>
-          <fieldset class="repeat">
-            <legend>Repeat</legend>
-            <div class="repeat-options"><span class="check radio is-checked">Once<span class="sr-only"> — selected</span></span><span class="check radio">On selected days</span></div>
-            <p class="field-note">Next alarm: today, 18:00</p>
-          </fieldset>
-          <h4>When the alarm rings</h4>
-          <div class="check">Play a sound<span class="sr-only"> — disabled</span></div>
-          <div class="check">Launch an application<span class="sr-only"> — disabled</span></div>
-          <footer class="form-actions"><a class="button quiet" href="#alarms">Cancel</a><span class="button primary">Create alarm</span></footer>
         </article>
       </div>
       <article class="form-panel compact-form confirmation" id="delete-timer">

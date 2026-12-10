@@ -14,14 +14,15 @@ typedef struct _TimeForm TimeForm;
 
 typedef struct {
     TimeForm *form;
-    GtkWidget *check;
+    GtkWidget *toggle;
     GtkWidget *panel;
     GtkWidget *choice;
     GtkWidget *preview_button;
     GtkWidget *error;
     GtkWidget *loop;
     GtkFileChooserNative *chooser;
-    gchar *custom_uri;
+    gchar *selected_uri;
+    gboolean has_custom;
 } SoundPicker;
 
 struct _TimeForm {
@@ -44,7 +45,7 @@ struct _TimeForm {
     SoundPicker signal;
     SoundPicker done_sound;
     const gchar *default_done_sound;
-    GtkWidget *launch_check;
+    GtkWidget *launch_toggle;
     GtkWidget *launch_panel;
     GtkWidget *app_mode;
     GtkWidget *app_button;
@@ -64,6 +65,7 @@ struct _TimeForm {
 };
 
 static const gchar * const units[] = { N_("hours"), N_("minutes"), N_("seconds") };
+static const gchar choose_sound_row[] = "choose-audio-file";
 
 static GtkWidget *form_label(const gchar *text, const gchar *css_class)
 {
@@ -435,7 +437,8 @@ static gboolean sound_available(const gchar *uri)
 
 static const gchar *selected_sound(SoundPicker *picker)
 {
-    return gtk_combo_box_get_active_id(GTK_COMBO_BOX(picker->choice));
+    const gchar *id = gtk_combo_box_get_active_id(GTK_COMBO_BOX(picker->choice));
+    return g_strcmp0(id, choose_sound_row) == 0 ? NULL : id;
 }
 
 static void set_sound_error(SoundPicker *picker, const gchar *message)
@@ -443,6 +446,24 @@ static void set_sound_error(SoundPicker *picker, const gchar *message)
     gtk_label_set_text(GTK_LABEL(picker->error), message ? message : "");
     gtk_widget_set_visible(picker->error, message != NULL);
     atk_object_set_description(gtk_widget_get_accessible(picker->choice), message ? message : "");
+}
+
+static void update_preview_button(SoundPicker *picker, gboolean playing)
+{
+    GtkButton *button = GTK_BUTTON(picker->preview_button);
+    const gchar *name;
+    if(picker->form->kind == TIME_ALARM)
+        name = playing ? _("Stop alarm signal preview") : _("Play alarm signal preview");
+    else if(picker == &picker->form->done_sound)
+        name = playing ? _("Stop completion sound preview") : _("Play completion sound preview");
+    else
+        name = playing ? _("Stop end signal preview") : _("Play end signal preview");
+    const gchar *icon = playing ? "media-playback-stop-symbolic" : "media-playback-start-symbolic";
+    GtkWidget *image = gtk_icon_theme_has_icon(gtk_icon_theme_get_for_screen(gtk_widget_get_screen(GTK_WIDGET(button))), icon)
+        ? gtk_image_new_from_icon_name(icon, GTK_ICON_SIZE_MENU) : gtk_label_new(playing ? "■" : "▶");
+    gtk_button_set_image(button, image);
+    gtk_widget_set_tooltip_text(GTK_WIDGET(button), name);
+    atk_object_set_name(gtk_widget_get_accessible(GTK_WIDGET(button)), name);
 }
 
 static void reset_preview(TimeForm *form)
@@ -455,7 +476,7 @@ static void reset_preview(TimeForm *form)
     }
 
     if(picker && !form->closing)
-        gtk_button_set_label(GTK_BUTTON(picker->preview_button), _("Preview"));
+        update_preview_button(picker, FALSE);
 }
 
 static void preview_state(MediaPlayer *player, MediaPlayerState state, gpointer data)
@@ -466,18 +487,18 @@ static void preview_state(MediaPlayer *player, MediaPlayerState state, gpointer 
         form->preview = NULL;
         media_player_free(player);
         if(!form->closing)
-            gtk_button_set_label(GTK_BUTTON(picker->preview_button), _("Preview"));
+            update_preview_button(picker, FALSE);
     }
 }
 
 static void preview_error(MediaPlayer *player, GError *error, gpointer data)
 {
     TimeForm *form = data;
-    if(!form->closing)
+    if(!form->closing && form->preview == player)
         set_sound_error(form->preview_picker, _("Could not play this sound."));
 }
 
-static void toggle_preview(GtkButton *button, SoundPicker *picker)
+static void toggle_preview(GtkButton *button G_GNUC_UNUSED, SoundPicker *picker)
 {
     TimeForm *form = picker->form;
     gboolean was_playing = form->preview_picker == picker;
@@ -500,20 +521,8 @@ static void toggle_preview(GtkButton *button, SoundPicker *picker)
         return;
     }
     form->preview_picker = picker;
-    gtk_button_set_label(button, _("Stop preview"));
+    update_preview_button(picker, TRUE);
     media_player_start(form->preview);
-}
-
-static void sound_changed(GtkComboBox *combo, SoundPicker *picker)
-{
-    if(picker->form->preview_picker == picker)
-        reset_preview(picker->form);
-    set_sound_error(picker, NULL);
-
-    const gchar *uri = selected_sound(picker);
-    g_autoptr(GFile) file = uri ? g_file_new_for_commandline_arg(uri) : NULL;
-    g_autofree gchar *filename = file ? g_file_get_parse_name(file) : NULL;
-    gtk_widget_set_tooltip_text(picker->choice, filename);
 }
 
 static void select_sound_file(SoundPicker *picker, const gchar *uri)
@@ -521,18 +530,16 @@ static void select_sound_file(SoundPicker *picker, const gchar *uri)
     if(gtk_combo_box_set_active_id(GTK_COMBO_BOX(picker->choice), uri))
         return;
 
-    if(picker->custom_uri) {
-        GtkTreeModel *model = gtk_combo_box_get_model(GTK_COMBO_BOX(picker->choice));
-        gint rows = gtk_tree_model_iter_n_children(model, NULL);
-        gtk_combo_box_text_remove(GTK_COMBO_BOX_TEXT(picker->choice), rows - 1);
-        g_free(picker->custom_uri);
-    }
-    picker->custom_uri = g_strdup(uri);
+    GtkTreeModel *model = gtk_combo_box_get_model(GTK_COMBO_BOX(picker->choice));
+    gint position = gtk_tree_model_iter_n_children(model, NULL) - 1;
+    if(picker->has_custom)
+        gtk_combo_box_text_remove(GTK_COMBO_BOX_TEXT(picker->choice), --position);
 
     g_autoptr(GFile) file = g_file_new_for_commandline_arg(uri);
     g_autofree gchar *basename = g_file_get_basename(file);
     g_autofree gchar *label = basename ? alarm_list_entry_filename_label(basename) : NULL;
-    gtk_combo_box_text_append(GTK_COMBO_BOX_TEXT(picker->choice), uri, label ? label : uri);
+    gtk_combo_box_text_insert(GTK_COMBO_BOX_TEXT(picker->choice), position, uri, label ? label : uri);
+    picker->has_custom = TRUE;
     gtk_combo_box_set_active_id(GTK_COMBO_BOX(picker->choice), uri);
 }
 
@@ -547,9 +554,10 @@ static void sound_file_chosen(GtkNativeDialog *chooser, gint response, SoundPick
         }
     }
     g_clear_object(&picker->chooser);
+    gtk_widget_grab_focus(picker->choice);
 }
 
-static void choose_sound_file(GtkButton *button, SoundPicker *picker)
+static void choose_sound_file(SoundPicker *picker)
 {
     if(picker->chooser)
         return;
@@ -566,6 +574,31 @@ static void choose_sound_file(GtkButton *button, SoundPicker *picker)
     gtk_native_dialog_set_modal(GTK_NATIVE_DIALOG(chooser), TRUE);
     g_signal_connect(chooser, "response", G_CALLBACK(sound_file_chosen), picker);
     gtk_native_dialog_show(GTK_NATIVE_DIALOG(chooser));
+}
+
+static void sound_changed(GtkComboBox *combo, SoundPicker *picker)
+{
+    if(picker->form->closing)
+        return;
+
+    if(g_strcmp0(gtk_combo_box_get_active_id(combo), choose_sound_row) == 0) {
+        g_signal_handlers_block_by_func(combo, sound_changed, picker);
+        gtk_combo_box_set_active_id(combo, picker->selected_uri);
+        g_signal_handlers_unblock_by_func(combo, sound_changed, picker);
+        choose_sound_file(picker);
+        return;
+    }
+
+    if(picker->form->preview_picker == picker)
+        reset_preview(picker->form);
+    set_sound_error(picker, NULL);
+
+    const gchar *uri = selected_sound(picker);
+    g_free(picker->selected_uri);
+    picker->selected_uri = g_strdup(uri);
+    g_autoptr(GFile) file = uri ? g_file_new_for_commandline_arg(uri) : NULL;
+    g_autofree gchar *filename = file ? g_file_get_parse_name(file) : NULL;
+    gtk_widget_set_tooltip_text(picker->choice, filename);
 }
 
 static void launch_mode_changed(GtkComboBox *combo, TimeForm *form)
@@ -615,14 +648,14 @@ static void choose_application(GtkButton *button, TimeForm *form)
     gtk_widget_destroy(chooser);
 }
 
-static gboolean sound_enabled(const SoundPicker *picker)
+static gboolean option_enabled(GtkWidget *toggle)
 {
-    return gtk_toggle_button_get_active(GTK_TOGGLE_BUTTON(picker->check));
+    return gtk_switch_get_active(GTK_SWITCH(toggle));
 }
 
-static void sound_option_changed(GtkToggleButton *button, SoundPicker *picker)
+static void sound_option_changed(GtkWidget *toggle G_GNUC_UNUSED, GParamSpec *property G_GNUC_UNUSED, SoundPicker *picker)
 {
-    gboolean enabled = sound_enabled(picker);
+    gboolean enabled = option_enabled(picker->toggle);
     if(!enabled) {
         if(picker->form->preview_picker == picker)
             reset_preview(picker->form);
@@ -631,10 +664,9 @@ static void sound_option_changed(GtkToggleButton *button, SoundPicker *picker)
     gtk_widget_set_visible(picker->panel, enabled);
 }
 
-static void launch_option_changed(GtkToggleButton *button, TimeForm *form)
+static void launch_option_changed(GtkWidget *toggle G_GNUC_UNUSED, GParamSpec *property G_GNUC_UNUSED, TimeForm *form)
 {
-    gboolean launch = gtk_toggle_button_get_active(GTK_TOGGLE_BUTTON(form->launch_check));
-    gtk_widget_set_visible(form->launch_panel, launch);
+    gtk_widget_set_visible(form->launch_panel, option_enabled(form->launch_toggle));
 }
 
 static void constrain_combo(GtkWidget *widget)
@@ -645,27 +677,51 @@ static void constrain_combo(GtkWidget *widget)
     g_list_free(cells);
 }
 
+static GtkWidget *build_action_option(GtkBox *column, GtkWidget *panel,
+                                      const gchar *title, const gchar *subtitle, gboolean enabled)
+{
+    GtkWidget *group = gtk_box_new(GTK_ORIENTATION_VERTICAL, 8);
+    time_style_add(group, "time-action-group");
+    GtkWidget *header = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 8);
+    GtkWidget *labels = gtk_box_new(GTK_ORIENTATION_VERTICAL, 0);
+    gtk_widget_set_valign(labels, GTK_ALIGN_CENTER);
+    GtkWidget *heading = field_label(GTK_BOX(labels), title, NULL);
+    atk_object_set_role(gtk_widget_get_accessible(heading), ATK_ROLE_HEADING);
+    if(subtitle)
+        gtk_box_pack_start(GTK_BOX(labels), form_label(subtitle, "time-caption"), FALSE, FALSE, 0);
+    gtk_box_pack_start(GTK_BOX(header), labels, TRUE, TRUE, 0);
+
+    GtkWidget *toggle = gtk_switch_new();
+    atk_object_set_name(gtk_widget_get_accessible(toggle), title);
+    gtk_switch_set_active(GTK_SWITCH(toggle), enabled);
+    gtk_box_pack_end(GTK_BOX(header), time_style_switch_target(toggle), FALSE, FALSE, 0);
+    gtk_box_pack_start(GTK_BOX(group), header, FALSE, FALSE, 0);
+    gtk_box_pack_start(GTK_BOX(group), panel, FALSE, FALSE, 0);
+    gtk_box_pack_start(column, group, FALSE, FALSE, 0);
+    return toggle;
+}
+
 static void build_sound(TimeForm *form, SoundPicker *picker, GtkBox *column,
                         const TimeActions *actions, const GList *sounds)
 {
+    gboolean timer = form->kind == TIME_TIMER;
     gboolean done = picker == &form->done_sound;
-    const gchar *label = done ? _("Sound when you press Done") : _("Play a sound");
+    const gchar *title = done ? _("Completion sound") : timer ? _("End signal") : _("Alarm signal");
+    const gchar *name = done ? _("Completion sound choice") : timer ? _("End signal sound") : _("Alarm signal sound");
     const gchar *uri = actions ? (done ? actions->done_sound_uri : actions->sound_uri) : NULL;
     gboolean enabled = actions ? (done ? !actions->done_sound_disabled : actions->sound) : sounds != NULL;
     picker->form = form;
-    picker->check = gtk_check_button_new_with_label(label);
-    wrap_button_label(picker->check);
-    gtk_box_pack_start(column, picker->check, FALSE, FALSE, 0);
-    picker->panel = gtk_box_new(GTK_ORIENTATION_VERTICAL, 4);
-    gtk_widget_set_margin_start(picker->panel, 12);
+    picker->panel = gtk_box_new(GTK_ORIENTATION_VERTICAL, 8);
+    picker->toggle = build_action_option(column, picker->panel, title, done ? _("When you press Done") : NULL, enabled);
     picker->choice = gtk_combo_box_text_new();
     gtk_widget_set_hexpand(picker->choice, TRUE);
-    atk_object_set_name(gtk_widget_get_accessible(picker->choice), done ? label : _("Sound"));
+    atk_object_set_name(gtk_widget_get_accessible(picker->choice), name);
     constrain_combo(picker->choice);
     for(const GList *item = sounds; item; item = item->next) {
         AlarmListEntry *sound = item->data;
         gtk_combo_box_text_append(GTK_COMBO_BOX_TEXT(picker->choice), sound->data, sound->name);
     }
+    gtk_combo_box_text_append(GTK_COMBO_BOX_TEXT(picker->choice), choose_sound_row, _("Choose audio file…"));
     gtk_combo_box_set_active(GTK_COMBO_BOX(picker->choice), sounds ? 0 : -1);
     if(!done)
         uri = time_model_signal_uri(form->model, form->kind, uri);
@@ -674,13 +730,14 @@ static void build_sound(TimeForm *form, SoundPicker *picker, GtkBox *column,
     if(uri && *uri)
         select_sound_file(picker, uri);
 
-    picker->preview_button = link_button(_("Preview"));
+    picker->preview_button = gtk_button_new();
+    time_style_add(picker->preview_button, "time-outline");
+    time_style_add(picker->preview_button, "time-sound-preview");
+    update_preview_button(picker, FALSE);
     GtkWidget *sound_row = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 8);
     gtk_box_pack_start(GTK_BOX(sound_row), picker->choice, TRUE, TRUE, 0);
     gtk_box_pack_start(GTK_BOX(sound_row), picker->preview_button, FALSE, FALSE, 0);
     gtk_box_pack_start(GTK_BOX(picker->panel), sound_row, FALSE, FALSE, 0);
-    GtkWidget *choose = link_button(_("Choose your own file…"));
-    gtk_box_pack_start(GTK_BOX(picker->panel), choose, FALSE, FALSE, 0);
     if(!done) {
         picker->loop = gtk_check_button_new_with_label(_("Repeat until dismissed"));
         wrap_button_label(picker->loop);
@@ -689,11 +746,8 @@ static void build_sound(TimeForm *form, SoundPicker *picker, GtkBox *column,
     }
     picker->error = form_label("", "time-error");
     gtk_box_pack_start(GTK_BOX(picker->panel), picker->error, FALSE, FALSE, 0);
-    gtk_box_pack_start(column, picker->panel, FALSE, FALSE, 0);
-    gtk_toggle_button_set_active(GTK_TOGGLE_BUTTON(picker->check), enabled);
-    g_signal_connect(picker->check, "toggled", G_CALLBACK(sound_option_changed), picker);
+    g_signal_connect(picker->toggle, "notify::active", G_CALLBACK(sound_option_changed), picker);
     g_signal_connect(picker->preview_button, "clicked", G_CALLBACK(toggle_preview), picker);
-    g_signal_connect(choose, "clicked", G_CALLBACK(choose_sound_file), picker);
     g_signal_connect(picker->choice, "changed", G_CALLBACK(sound_changed), picker);
 }
 
@@ -704,20 +758,17 @@ static void close_sound(SoundPicker *picker)
         gtk_native_dialog_destroy(GTK_NATIVE_DIALOG(picker->chooser));
         g_clear_object(&picker->chooser);
     }
-    g_free(picker->custom_uri);
+    g_free(picker->selected_uri);
 }
 
 static void build_actions(TimeForm *form, GtkBox *column, const TimeActions *actions, const GList *sounds)
 {
-    field_label(column, form->kind == TIME_TIMER ? _("When the timer ends") : _("When the alarm goes off"), NULL);
+    gboolean timer = form->kind == TIME_TIMER;
     build_sound(form, &form->signal, column, actions, sounds);
 
-    form->launch_check = gtk_check_button_new_with_label(_("Launch an application"));
-    wrap_button_label(form->launch_check);
-    gtk_box_pack_start(column, form->launch_check, FALSE, FALSE, 0);
-    gtk_toggle_button_set_active(GTK_TOGGLE_BUTTON(form->launch_check), actions && actions->launch);
-    form->launch_panel = gtk_box_new(GTK_ORIENTATION_VERTICAL, 4);
-    gtk_widget_set_margin_start(form->launch_panel, 12);
+    form->launch_panel = gtk_box_new(GTK_ORIENTATION_VERTICAL, 8);
+    form->launch_toggle = build_action_option(column, form->launch_panel,
+        _("Launch application"), NULL, actions && actions->launch);
 
     form->app_mode = gtk_combo_box_text_new();
     constrain_combo(form->app_mode);
@@ -744,19 +795,30 @@ static void build_actions(TimeForm *form, GtkBox *column, const TimeActions *act
     form->command_label = field_label(GTK_BOX(form->launch_panel), _("Launch command"), form->command);
     gtk_box_pack_start(GTK_BOX(form->launch_panel), form->command_stack, FALSE, FALSE, 0);
     gtk_box_pack_start(GTK_BOX(form->launch_panel),
-        form_label(_("The application opens once per event."), "time-caption"), FALSE, FALSE, 0);
-    gtk_box_pack_start(column, form->launch_panel, FALSE, FALSE, 0);
-    gtk_box_pack_start(column,
-        form_label(_("Choose either option or both. The event always appears on screen."), "time-caption"), FALSE, FALSE, 0);
+        form_label(timer ? _("Opens once when the timer expires.") : _("The application opens once per event."),
+                   "time-caption"), FALSE, FALSE, 0);
 
     gtk_combo_box_set_active_id(GTK_COMBO_BOX(form->app_mode),
         actions && (!form->app_id || !*form->app_id) ? "custom" : "desktop");
     update_app(form);
 
-    if(form->kind == TIME_TIMER)
+    if(timer)
         build_sound(form, &form->done_sound, column, actions, sounds);
 
-    g_signal_connect(form->launch_check, "toggled", G_CALLBACK(launch_option_changed), form);
+    const gchar *help_title = timer ? _("About timer actions") : _("About alarm actions");
+    GtkWidget *help = gtk_expander_new(help_title);
+    GtkLabel *help_label = GTK_LABEL(gtk_expander_get_label_widget(GTK_EXPANDER(help)));
+    gtk_label_set_line_wrap(help_label, TRUE);
+    gtk_label_set_line_wrap_mode(help_label, PANGO_WRAP_WORD_CHAR);
+    time_style_add(help, "time-action-help");
+    GtkWidget *details = form_label(timer
+        ? _("The three actions work independently. The timer still shows an alert with all three turned off.")
+        : _("Both actions work independently. The alarm still shows an alert with both turned off."), "time-caption");
+    gtk_widget_set_margin_start(details, 8);
+    gtk_container_add(GTK_CONTAINER(help), details);
+    gtk_box_pack_start(column, help, FALSE, FALSE, 0);
+
+    g_signal_connect(form->launch_toggle, "notify::active", G_CALLBACK(launch_option_changed), form);
     g_signal_connect(form->app_mode, "changed", G_CALLBACK(launch_mode_changed), form);
     g_signal_connect(form->app_button, "clicked", G_CALLBACK(choose_application), form);
 }
@@ -879,7 +941,7 @@ static void validate_schedule(TimeForm *form, TimeEntry *draft, GString *summary
 static gchar *validate_sound(SoundPicker *picker, GString *summary, const gchar *message)
 {
     const gchar *uri = selected_sound(picker);
-    if(sound_enabled(picker) && !sound_available(uri)) {
+    if(option_enabled(picker->toggle) && !sound_available(uri)) {
         set_sound_error(picker, _("Choose a readable sound file."));
         add_field_error(picker->form, summary, picker->choice, message);
     }
@@ -888,9 +950,9 @@ static gchar *validate_sound(SoundPicker *picker, GString *summary, const gchar 
 
 static void validate_actions(TimeForm *form, TimeEntry *draft, GString *summary)
 {
-    draft->actions.sound = sound_enabled(&form->signal);
+    draft->actions.sound = option_enabled(form->signal.toggle);
     draft->actions.loop = gtk_toggle_button_get_active(GTK_TOGGLE_BUTTON(form->signal.loop));
-    draft->actions.launch = gtk_toggle_button_get_active(GTK_TOGGLE_BUTTON(form->launch_check));
+    draft->actions.launch = option_enabled(form->launch_toggle);
     draft->actions.sound_uri = validate_sound(&form->signal, summary, _("Sound: choose a readable sound file."));
     if(form->kind == TIME_TIMER &&
        g_strcmp0(draft->actions.sound_uri, time_model_signal_uri(form->model, form->kind, NULL)) == 0)
@@ -928,7 +990,7 @@ static gboolean validate_draft(TimeForm *form, TimeEntry *draft)
         validate_actions(form, draft, summary);
     }
     if(form->kind == TIME_TIMER) {
-        draft->actions.done_sound_disabled = !sound_enabled(&form->done_sound);
+        draft->actions.done_sound_disabled = !option_enabled(form->done_sound.toggle);
         gchar *uri = validate_sound(&form->done_sound, summary, _("Done sound: choose a readable sound file."));
         if(g_strcmp0(uri, form->default_done_sound) != 0)
             draft->actions.done_sound_uri = uri;
@@ -1001,7 +1063,7 @@ gboolean time_form_run(GtkWindow *parent, TimeModel *model, TimeKind kind,
     else if(kind == TIME_STOPWATCH && create)
         subtitle = _("Measures elapsed time. No duration needed.");
     else if(kind == TIME_ALARM)
-        subtitle = _("Sounds at the chosen local time.");
+        subtitle = _("Alerts at the selected local time.");
     GtkWidget *description = subtitle ? form_label(subtitle, "time-caption") : NULL;
     if(description)
         gtk_box_pack_start(GTK_BOX(content), description, FALSE, FALSE, 0);
@@ -1066,13 +1128,13 @@ gboolean time_form_run(GtkWindow *parent, TimeModel *model, TimeKind kind,
     if(cancel_width + accept_width + 8 > width - 64)
         gtk_orientable_set_orientation(GTK_ORIENTABLE(actions), GTK_ORIENTATION_VERTICAL);
     if(kind != TIME_STOPWATCH) {
-        sound_option_changed(NULL, &form.signal);
+        sound_option_changed(NULL, NULL, &form.signal);
         launch_mode_changed(GTK_COMBO_BOX(form.app_mode), &form);
-        launch_option_changed(NULL, &form);
+        launch_option_changed(NULL, NULL, &form);
         sound_changed(GTK_COMBO_BOX(form.signal.choice), &form.signal);
     }
     if(kind == TIME_TIMER) {
-        sound_option_changed(NULL, &form.done_sound);
+        sound_option_changed(NULL, NULL, &form.done_sound);
         sound_changed(GTK_COMBO_BOX(form.done_sound.choice), &form.done_sound);
     }
 

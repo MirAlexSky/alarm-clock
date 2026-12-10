@@ -35,7 +35,19 @@ Each run gets its own ID and settings snapshot. Multiple runs of the same timer 
 
 A new expiry stops the previous timer signal. Play the new timer's sound if it is enabled for that run. If a tick finds several expiries, use the most recent expiry's sound settings. Every expired timer stays in the list until acknowledged.
 
-The timer form contains Name, Duration, and When time is up, followed by Cancel and Create timer or Save. Accept durations from 1 second to 99:59:59. Edits affect future runs. When deleting a configuration with active runs, warn that existing countdowns will continue. Update section counts after each result.
+The timer form contains Name, Duration, End signal, Launch application, and Completion sound, followed by Cancel and Create timer or Save. Accept durations from 1 second to 99:59:59. Edits affect future runs. When deleting a configuration with active runs, warn that existing countdowns will continue. Update section counts after each result.
+
+### Timer settings layout
+
+The create and edit forms place Name and Duration beside the three action groups on wide layouts. On narrow layouts the groups follow Duration, in the same order. [Interactive catalog example](preview.html#timer-form)
+
+| Group | When it applies | Controls when enabled |
+| --- | --- | --- |
+| End signal | When the timer expires | Sound menu with a preview button, followed by the Repeat until dismissed checkbox. Blip is the default. |
+| Launch application | Once at expiry | Application selector and launch command. Choosing Custom command… makes the command editable. |
+| Completion sound | When you press Done | Sound menu with a preview button. Standard plays once by default. |
+
+Use the [shared action groups](#shared-completion-options) and put the explanation under About timer actions.
 
 ### Running timers in the tray
 
@@ -59,7 +71,18 @@ The menu contains Reset, Rename, and Delete stopwatch. Reset stops the stopwatch
 
 A row shows, in order, time, name, rule, next date or “Disabled,” a switch with On or Off, and a menu with Edit and Delete alarm. Row order stays stable when time or enablement changes. For enabled schedules, recalculate the next occurrence after saving. A new alarm starts enabled. Disabling a future schedule leaves an existing event available for separate acknowledgment.
 
-The New alarm or Edit alarm form contains Name, Alarm time, Repeat, and the shared When the alarm rings section followed by Cancel and Create alarm or Save. Once shows the next occurrence of the chosen local time. If that time is now or has already passed, show its following occurrence. On selected days requires at least one day. An empty selection hides the date and shows “Select at least one day.” Weekdays selects Mon–Fri, Weekends selects Sat–Sun, and Every day selects Mon–Sun. Presets can be adjusted day by day. Show “Next alarm: {localized day}, {time}” under the rule, or “Enter a valid time.” In the edit form for a disabled alarm, this caption describes what will happen if enabled. The list continues to say Disabled.
+### Alarm settings layout
+
+The create and edit forms place Name, Alarm time with seconds, and Repeat beside the two action groups on wide layouts. On narrow layouts, put the action groups below the schedule. Cancel and Create alarm or Save follow the fields. [Create example](preview.html#alarm-new) · [Edit example](preview.html#alarm-form)
+
+| Group | When it applies | Controls when enabled |
+| --- | --- | --- |
+| Alarm signal | When the alarm fires | Sound menu with a preview button, followed by the Repeat until dismissed checkbox. Soft chime is the default. |
+| Launch application | Once per alarm event | Application selector and launch command. Choosing Custom command… makes the command editable. |
+
+Use the [shared action groups](#shared-completion-options) and put the explanation under About alarm actions. The visual event remains available with both groups off. The schedule switch stays in the alarm list and controls the calendar schedule.
+
+Once shows the next occurrence of the chosen local time. If that time is now or has already passed, show its following occurrence. On selected days requires at least one day. An empty selection hides the date and shows “Select at least one day.” Weekdays selects Mon–Fri, Weekends selects Sat–Sun, and Every day selects Mon–Sun. Presets can be adjusted day by day. Show “Next alarm: {localized day}, {time}” under the rule, or “Enter a valid time.” In the edit form for a disabled alarm, this caption describes what will happen if enabled. The list continues to say Disabled.
 
 ### Current alarm event
 
@@ -82,9 +105,11 @@ For a timer or alarm in the background, send one notification per event, includi
 | On | On | Event, sound, and one application launch |
 | Off | Off | Event and Done |
 
-- Play a sound reveals a built-in sound selector, Choose a custom file…, Preview, and Repeat until dismissed. Preview uses one button that becomes Stop preview during playback. It plays the selected sound once and stops when the file changes, the option is disabled, or the form closes. Actual events are independent of preview. An unavailable file shows an error beside the group. If the file becomes unavailable after saving, keep the visual event, a clear reason, and Done.
-- Blip is the default timer signal. The separate Play a sound when Done is pressed checkbox reveals the same built-in or custom sound picker and preview. Standard is the default. After stopping the primary alert, Done plays the selected sound once. If the file is unavailable, Done still closes the card.
-- Launch an application reveals a system picker and Launch command. Choosing an app shows the command in a read-only field. Custom command… makes the field editable. Save one launch method. An empty or invalid command gives an error when enabled. Execution failure appears at the event and acknowledgment remains available. Silencing the alert leaves the external app running. Disabled actions are excluded from the current event and keep their form values for later use.
+- Give each action group its own switch. Turning it off collapses its fields, removes them from the tab order, and preserves draft values and the saved sound or launch method. The visual alert remains available with every action turned off. Keep long headings and help text readable by wrapping them. Scroll the active field into view during keyboard navigation.
+- Put the sound menu and a 36 × 36 play/stop button with a tooltip and an accessible name in one row. Choose audio file… opens a native picker. Canceling preserves the previous choice. Confirming shows the file name and makes it available for preview. Play the preview once, independently of the event audio, and stop it when its sound changes, its group is turned off, or the form closes. Show an error in the group if the file is unreadable or playback fails. If the file fails during an event, keep the visual event, a clear reason, and Done.
+- Use a lightly tinted neutral surface, a thin `line` border, the standard group radius, and 12 px padding. Use the existing switch and button colors, 36 px minimum targets, and a visible focus outline.
+- After stopping the primary timer alert, Done plays the selected completion sound once when enabled. If the file is unavailable, Done still closes the card.
+- Launch application reveals a system picker and Launch command. Choosing an app shows the command in a read-only field. Custom command… makes the field editable. Save one launch method. An empty or invalid command gives an error when enabled. Execution failure appears at the event and acknowledgment remains available. Silencing the alert leaves the external app running.
 - On a write error, keep the form and entered fields. Trim surrounding whitespace and require a nonempty name before confirming. Use “Untitled” in the list for a legacy blank name until it is edited. Save long names in full and wrap or shorten them only on display.
 - Validation errors name the constraint. Examples include “Enter a name,” “Duration must be greater than zero,” “Enter minutes from 0 to 59,” “Choose a sound or file,” and “Choose an application or enter a command.” Summarize errors above the action buttons in field order.
 

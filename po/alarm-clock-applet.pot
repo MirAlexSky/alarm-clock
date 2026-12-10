@@ -261,20 +261,12 @@ msgstr ""
 msgid "Repeat"
 msgstr ""
 
-#: src/time-form.c:472 src/time-form.c:483 src/time-form.c:689
-msgid "Preview"
-msgstr ""
-
 #: src/time-form.c:491 src/time-form.c:513
 msgid "Could not play this sound."
 msgstr ""
 
 #: src/time-form.c:504 src/time-form.c:560 src/time-form.c:895
 msgid "Choose a readable sound file."
-msgstr ""
-
-#: src/time-form.c:517
-msgid "Stop preview"
 msgstr ""
 
 #: src/time-form.c:571
@@ -309,36 +301,94 @@ msgstr ""
 msgid "Choose an installed application."
 msgstr ""
 
-#: src/time-form.c:666
-msgid "Sound when you press Done"
+#: src/time-form.c:460
+msgid "Stop completion sound preview"
 msgstr ""
 
-#: src/time-form.c:666
-msgid "Play a sound"
+#: src/time-form.c:460
+msgid "Play completion sound preview"
 msgstr ""
 
-#: src/time-form.c:677 src/time-window.c:1189
+#: src/time-form.c:461
+msgid "Stop end signal preview"
+msgstr ""
+
+#: src/time-form.c:461
+msgid "Play end signal preview"
+msgstr ""
+
+#: src/time-form.c:456
+msgid "Stop alarm signal preview"
+msgstr ""
+
+#: src/time-form.c:456
+msgid "Play alarm signal preview"
+msgstr ""
+
+#: src/time-form.c:720
+msgid "Completion sound"
+msgstr ""
+
+#: src/time-form.c:720
+msgid "End signal"
+msgstr ""
+
+#: src/time-form.c:709
+msgid "Alarm signal"
+msgstr ""
+
+#: src/time-form.c:721
+msgid "Completion sound choice"
+msgstr ""
+
+#: src/time-form.c:721
+msgid "End signal sound"
+msgstr ""
+
+#: src/time-form.c:710
+msgid "Alarm signal sound"
+msgstr ""
+
+#: src/time-form.c:726
+msgid "When you press Done"
+msgstr ""
+
+#: src/time-form.c:736
+msgid "Choose audio file…"
+msgstr ""
+
+#: src/time-form.c:794
+msgid "Launch application"
+msgstr ""
+
+#: src/time-form.c:821
+msgid "Opens once when the timer expires."
+msgstr ""
+
+#: src/time-form.c:830
+msgid "About timer actions"
+msgstr ""
+
+#: src/time-form.c:832
+msgid "The three actions work independently. The timer still shows an alert with all three turned off."
+msgstr ""
+
+#: src/time-form.c:808
+msgid "About alarm actions"
+msgstr ""
+
+#: src/time-form.c:816
+msgid ""
+"Both actions work independently. The alarm still shows an alert with both "
+"turned off."
+msgstr ""
+
+#: src/time-window.c:1245
 msgid "Sound"
-msgstr ""
-
-#: src/time-form.c:694
-msgid "Choose your own file…"
 msgstr ""
 
 #: src/time-form.c:697
 msgid "Repeat until dismissed"
-msgstr ""
-
-#: src/time-form.c:724
-msgid "When the timer ends"
-msgstr ""
-
-#: src/time-form.c:724
-msgid "When the alarm goes off"
-msgstr ""
-
-#: src/time-form.c:727
-msgid "Launch an application"
 msgstr ""
 
 #: src/time-form.c:736
@@ -355,10 +405,6 @@ msgstr ""
 
 #: src/time-form.c:759
 msgid "The application opens once per event."
-msgstr ""
-
-#: src/time-form.c:762
-msgid "Choose either option or both. The event always appears on screen."
 msgstr ""
 
 #: src/time-form.c:876
@@ -446,8 +492,8 @@ msgstr ""
 msgid "Measures elapsed time. No duration needed."
 msgstr ""
 
-#: src/time-form.c:1012
-msgid "Sounds at the chosen local time."
+#: src/time-form.c:1066
+msgid "Alerts at the selected local time."
 msgstr ""
 
 #: src/time-form.c:1031

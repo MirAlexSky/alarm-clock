@@ -572,10 +572,6 @@ msgstr "По дням недели"
 msgid "Repeat"
 msgstr "Повтор"
 
-#: src/time-form.c:395 src/time-form.c:405 src/time-form.c:571
-msgid "Preview"
-msgstr "Прослушать"
-
 #: src/time-form.c:413 src/time-form.c:434
 msgid "Could not play this sound."
 msgstr "Не удалось воспроизвести этот звук."
@@ -583,10 +579,6 @@ msgstr "Не удалось воспроизвести этот звук."
 #: src/time-form.c:425 src/time-form.c:487 src/time-form.c:758
 msgid "Choose a readable sound file."
 msgstr "Выберите доступный звуковой файл."
-
-#: src/time-form.c:437
-msgid "Stop preview"
-msgstr "Остановить прослушивание"
 
 #: src/time-form.c:474
 msgid "Choose sound file"
@@ -624,37 +616,93 @@ msgstr "Выберите, что запустить."
 msgid "Choose an installed application."
 msgstr "Выберите установленное приложение."
 
-#: src/time-form.c:551
-msgid "When the timer ends"
-msgstr "По окончании"
-
-#: src/time-form.c:551
-msgid "When the alarm goes off"
-msgstr "При срабатывании"
-
-#: src/time-form.c:552
-msgid "Play a sound"
-msgstr "Воспроизвести звук"
+#: src/time-form.c
+msgid "Stop alarm signal preview"
+msgstr "Остановить прослушивание сигнала будильника"
 
 #: src/time-form.c
-msgid "Sound when you press Done"
-msgstr "Звук при нажатии «Готово»"
+msgid "Play alarm signal preview"
+msgstr "Прослушать сигнал будильника"
 
-#: src/time-form.c:559 src/time-window.c:720
+#: src/time-form.c:460
+msgid "Stop completion sound preview"
+msgstr "Остановить прослушивание звука подтверждения"
+
+#: src/time-form.c:460
+msgid "Play completion sound preview"
+msgstr "Прослушать звук подтверждения"
+
+#: src/time-form.c:461
+msgid "Stop end signal preview"
+msgstr "Остановить прослушивание сигнала окончания"
+
+#: src/time-form.c:461
+msgid "Play end signal preview"
+msgstr "Прослушать сигнал окончания"
+
+#: src/time-form.c:720
+msgid "Completion sound"
+msgstr "Звук подтверждения"
+
+#: src/time-form.c:720
+msgid "End signal"
+msgstr "Сигнал окончания"
+
+#: src/time-form.c
+msgid "Alarm signal"
+msgstr "Сигнал будильника"
+
+#: src/time-form.c:721
+msgid "Completion sound choice"
+msgstr "Выбор звука подтверждения"
+
+#: src/time-form.c:721
+msgid "End signal sound"
+msgstr "Звук сигнала окончания"
+
+#: src/time-form.c
+msgid "Alarm signal sound"
+msgstr "Звук будильника"
+
+#: src/time-form.c:726
+msgid "When you press Done"
+msgstr "При нажатии «Готово»"
+
+#: src/time-form.c:736
+msgid "Choose audio file…"
+msgstr "Выбрать аудиофайл…"
+
+#: src/time-form.c:794
+msgid "Launch application"
+msgstr "Запуск приложения"
+
+#: src/time-form.c:821
+msgid "Opens once when the timer expires."
+msgstr "Откроется один раз по окончании таймера."
+
+#: src/time-form.c:830
+msgid "About timer actions"
+msgstr "О действиях таймера"
+
+#: src/time-form.c:832
+msgid "The three actions work independently. The timer still shows an alert with all three turned off."
+msgstr "Три действия работают независимо. Таймер покажет сигнал на экране, даже если выключить все три."
+
+#: src/time-form.c
+msgid "About alarm actions"
+msgstr "О действиях будильника"
+
+#: src/time-form.c
+msgid "Both actions work independently. The alarm still shows an alert with both turned off."
+msgstr "Действия работают независимо. Будильник покажет оповещение на экране, даже если выключить оба."
+
+#: src/time-window.c:720
 msgid "Sound"
 msgstr "Звук"
-
-#: src/time-form.c:576
-msgid "Choose your own file…"
-msgstr "Выбрать свой файл…"
 
 #: src/time-form.c:578
 msgid "Repeat until dismissed"
 msgstr "Повторять до выключения"
-
-#: src/time-form.c:587
-msgid "Launch an application"
-msgstr "Запустить приложение"
 
 #: src/time-form.c:595
 msgid "Installed application"
@@ -671,10 +719,6 @@ msgstr "Приложение"
 #: src/time-form.c:618
 msgid "The application opens once per event."
 msgstr "Откроется один раз при срабатывании."
-
-#: src/time-form.c:621
-msgid "Choose either option or both. The event always appears on screen."
-msgstr "Можно включить обе опции. Без них останется визуальный сигнал."
 
 #: src/time-form.c:726
 msgid "Name: enter a name."
@@ -753,9 +797,9 @@ msgstr "Изменения применятся при следующем зап
 msgid "Measures elapsed time. No duration needed."
 msgstr "Измеряет прошедшее время. Длительность не нужна."
 
-#: src/time-form.c:843
-msgid "Sounds at the chosen local time."
-msgstr "Сигнал в выбранное время по местным часам."
+#: src/time-form.c
+msgid "Alerts at the selected local time."
+msgstr "Оповещение в выбранное время по местным часам."
 
 #: src/time-form.c:863
 msgid "Name"

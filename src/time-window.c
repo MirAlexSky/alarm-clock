@@ -656,43 +656,6 @@ static gboolean alarm_toggled(GtkSwitch *widget, gboolean active, gpointer data)
     return TRUE;
 }
 
-static gboolean switch_released(GtkWidget *area, GdkEventButton *event, gpointer data)
-{
-    TimeView *view = data;
-    if (event->button != GDK_BUTTON_PRIMARY || gtk_get_event_widget((GdkEvent *)event) != area ||
-        event->x < 0 || event->x >= gtk_widget_get_allocated_width(area) ||
-        event->y < 0 || event->y >= gtk_widget_get_allocated_height(area))
-        return GDK_EVENT_PROPAGATE;
-
-    /* GtkSwitch handles clicks on the track natively. */
-    GtkSwitch *toggle = GTK_SWITCH(view->toggle);
-    gtk_widget_grab_focus(view->toggle);
-    gtk_switch_set_active(toggle, !gtk_switch_get_active(toggle));
-    return GDK_EVENT_STOP;
-}
-
-static gboolean draw_switch_focus(GtkWidget *frame, cairo_t *cr, gpointer data)
-{
-    GtkWidget *toggle = data;
-    gint x, y;
-    if (!gtk_widget_has_visible_focus(toggle) ||
-        !gtk_widget_translate_coordinates(toggle, frame, 0, 0, &x, &y))
-        return GDK_EVENT_PROPAGATE;
-
-    GtkStyleContext *context = gtk_widget_get_style_context(frame);
-    gtk_style_context_save(context);
-    gtk_style_context_add_class(context, "time-switch-focus");
-    gtk_render_focus(context, cr, x, y, gtk_widget_get_allocated_width(toggle),
-        gtk_widget_get_allocated_height(toggle));
-    gtk_style_context_restore(context);
-    return GDK_EVENT_PROPAGATE;
-}
-
-static void redraw_switch(GtkWidget *widget G_GNUC_UNUSED, GtkStateFlags previous G_GNUC_UNUSED, gpointer data)
-{
-    gtk_widget_queue_draw(GTK_WIDGET(data));
-}
-
 static void resize_view(TimeView *view)
 {
     if (!view->row)
@@ -805,21 +768,8 @@ static void build_row(TimeView *view)
         pack(view->actions, view->main, FALSE);
     } else {
         view->toggle = gtk_switch_new();
-        gtk_widget_set_valign(view->toggle, GTK_ALIGN_CENTER);
         g_signal_connect(view->toggle, "state-set", G_CALLBACK(alarm_toggled), view);
-        GtkWidget *switch_area = gtk_event_box_new();
-        gtk_event_box_set_visible_window(GTK_EVENT_BOX(switch_area), FALSE);
-        gtk_widget_set_size_request(switch_area, 36, 36);
-        gtk_widget_set_valign(switch_area, GTK_ALIGN_CENTER);
-        gtk_widget_add_events(switch_area, GDK_BUTTON_RELEASE_MASK);
-        g_signal_connect(switch_area, "button-release-event", G_CALLBACK(switch_released), view);
-        gtk_container_add(GTK_CONTAINER(switch_area), view->toggle);
-        GtkWidget *switch_frame = box(GTK_ORIENTATION_HORIZONTAL, 0);
-        margins(switch_area, 6, 0);
-        pack(switch_frame, switch_area, FALSE);
-        g_signal_connect_after(switch_frame, "draw", G_CALLBACK(draw_switch_focus), view->toggle);
-        g_signal_connect_object(view->toggle, "state-flags-changed", G_CALLBACK(redraw_switch), switch_frame, 0);
-        pack(view->actions, switch_frame, FALSE);
+        pack(view->actions, time_style_switch_target(view->toggle), FALSE);
         view->toggle_state = label(NULL, "time-muted", FALSE);
         gtk_label_set_width_chars(GTK_LABEL(view->toggle_state), 4);
         pack(view->actions, view->toggle_state, FALSE);
